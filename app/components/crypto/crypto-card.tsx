@@ -35,13 +35,15 @@ export default function CryptoCard({ crypto }: CryptoCardProps) {
       <div className="bg-white/10 rounded-2xl border border-white/20 p-6 h-full relative z-10">
         <div className="flex items-center gap-3 mb-4">
           <div className="relative w-10 h-10">
-            <Image
-              src={crypto.image || "/placeholder.svg"}
-              alt={crypto.name}
+            {crypto.image ? <Image
+              src={crypto.image}
+              alt=""
               width={40}
               height={40}
               className="rounded-full"
-            />
+            /> : <span aria-hidden="true" className="grid h-10 w-10 place-items-center rounded-full bg-purple-900/70 text-sm font-bold">
+              {crypto.symbol.slice(0, 2).toUpperCase()}
+            </span>}
           </div>
           <div>
             <h3 className="font-bold text-white">{crypto.name}</h3>

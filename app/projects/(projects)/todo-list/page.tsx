@@ -99,6 +99,7 @@ export default function NeumorphicTodo() {
 						<input
 							type="text"
 							value={newTaskText}
+                            disabled={!isLoaded}
                             dir="auto"
                             aria-label={tr("New task","کار جدید")}
 							onChange={(e) => setNewTaskText(e.target.value)}
@@ -108,7 +109,8 @@ export default function NeumorphicTodo() {
 						/>
 						<button
 							onClick={addTask}
-							className="ms-2 p-2 rounded-full bg-[#191922] text-gray-300 hover:text-white transition-colors duration-200"
+                            disabled={!isLoaded || !newTaskText.trim()}
+							className="ms-2 p-2 rounded-full bg-[#191922] text-gray-300 hover:text-white transition-colors duration-200 disabled:opacity-45 disabled:cursor-not-allowed"
 							style={{
 								boxShadow: "3px 3px 6px #101019, -3px -3px 6px #272733",
 							}}

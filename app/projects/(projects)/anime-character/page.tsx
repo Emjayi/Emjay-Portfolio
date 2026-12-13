@@ -12,6 +12,11 @@ const pixelFont = LocalFont({ src: "../../../../public/fonts/VT323-latin.woff2",
 const retroFont = LocalFont({ src: "../../../../public/fonts/PressStart2P-latin.woff2", weight: "400", display: "swap" })
 
 // Types
+// A lightweight local pixel motif for cards that do not have a portrait.
+const pixelPortrait = "data:image/svg+xml," + encodeURIComponent(
+    '<svg xmlns="http://www.w3.org/2000/svg" width="300" height="400" viewBox="0 0 30 40" shape-rendering="crispEdges"><rect width="30" height="40" fill="#120f23"/><path d="M0 5H30M0 13H30M0 21H30M0 29H30M0 37H30M5 0V40M13 0V40M21 0V40M29 0V40" stroke="#291739" stroke-width=".2"/><path d="M11 8H19V10H21V18H20V22H18V25H22V27H25V31H27V36H3V31H5V27H8V25H12V22H10V18H9V10H11Z" fill="#261b40"/><path d="M11 9H19V11H21V16H19V14H16V15H12V16H10V11H11ZM4 34H26V35H4Z" fill="#8254b5"/><path d="M12 17H14V18H12ZM17 17H19V18H17Z" fill="#f3a5c9"/><path d="M3 4H4V5H3ZM25 10H26V11H25ZM7 23H8V24H7ZM23 24H24V25H23ZM26 6H28V6.5H26Z" fill="#eb9170"/></svg>',
+)
+
 interface Character {
     id: number
     name: string
@@ -37,8 +42,8 @@ const initialCharacterData: Character[] = [
         id: 1,
         name: "Naruto Uzumaki",
         anime: "Naruto",
-        image: "/placeholder.svg?height=400&width=300",
-        backgroundImage: "/placeholder.svg?height=600&width=400",
+        image: pixelPortrait,
+        backgroundImage: pixelPortrait,
         powerLevel: 5,
         stats: {
             strength: 85,
@@ -56,8 +61,8 @@ const initialCharacterData: Character[] = [
         id: 2,
         name: "Mikasa Ackerman",
         anime: "Attack on Titan",
-        image: "/placeholder.svg?height=400&width=300",
-        backgroundImage: "/placeholder.svg?height=600&width=400",
+        image: pixelPortrait,
+        backgroundImage: pixelPortrait,
         powerLevel: 4,
         stats: {
             strength: 90,
@@ -75,8 +80,8 @@ const initialCharacterData: Character[] = [
         id: 3,
         name: "Goku",
         anime: "Dragon Ball",
-        image: "/placeholder.svg?height=400&width=300",
-        backgroundImage: "/placeholder.svg?height=600&width=400",
+        image: pixelPortrait,
+        backgroundImage: pixelPortrait,
         powerLevel: 5,
         stats: {
             strength: 100,
@@ -94,8 +99,8 @@ const initialCharacterData: Character[] = [
         id: 4,
         name: "Levi Ackerman",
         anime: "Attack on Titan",
-        image: "/placeholder.svg?height=400&width=300",
-        backgroundImage: "/placeholder.svg?height=600&width=400",
+        image: pixelPortrait,
+        backgroundImage: pixelPortrait,
         powerLevel: 5,
         stats: {
             strength: 95,
@@ -113,8 +118,8 @@ const initialCharacterData: Character[] = [
         id: 5,
         name: "Asuka Langley Soryu",
         anime: "Neon Genesis Evangelion",
-        image: "/placeholder.svg?height=400&width=300",
-        backgroundImage: "/placeholder.svg?height=600&width=400",
+        image: pixelPortrait,
+        backgroundImage: pixelPortrait,
         powerLevel: 3,
         stats: {
             strength: 70,
@@ -132,8 +137,8 @@ const initialCharacterData: Character[] = [
         id: 6,
         name: "Spike Spiegel",
         anime: "Cowboy Bebop",
-        image: "/placeholder.svg?height=400&width=300",
-        backgroundImage: "/placeholder.svg?height=600&width=400",
+        image: pixelPortrait,
+        backgroundImage: pixelPortrait,
         powerLevel: 3,
         stats: {
             strength: 80,
@@ -151,8 +156,8 @@ const initialCharacterData: Character[] = [
         id: 7,
         name: "Sailor Moon",
         anime: "Sailor Moon",
-        image: "/placeholder.svg?height=400&width=300",
-        backgroundImage: "/placeholder.svg?height=600&width=400",
+        image: pixelPortrait,
+        backgroundImage: pixelPortrait,
         powerLevel: 4,
         stats: {
             strength: 60,
@@ -170,8 +175,8 @@ const initialCharacterData: Character[] = [
         id: 8,
         name: "Edward Elric",
         anime: "Fullmetal Alchemist",
-        image: "/placeholder.svg?height=400&width=300",
-        backgroundImage: "/placeholder.svg?height=600&width=400",
+        image: pixelPortrait,
+        backgroundImage: pixelPortrait,
         powerLevel: 4,
         stats: {
             strength: 75,
@@ -279,8 +284,8 @@ export default function RetroAnimeCards() {
     const [newCharacter, setNewCharacter] = useState<Partial<Character>>({
         name: "",
         anime: "",
-        image: "/placeholder.svg?height=400&width=300",
-        backgroundImage: "/placeholder.svg?height=600&width=400",
+        image: pixelPortrait,
+        backgroundImage: pixelPortrait,
         powerLevel: 3,
         stats: {
             strength: 50,
@@ -368,8 +373,8 @@ export default function RetroAnimeCards() {
         setNewCharacter({
             name: `${firstName} ${lastName}`,
             anime,
-            image: "/placeholder.svg?height=400&width=300",
-            backgroundImage: "/placeholder.svg?height=600&width=400",
+            image: pixelPortrait,
+            backgroundImage: pixelPortrait,
             powerLevel: Math.floor(Math.random() * 5) + 1,
             stats: {
                 strength: Math.floor(Math.random() * 70) + 30,
@@ -400,8 +405,8 @@ export default function RetroAnimeCards() {
             setNewCharacter({
                 name: "",
                 anime: "",
-                image: "/placeholder.svg?height=400&width=300",
-                backgroundImage: "/placeholder.svg?height=600&width=400",
+                image: pixelPortrait,
+                backgroundImage: pixelPortrait,
                 powerLevel: 3,
                 stats: {
                     strength: 50,
@@ -451,7 +456,7 @@ export default function RetroAnimeCards() {
 
                         <div className="relative h-[250px] overflow-hidden">
                             <Image
-                                src={character.image || "/placeholder.svg"}
+                                src={character.image || pixelPortrait}
                                 alt={character.name}
                                 width={400}
                                 height={250}
@@ -551,7 +556,7 @@ export default function RetroAnimeCards() {
                                         }`}
                                 >
                                     <Image
-                                        src={character.image || "/placeholder.svg"}
+                                        src={character.image || pixelPortrait}
                                         alt={character.name}
                                         width={64}
                                         height={64}
