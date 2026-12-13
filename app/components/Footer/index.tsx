@@ -11,6 +11,15 @@ import { useLocale } from "@/app/components/locale-provider";
 import { LanguageSwitcher } from "@/app/components/language-switcher";
 import { localPath, type Locale } from "@/lib/locale";
 
+// Only an explicit anchor click eases. History restoration must jump directly
+// to the position the browser saved for that page.
+function scrollToHome(event: React.MouseEvent<HTMLAnchorElement>) {
+  if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey ||
+      matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  event.preventDefault();
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
 const socials = [
 	{
 		icon: <PhoneCall size={20} />,
@@ -60,7 +69,7 @@ export default function Footer({ locale: requestedLocale }: { locale?: Locale } 
 						<Section1 locale={locale} isHome={isHome} />
 						{isHome && (
 							<a
-								href="#home"
+								href="#home" onClick={scrollToHome}
 								className="absolute hidden lg:flex items-center gap-2 bottom-16 end-16 cursor-pointer text-xl duration-500 p-2 text-zinc-600 text-zinc-500 hover:text-zinc-300"
 							>
 								<ArrowUpIcon width={22} height={22} />
@@ -95,7 +104,7 @@ const Section1 = ({ locale, isHome }: { locale: Locale; isHome: boolean }) => {
 		<div className="flex flex-col sm:h-screen sm:justify-center justify-between items-center">
 			{isHome && (
 				<a
-					href="#home"
+					href="#home" onClick={scrollToHome}
 					className="absolute flex gap-2 justify-center sm:hidden w-[100vw] text-center right-0 top-32"
 				>
 					<ArrowUpIcon width={22} height={22} />

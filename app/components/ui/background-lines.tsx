@@ -7,15 +7,17 @@ export const BackgroundLines = ({
 	children,
 	className,
 	svgOptions,
+	showLines = true,
 }: {
 	children: ReactNode;
 	className?: string;
 	svgOptions?: { duration?: number };
+	showLines?: boolean;
 }) => {
 	const root = useRef<HTMLDivElement>(null)
 	useEffect(() => {
 		const layer = root.current
-		if (!layer) return
+		if (!layer || !showLines) return
 		let visible = typeof IntersectionObserver === "undefined"
 		const reduced = window.matchMedia("(prefers-reduced-motion: reduce)")
 		const update = () => {
@@ -34,10 +36,10 @@ export const BackgroundLines = ({
 			document.removeEventListener("visibilitychange", update)
 			reduced.removeEventListener("change", update)
 		}
-	}, [])
+	}, [showLines])
 	return (
 		<div ref={root} data-effects-active="false" className={cn(styles.root, className)}>
-			<SVG svgOptions={svgOptions} />
+			{showLines && <SVG svgOptions={svgOptions} />}
 			{children}
 		</div>
 	)

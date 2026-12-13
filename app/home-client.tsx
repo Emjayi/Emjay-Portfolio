@@ -1,4 +1,5 @@
 "use client"
+import { useEffect, useRef, useState } from "react"
 import type { Locale } from "@/lib/locale"
 import Projects from "@/app/components/Main/projects"
 import Footer from "@/app/components/Footer"
@@ -9,7 +10,31 @@ import Script from "next/script"
 import Preloader from "@/app/components/Preloader"
 import Skills from "./components/Main/Skills"
 
+const INTRO_KEY = "emjayi-home-intro-v1"
+let startedInDocument = false
+type HomeEntry = "pending" | "first" | "return"
+
+function claimIntro(): boolean {
+  if (startedInDocument || window.location.hash || matchMedia("(prefers-reduced-motion: reduce)").matches) return false
+  const navigation = performance.getEntriesByType("navigation")[0] as PerformanceNavigationTiming | undefined
+  if (navigation?.type === "back_forward") return false
+  startedInDocument = true
+  try {
+    if (sessionStorage.getItem(INTRO_KEY)) return false
+    sessionStorage.setItem(INTRO_KEY, "1")
+  } catch {
+    // In-page navigation is still protected if session storage is unavailable.
+  }
+  return true
+}
+
 export default function Home({ locale }: { locale: Locale }) {
+	const [entry, setEntry] = useState<HomeEntry>("pending")
+	const chosen = useRef<"first" | "return">()
+	useEffect(() => {
+		chosen.current ??= claimIntro() ? "first" : "return"
+		setEntry(chosen.current)
+	}, [])
 	return (
 		<>
 			<Script
@@ -35,12 +60,12 @@ export default function Home({ locale }: { locale: Locale }) {
 				}}
 			/>
 
-			<Preloader locale={locale} />
+			{entry === "first" && <Preloader locale={locale} />}
 			<main>
 				<div className="overflow-clip bg-gradient-to-tl from-black via-zinc-600/20 to-black">
 					<div className="flex flex-col items-center">
 						<div className="">
-							<Hero locale={locale} />
+							<Hero locale={locale} entry={entry} />
 						</div>
 						<div id="skills" className="h-[1600px] mb-16">
 							<div className="sticky top-6 md:top-24">
