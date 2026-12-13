@@ -24,9 +24,9 @@ export function ToolsShell({ children }: { children: ReactNode }) {
       <a className={styles.skip} href="#tools-main">{t("Skip to tools", "رفتن به ابزارها")}</a>
       <div className={styles.wrap}>
         <header className={styles.topbar}>
-          <Link prefetch={false} href={home} className={styles.brand} aria-label={t("Emjay Sepahi, portfolio home", "امجِی سپاهی، خانهٔ نمونه‌کارها")}>
+          <Link prefetch={false} href={home} className={styles.brand} aria-label={t("Emjay Sepahi, portfolio home", "محمدجواد سپاهی، خانهٔ نمونه‌کارها")}>
             <span className={styles.mark} aria-hidden><i /><i /><i /></span>
-            <span>{t("EMJAY SEPAHI", "امجِی سپاهی")}<span className={styles.slash} aria-hidden> / </span><span className={styles.brandSuffix}>{t("TOOLBOX", "جعبه‌ابزار")}</span></span>
+            <span>{t("EMJAY SEPAHI", "محمدجواد سپاهی")}<span className={styles.slash} aria-hidden> / </span><span className={styles.brandSuffix}>{t("TOOLBOX", "جعبه‌ابزار")}</span></span>
           </Link>
           <div className={styles.topRight}>
             <Link prefetch={false} href={home} className={styles.backHome}>{t("Portfolio", "نمونه‌کارها")} <ArrowDownRight size={15} aria-hidden /></Link>
@@ -64,7 +64,7 @@ export function ToolsShell({ children }: { children: ReactNode }) {
           ) : children}
         </main>
         <footer className={styles.footer}>
-          <span><span className={styles.dot} /> {t("Toolbox by Emjay Sepahi", "جعبه‌ابزار امجِی سپاهی")}</span>
+          <span><span className={styles.dot} /> {t("Toolbox by Emjay Sepahi", "جعبه‌ابزار محمدجواد سپاهی")}</span>
           <Link prefetch={false} href={home}>{t("Back to the portfolio", "بازگشت به نمونه‌کارها")} <ArrowRight size={15} aria-hidden /></Link>
         </footer>
       </div>

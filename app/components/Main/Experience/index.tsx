@@ -3,27 +3,39 @@ import type { Locale } from "@/lib/locale";
 const exp = [
 	{
 		title: "Fidar",
-		startDate: "Feb 2022",
-		endDate: "Jul 2022",
+		startDate: "2022-02",
+		endDate: "2022-07",
 		jobTitle: "WordPress Developer",
 	},
 	{
 		title: "KherseBozorg",
-		startDate: "Jul 2022",
-		endDate: "Apr 2023",
+		startDate: "2022-07",
+		endDate: "2023-04",
 		jobTitle: "Junior Front-End Developer",
 	},
 	{
 		title: "Khatoon advertising agency",
-		startDate: "Apr 2023",
-		endDate: "May 2024",
+		startDate: "2023-04",
+		endDate: "2024-05",
 		jobTitle: "Senior Front-End Developer",
 	},
 	{
 		title: "Kerpino",
-		startDate: "Jan 2025",
-		endDate: "Now",
+		startDate: "2025-01",
+		endDate: null,
 		jobTitle: "Full-Stack Developer",
+	},
+	{
+		title: "Sol Studio",
+		startDate: "2025-03",
+		endDate: "2026-07",
+		jobTitle: "Product Development",
+	},
+	{
+		title: "Rayler",
+		startDate: "2026-08",
+		endDate: null,
+		jobTitle: "Product Development",
 	},
 ];
 const std = [
@@ -73,6 +85,8 @@ const experienceFa = [
 	["خرس بزرگ", "توسعه‌دهندهٔ تازه‌کار فرانت‌اند"],
 	["آژانس تبلیغاتی خاتون", "توسعه‌دهندهٔ ارشد فرانت‌اند"],
 	["کرپینو", "توسعه‌دهندهٔ فول‌استک"],
+	["سل استودیو", "توسعهٔ محصول"],
+	["ریلر", "توسعهٔ محصول"],
 ];
 const educationFa = [
 	["کارشناسی آموزش زبان انگلیسی", "دانشگاه بهشتی"],
@@ -84,16 +98,40 @@ const educationFa = [
 	["دورهٔ نکست‌جی‌اس", "یوتیوب، JS Mastery"],
 	["گواهی دورهٔ جامع Three.js", "Three.js Journey"],
 ];
-const monthFa: Record<string, string> = {
-	Feb: "فوریه", Jul: "ژوئیه", Apr: "آوریل", May: "مه", Jan: "ژانویه",
-};
-const persianNumbers = new Intl.NumberFormat("fa-IR", { useGrouping: false });
+const englishMonth = new Intl.DateTimeFormat("en-US", {
+	timeZone: "UTC", month: "short", year: "numeric",
+});
+const persianMonth = new Intl.DateTimeFormat("fa-IR-u-ca-persian-nu-arabext", {
+	timeZone: "UTC", month: "long", year: "numeric",
+});
+const persianYear = new Intl.DateTimeFormat("fa-IR-u-ca-persian-nu-arabext", {
+	timeZone: "UTC", year: "numeric",
+});
 
-function localDate(value: string, locale: Locale) {
+// A Gregorian month may span two solar months. Show both boundaries, without
+// pretending an exact start/end day is known for the underlying experience.
+function monthLabel(value: string, locale: Locale) {
+	const [year, month] = value.split("-").map(Number);
+	const start = new Date(Date.UTC(year, month - 1, 1));
+	if (locale === "en") return englishMonth.format(start);
+	const end = new Date(Date.UTC(year, month, 0));
+	const readParts = (date: Date) => Object.fromEntries(
+		persianMonth.formatToParts(date).map(({ type, value }) => [type, value]),
+	);
+	const first = readParts(start);
+	const last = readParts(end);
+	if (first.year !== last.year) return `${first.month} ${first.year}–${last.month} ${last.year}`;
+	if (first.month !== last.month) return `${first.month}–${last.month} ${last.year}`;
+	return `${last.month} ${last.year}`;
+}
+
+function yearLabel(value: string, locale: Locale) {
 	if (locale === "en") return value;
-	if (value === "Now") return "اکنون";
-	return value.replace(/^[A-Za-z]+/, month => monthFa[month] ?? month)
-		.replace(/[0-9]+/g, year => persianNumbers.format(Number(year)));
+	const [start, lastYear] = value.split("-").map(Number);
+	const end = lastYear ?? start;
+	const first = persianYear.format(new Date(Date.UTC(start, 0, 1)));
+	const last = persianYear.format(new Date(Date.UTC(end, 11, 31)));
+	return first === last ? first : `${first} تا ${last}`;
 }
 
 export default function Index({ locale }: { locale: Locale }) {
@@ -106,14 +144,18 @@ export default function Index({ locale }: { locale: Locale }) {
 			<h2 className="text-xl mb-5 self-start mt-12 px-[10%]">{fa ? "سوابق کاری" : "Experience"}</h2>
 			{exp.map((e, index) => (
 				<div
-					key={index}
-					className="grid grid-cols-5 gap-2 border-t-2 mb-4 pt-2 w-full px-[10%]"
+					key={e.title}
+					className="grid grid-cols-2 md:grid-cols-[1fr_1fr_minmax(0,0.82fr)] gap-x-3 gap-y-2 border-t-2 mb-4 pt-2 w-full px-[10%]"
 				>
-					<p className="text-sm lg:text-2xl col-span-2">{fa ? experienceFa[index][0] : e.title}</p>
-					<p className="text-sm lg:text-2xl col-span-2">{fa ? experienceFa[index][1] : e.jobTitle}</p>
-					<div className="justify-self-end text-sm lg:text-2xl flex flex-wrap justify-end gap-2 text-end">
-						<p className="text-sm lg:text-2xl">{localDate(e.startDate, locale)}</p>
-						<p className="text-sm lg:text-2xl">{localDate(e.endDate, locale)}</p>
+					<p className="text-sm lg:text-2xl">{fa ? experienceFa[index][0] : e.title}</p>
+					<p className="text-sm lg:text-2xl">{fa ? experienceFa[index][1] : e.jobTitle}</p>
+					<div className="col-span-2 flex flex-wrap items-baseline gap-x-2 gap-y-1 text-xs text-zinc-300 md:col-span-1 md:justify-self-end md:justify-end md:text-end lg:text-base">
+						{fa && <span className="sr-only">از</span>}
+						<time dateTime={e.startDate} title={fa ? englishMonth.format(new Date(`${e.startDate}-01T00:00:00Z`)) : undefined}>{monthLabel(e.startDate, locale)}</time>
+						<span>{fa ? "تا" : "–"}</span>
+						{e.endDate ? (
+							<time dateTime={e.endDate} title={fa ? englishMonth.format(new Date(`${e.endDate}-01T00:00:00Z`)) : undefined}>{monthLabel(e.endDate, locale)}</time>
+						) : <span>{fa ? "اکنون" : "Present"}</span>}
 					</div>
 				</div>
 			))}
@@ -123,12 +165,12 @@ export default function Index({ locale }: { locale: Locale }) {
 			{std.map((e, index) => (
 				<div
 					key={100 + index}
-					className="grid grid-cols-5 gap-2 border-t-2 mb-4 pt-2 w-full px-[10%]"
+					className="grid grid-cols-2 md:grid-cols-[1fr_1fr_minmax(0,0.82fr)] gap-x-3 gap-y-2 border-t-2 mb-4 pt-2 w-full px-[10%]"
 				>
-					<p className="text-sm lg:text-2xl col-span-2">{fa ? educationFa[index][0] : e.title}</p>
-					<p className="text-sm lg:text-2xl col-span-2">{fa ? educationFa[index][1] : e.issued}</p>
-					<p className="text-sm lg:text-2xl justify-self-end flex justify-end">
-						<bdi dir="ltr">{localDate(e.year, locale)}</bdi>
+					<p className="text-sm lg:text-2xl">{fa ? educationFa[index][0] : e.title}</p>
+					<p className="text-sm lg:text-2xl">{fa ? educationFa[index][1] : e.issued}</p>
+					<p className="col-span-2 text-xs text-zinc-300 md:col-span-1 md:justify-self-end lg:text-base" title={fa ? e.year : undefined}>
+						<bdi dir={fa ? "rtl" : "ltr"}>{yearLabel(e.year, locale)}</bdi>
 					</p>
 				</div>
 			))}

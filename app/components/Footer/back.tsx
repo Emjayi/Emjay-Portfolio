@@ -525,13 +525,16 @@ export function BackForFooter({ locale }: { locale: Locale }) {
         }
         const syncMotion = () => {
             cancelAnimationFrame(frame)
-            paint()
-            if (!media.matches && !document.hidden) frame = requestAnimationFrame(gameLoop)
+            if (!media.matches && !document.hidden && !document.documentElement.hasAttribute("data-page-scrolling")) {
+                frame = requestAnimationFrame(gameLoop)
+            }
         }
+        paint()
         syncMotion()
         window.addEventListener("resize", paint)
         media.addEventListener("change", syncMotion)
         document.addEventListener("visibilitychange", syncMotion)
+        document.addEventListener("portfolio:scrollstate", syncMotion)
         if (locale === "fa") document.fonts.ready.then(() => { if (live) paint() })
 
         return () => {
@@ -540,6 +543,7 @@ export function BackForFooter({ locale }: { locale: Locale }) {
             window.removeEventListener("resize", paint)
             media.removeEventListener("change", syncMotion)
             document.removeEventListener("visibilitychange", syncMotion)
+            document.removeEventListener("portfolio:scrollstate", syncMotion)
         }
     }, [locale])
 

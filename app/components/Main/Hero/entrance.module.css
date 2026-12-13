@@ -25,3 +25,30 @@
     pointer-events: none;
     contain: strict;
 }
+
+/* These position changes are driven by this section, not document scroll.
+   Browsers without view timelines keep the existing static layout and entrance. */
+@supports (animation-timeline: view()) and (animation-range: exit 0% exit 100%) {
+    @media (prefers-reduced-motion: no-preference) {
+        .scrollHero { view-timeline-name: --portfolio-hero; }
+        .title, .parallax { --hero-exit-lift: -44px; }
+        .parallaxClose { --hero-exit-lift: -22px; }
+        .parallaxFar { --hero-exit-lift: -68px; }
+
+        .title {
+            animation: hero-title .78s cubic-bezier(.17,.79,.24,1) both, hero-lift linear both;
+            animation-timeline: auto, --portfolio-hero;
+            animation-range: normal, exit 0% exit 100%;
+        }
+        .parallax, .parallaxClose, .parallaxFar {
+            animation: hero-lift linear both;
+            animation-timeline: --portfolio-hero;
+            animation-range: exit 0% exit 100%;
+        }
+    }
+}
+
+@keyframes hero-lift {
+    from { translate: 0 0; }
+    to { translate: 0 var(--hero-exit-lift); }
+}

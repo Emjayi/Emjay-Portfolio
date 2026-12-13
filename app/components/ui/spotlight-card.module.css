@@ -1,0 +1,23 @@
+.light {
+  pointer-events: none;
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  background: radial-gradient(circle at var(--spotlight-x, 50%) var(--spotlight-y, 50%), var(--spotlight-color), transparent 80%);
+  transition: opacity 400ms ease;
+}
+
+.card:focus-within .light { opacity: .6; }
+
+@media (hover: hover) and (pointer: fine) {
+  .card:hover .light { opacity: .6; }
+}
+
+:global(html[data-page-scrolling]) .card .light {
+  opacity: 0;
+  transition: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .light { transition: none; }
+}

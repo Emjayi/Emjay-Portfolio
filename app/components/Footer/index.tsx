@@ -3,7 +3,6 @@ import React from "react";
 import { Card } from "../card";
 import Link from "next/link";
 import { ArrowLeft, ArrowUpIcon, Github, Linkedin, PhoneCall } from "lucide-react";
-import { Link as ScrollLink } from "react-scroll";
 import { usePathname } from "next/navigation";
 import { useInView } from "framer-motion";
 import BackForFooter from "./back";
@@ -60,15 +59,13 @@ export default function Footer({ locale: requestedLocale }: { locale?: Locale } 
 					<div className=" bg-gradient-to-tl from-zinc-900/0 via-zinc-300/20 dark:via-zinc-900/80 to-zinc-900/50 dark:to-zinc-900/0 py-8 sm:px-12 h-full w-full flex flex-col justify-between items-center">
 						<Section1 locale={locale} isHome={isHome} />
 						{isHome && (
-							<ScrollLink
-								to="home"
-								smooth={true}
-								duration={1200}
+							<a
+								href="#home"
 								className="absolute hidden lg:flex items-center gap-2 bottom-16 end-16 cursor-pointer text-xl duration-500 p-2 text-zinc-600 text-zinc-500 hover:text-zinc-300"
 							>
 								<ArrowUpIcon width={22} height={22} />
 								<p>{fa ? "بازگشت به بالا" : "Back to top"}</p>
-							</ScrollLink>
+							</a>
 						)}
 						{!isHome && (
 							<>
@@ -91,18 +88,19 @@ export default function Footer({ locale: requestedLocale }: { locale?: Locale } 
 
 const Section1 = ({ locale, isHome }: { locale: Locale; isHome: boolean }) => {
 	const fa = locale === "fa";
+	const copyrightYear = new Intl.DateTimeFormat(fa ? "fa-IR-u-ca-persian-nu-arabext" : "en-US", {
+		year: "numeric", timeZone: "Asia/Tehran",
+	}).format(new Date());
 	return (
 		<div className="flex flex-col sm:h-screen sm:justify-center justify-between items-center">
 			{isHome && (
-				<ScrollLink
-					to="home"
-					smooth={true}
-					duration={1200}
+				<a
+					href="#home"
 					className="absolute flex gap-2 justify-center sm:hidden w-[100vw] text-center right-0 top-32"
 				>
 					<ArrowUpIcon width={22} height={22} />
 					<p>{fa ? "بازگشت به بالا" : "Back to top"}</p>
-				</ScrollLink>
+				</a>
 			)}
 			{!isHome && (
 				<>
@@ -125,7 +123,7 @@ const Section1 = ({ locale, isHome }: { locale: Locale; isHome: boolean }) => {
 			<div className=" -mt-6 sm:absolute sm:bottom-8 w-full text-zinc-400  text-sm text-center mx-auto">
 				{!isHome && <LanguageSwitcher />}
 				<p className="hidden sm:block">
-					{fa ? "تمام حقوق محفوظ است." : "All rights reserved."} <br className="hidden sm:block" /> <Link href={localPath("/", locale)} className="hover:text-zinc-100">{fa ? "محمدجواد سپاهی" : "Emjay Sepahi"}</Link> <bdi dir="ltr">©{fa ? "۲۰۲۶" : "2026"}</bdi>
+					{fa ? "تمام حقوق محفوظ است." : "All rights reserved."} <br className="hidden sm:block" /> <Link href={localPath("/", locale)} className="hover:text-zinc-100">{fa ? "محمدجواد سپاهی" : "Emjay Sepahi"}</Link> <bdi dir="ltr">©{copyrightYear}</bdi>
 				</p>
 			</div>
 		</div>

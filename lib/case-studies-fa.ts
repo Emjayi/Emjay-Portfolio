@@ -66,7 +66,7 @@ const copy: Record<string, Copy & { stack?: string[] }> = {
     stack: ["رابط واکنش‌گرا", "طراحی راست‌چین"], status: "منوی دیجیتال",
   },
   "alirezas-portfolio": {
-    summary: "وب‌سایت نمونه‌کارهای علیرضا رفاعی در عکاسی صنعتی، تجاری و محصول.",
+    summary: "وب‌سایت نمونه‌کارهای علیرضا رفایی در عکاسی صنعتی، تجاری و محصول.",
     challenge: "سایت عکاسی تجاری باید هم سوژه‌ها و هم نگاه عکاس را نشان دهد، بدون اینکه عناصر رابط با عکس‌ها رقابت کنند.",
     approach: "عکس‌ها محتوای اصلی هستند؛ صفحه‌آرایی ساده به آن‌ها فضا می‌دهد و دسته‌بندی پروژه‌ها پیدا کردن کار مرتبط را برای مشتری آسان‌تر می‌کند.",
     highlights: [["محوریت عکس", "عکس‌ها به‌جای تزئین، محتوای اصلی سایت‌اند."], ["تمرکز تجاری", "عکاسی صنعتی، محصول و تبلیغاتی مخاطب و کاربردهای متفاوت دارند."]],
@@ -107,9 +107,9 @@ export const caseStudiesFa = Object.fromEntries(
 ) as Record<string, CaseStudy>
 
 const projectNames: Record<string, string> = {
-  rayler: "رایلر", petros: "پتروس", "torghabe-bazar": "طرقبه بازار", "kerpino-mvp": "کرپینو", baroque: "باروک",
-  "my-portfolio": "نمونه‌کارهای من", "guard-home": "گارد هوم", chapsense: "چاپ‌سنس", "smart-cafe-menu": "منوی هوشمند کافی‌شاپ",
-  "alirezas-portfolio": "نمونه‌کارهای علیرضا رفاعی", takfazkala: "تک‌فاز کالا", "sol-studio": "سول استودیو", "morph-architects": "معماران مورف", pooladsazeh: "پولاد سازه",
+  rayler: "رایلر", petros: "پطروس", "torghabe-bazar": "طرقبه بازار", "kerpino-mvp": "کرپینو", baroque: "باروک",
+  "my-portfolio": "سایت شخصی", "guard-home": "خانه گارد", chapsense: "چاپ‌سنس", "smart-cafe-menu": "منوی هوشمند کافی‌شاپ",
+  "alirezas-portfolio": "سایت شخصی علیرضا رفایی", takfazkala: "تک‌فاز کالا", "sol-studio": "سل استودیو", "morph-architects": "مورف", pooladsazeh: "پولاد سازه",
   "music-player": "پخش‌کنندهٔ موسیقی", "todo-list": "فهرست کارها", "color-palette": "سازندهٔ پالت رنگ", "habit-tracker": "پیگیری عادت‌ها",
   "crypto-tracker": "پیگیری قیمت رمزارز", weather: "آب‌وهوا",
 }

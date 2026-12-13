@@ -6,6 +6,7 @@ import Hero from "@/app/components/Main/Hero"
 import Tools from "@/app/components/Tools"
 import Experience from "@/app/components/Main/Experience"
 import Script from "next/script"
+import Preloader from "@/app/components/Preloader"
 import Skills from "./components/Main/Skills"
 
 export default function Home({ locale }: { locale: Locale }) {
@@ -34,6 +35,7 @@ export default function Home({ locale }: { locale: Locale }) {
 				}}
 			/>
 
+			<Preloader locale={locale} />
 			<main>
 				<div className="overflow-clip bg-gradient-to-tl from-black via-zinc-600/20 to-black">
 					<div className="flex flex-col items-center">

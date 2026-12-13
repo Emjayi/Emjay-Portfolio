@@ -21,7 +21,7 @@
 .heroFrame { overflow:hidden; border:1px solid var(--rule); border-radius:22px; background:var(--case-color,#17171c); }
 .hero img,.gallery img,.thumb img { display:block; width:100%; height:auto; }
 .hero figcaption,.gallery figcaption { padding-top:12px; font-size:.85rem; color:var(--muted); }
-.facts { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:16px; border-block:1px solid var(--rule); margin:36px 0 0; padding:23px 0; }
+.facts { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(150px,100%),1fr)); gap:16px; border-block:1px solid var(--rule); margin:36px 0 0; padding:23px 0; }
 .facts dt { font-size:.73rem; text-transform:uppercase; letter-spacing:.1em; color:var(--muted); }
 .facts dd { margin:6px 0 0; font-size:clamp(.84rem,1.8vw,1rem); font-weight:600; line-height:1.35; }
 .overview,.section { padding:clamp(36px,6vw,74px) 0; border-bottom:1px solid var(--rule); scroll-margin-top:24px; }
@@ -58,7 +58,7 @@
 @media(prefers-reduced-motion:reduce) { .card { transition:none; } }
 
 .page:dir(rtl) :is(.header h1,.caseHeader h1,h2,.card h3,.next strong) { font-family:inherit; letter-spacing:0; line-height:1.32; font-weight:800; }
-.page:dir(rtl) .kicker,.page:dir(rtl) .facts dt { letter-spacing:0; }
+.page:dir(rtl) :is(.kicker,.facts dt,.lede,.editorial p,.features p,.cardCopy p,.hero figcaption,.gallery figcaption) { text-transform:none; letter-spacing:normal; }
 .casePage { background:radial-gradient(ellipse at 50% 230px,color-mix(in srgb,var(--case-color,#402450) 35%,transparent),transparent 560px),var(--paper); }
 .caseHeader { padding:clamp(54px,9vw,116px) 0 clamp(30px,5vw,62px); }
 .headerInner { max-width:860px; }
@@ -107,21 +107,16 @@
   .slideMedia { border-radius:14px; block-size:clamp(280px,82vw,410px); }
   .galleryLinks a { padding-inline:10px; }
 }
-@media(prefers-reduced-motion:reduce) { .galleryDots span { transition:none; } .heroParallax,.scrollReveal { animation:none !important; transform:none !important; } }
+@media (max-width:480px) { .facts { grid-template-columns:repeat(2,minmax(0,1fr)); } }
+@media(prefers-reduced-motion:reduce) { .galleryDots span { transition:none; } }
 
 @keyframes portfolioHeroScroll {
-  0% { transform:translate3d(0,-0.8%,0) scale(1.035); }
-  52% { transform:translate3d(0,0,0) scale(1); }
-  100% { transform:translate3d(0,0.8%,0) scale(1.035); }
+  from { transform:translate3d(0,-0.75%,0) scale(1.02); }
+  to { transform:translate3d(0,0.75%,0) scale(1.02); }
 }
-@keyframes portfolioChapterScroll {
-  from { transform:translate3d(0,20px,0); }
-  to { transform:translate3d(0,0,0); }
-}
-@media (prefers-reduced-motion:no-preference) {
+@media (min-width:861px) and (hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference) {
   @supports (animation-timeline:view()) {
     .heroFrame { view-timeline-name:--case-hero; view-timeline-axis:block; }
     .heroParallax { animation:portfolioHeroScroll linear both; animation-timeline:--case-hero; animation-range:entry 0% exit 100%; }
-    .scrollReveal { animation:portfolioChapterScroll linear both; animation-timeline:view(); animation-range:entry 0% entry 45%; }
   }
 }
