@@ -1,8 +1,11 @@
 import type { Metadata } from "next"
 import { siteOrigin, siteName } from "./site"
+import { barePath, localPath, type Locale } from "./locale"
+import { getLocale } from "./locale-server"
 
 type SEOProps = {
     title: string
+    locale?: Locale
     description: string
     keywords?: string[]
     ogImage?: string
@@ -14,6 +17,7 @@ type SEOProps = {
 
 export function generateMetadata({
     title,
+    locale = getLocale(),
     description,
     keywords = [],
     ogImage = "/social-card.webp",
@@ -22,31 +26,38 @@ export function generateMetadata({
     publishedTime,
     modifiedTime,
 }: SEOProps): Metadata {
-    const metaTitle = `${title} | Emjay Sepahi`
-    const metaDescription = description || "Keep it simple."
-    const url = new URL(canonical || "/", siteOrigin).href
+    const author = locale === "fa" ? "محمدجواد سپاهی" : siteName
+    const metaTitle = `${title} | ${author}`
+    const metaDescription = description || (locale === "fa" ? "پورتفولیوی محمدجواد سپاهی" : "Portfolio of Emjay Sepahi")
+    const parsed = new URL(canonical || "/", siteOrigin)
+    const path = barePath(parsed.pathname)
+    const english = new URL(localPath(path, "en"), siteOrigin).href
+    const persian = new URL(localPath(path, "fa"), siteOrigin).href
+    const url = locale === "fa" ? persian : english
 
     return {
         title: metaTitle,
         description: metaDescription,
         keywords: keywords,
-        authors: [{ name: "Emjay Sepahi" }],
+        authors: [{ name: author }],
         metadataBase: new URL(siteOrigin),
         alternates: {
             canonical: url,
+            languages: { en: english, fa: persian, "x-default": english },
         },
         openGraph: {
             title: metaTitle,
             description: metaDescription,
             url: url,
-            siteName,
+            siteName: author,
             images: [
                 {
                     url: ogImage,
-                    alt: `${title} - Emjay Sepahi`,
+                    alt: `${title} - ${author}`,
                 },
             ],
-            locale: "en_US",
+            locale: locale === "fa" ? "fa_IR" : "en_US",
+            alternateLocale: [locale === "fa" ? "en_US" : "fa_IR"],
             type: type,
             ...(publishedTime && { publishedTime }),
             ...(modifiedTime && { modifiedTime }),

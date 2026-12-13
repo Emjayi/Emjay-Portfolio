@@ -1,45 +1,46 @@
-"use client";
-import { projects } from "@/content/data";
-import { other_projects } from "@/content/data";
-import Card from "./Card";
-import Link from "next/link";
-import CardCollab from "./CardCollab";
-import { useScroll, useTransform, motion } from "framer-motion";
-import { useRef, useMemo } from "react";
+"use client"
 
-export default function Projects() {
-	const ref = useRef(null);
-	const { scrollYProgress } = useScroll();
-	const y = useTransform(scrollYProgress, [0, 1], [100, -100]);
+import { projects, other_projects } from "@/content/data"
+import Card from "./Card"
+import Link from "next/link"
+import CardCollab from "./CardCollab"
+import { useReducedMotion, useScroll, useTransform, motion } from "framer-motion"
+import { localPath, type Locale } from "@/lib/locale"
+import { projectCopyFa } from "./home-project-copy"
+import { projectSlug } from "@/lib/solo-projects"
 
-	const projectCards = useMemo(() => {
-		return projects.filter(project => project.title !== "Sol Studio").map((project, i) => (
-			<Card key={`p_${i}`} {...project} i={i} />
-		));
-	}, [projects]);
-	const collabCards = useMemo(() => {
-		return other_projects.map((project, i) => (
-			<CardCollab key={`p_${i}`} {...project} i={i} />
-		));
-	}, [projects]);
+export default function Projects({ locale }: { locale: Locale }) {
+  const fa = locale === "fa"
+  const reducedMotion = useReducedMotion()
+  const { scrollYProgress } = useScroll()
+  const y = useTransform(scrollYProgress, [0, 1], [100, -100])
 
-	return (
-		<>
-			<motion.div style={{ y: y }} ref={ref} id="projects">
-				<h2 className="text-4xl text-center my-4">Solo Projects</h2>
-				<Link href="/projects" className="mx-auto mb-24 mt-5 block w-fit rounded-full border border-zinc-500/40 px-5 py-3 text-sm">Explore all case studies</Link>
-				<div className="">
-				{projectCards}
-				</div>
-			</motion.div>
-			<motion.div style={{ y: y }} ref={ref} id="collaborations">
-				<h2 className="text-3xl text-center mt-72 mb-4">
-					Collaborations and Other Projects
-				</h2>
-				<div className="md:grid md:grid-rows-2 md:grid-cols-3 gap-4">
-					{collabCards}
-				</div>
-			</motion.div>
-		</>
-	);
+  return <>
+    <motion.div style={reducedMotion ? {} : { y }} id="projects">
+      <h2 className="text-4xl text-center my-4">{fa ? "پروژه‌های مستقل" : "Solo Projects"}</h2>
+      <Link href={localPath("/projects", locale)} className="mx-auto mb-24 mt-5 block w-fit rounded-full border border-zinc-500/40 px-5 py-3 text-sm">
+        {fa ? "همهٔ مطالعه‌های موردی" : "Explore all case studies"}
+      </Link>
+      {projects.filter(project => project.title !== "Sol Studio").map((project, i) => <Card
+        key={project.title}
+        {...project}
+        i={i}
+        locale={locale}
+        projectTitle={fa ? projectCopyFa[project.title]?.title ?? project.title : project.title}
+        description={fa ? projectCopyFa[project.title]?.description ?? project.description : project.description}
+      />)}
+    </motion.div>
+    <motion.div style={reducedMotion ? {} : { y }} id="collaborations">
+      <h2 className="text-3xl text-center mt-72 mb-4">{fa ? "همکاری‌ها و پروژه‌های آزمایشی" : "Collaborations and Other Projects"}</h2>
+      <div className="md:grid md:grid-rows-2 md:grid-cols-3 gap-4">
+        {other_projects.map((project, i) => <CardCollab
+          key={project.title}
+          {...project}
+          title={fa ? projectCopyFa[project.title]?.title ?? project.title : project.title}
+          link={localPath(project.link.startsWith("/") ? project.link : `/projects/${projectSlug(project.title)}`, locale)}
+          i={i}
+        />)}
+      </div>
+    </motion.div>
+  </>
 }

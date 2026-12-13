@@ -1,5 +1,6 @@
 "use client";
 
+import { useToolLocale } from "../_components/tool-locale";
 import { Input } from "@/app/components/ui/input";
 import {
 	Select,
@@ -11,6 +12,7 @@ import {
 import { useState, useEffect } from "react";
 
 const CurrencyConverter = () => {
+  const { t } = useToolLocale();
 	const [amount, setAmount] = useState<number>(1);
 	const [currency, setCurrency] = useState<string>("EUR");
 	const [rate, setRate] = useState<number | null>(null);
@@ -35,7 +37,7 @@ const CurrencyConverter = () => {
 		<div className="flex flex-col gap-2">
 			<div className="flex gap-2">
 				<Input
-					type="number"
+					type="number" dir="ltr" aria-label={t("Amount in US dollars", "مبلغ به دلار آمریکا")}
 					value={amount}
 					onChange={(e) => setAmount(Number(e.target.value))}
 				/>
@@ -43,7 +45,7 @@ const CurrencyConverter = () => {
 					value={currency}
 					onValueChange={(value: string) => setCurrency(value)}
 				>
-					<SelectTrigger className="w-[80px]">
+					<SelectTrigger className="w-[80px]" aria-label={t("Target currency", "ارز مقصد")}>
 						<SelectValue placeholder="EUR" />
 					</SelectTrigger>
 					<SelectContent>
@@ -54,13 +56,13 @@ const CurrencyConverter = () => {
 					</SelectContent>
 				</Select>
 			</div>
-			<p className="w-full bg-white/40 dark:bg-black/40 p-2 rounded-lg">
+			<p dir="ltr" className="w-full bg-black/40 p-2 rounded-lg">
 				{amount} USD = {(amount * (rate ?? 0)).toFixed(2)} {currency}
 			</p>
 			<p className="w-full text-center p-2 rounded-lg">
-				API Reference:{" "}
+				{t("Rate source:", "منبع نرخ:")}{" "}
 				<a href="https://www.exchangerate-api.com/" className="text-zinc-500">
-					https://www.exchangerate-api.com/
+					<bdi dir="ltr">exchangerate-api.com</bdi>
 				</a>
 			</p>
 		</div>

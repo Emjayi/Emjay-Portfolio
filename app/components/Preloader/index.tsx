@@ -2,9 +2,10 @@
 import styles from "./style.module.css";
 import { useEffect, useState } from "react";
 import { motion } from "framer-motion";
+import type { Locale } from "@/lib/locale";
 import { opacity, slideUp } from "./anim";
 
-const words = [
+const wordsEn = [
 	"I am",
 	"A Full Stack",
 	"A JavaScript",
@@ -15,7 +16,8 @@ const words = [
 	"Developer",
 ];
 
-export default function Index() {
+export default function Index({ locale }: { locale: Locale }) {
+	const words = locale === "fa" ? ["من…", "فول‌استک", "جاوااسکریپت", "ری‌اکت", "نکست‌جی‌اس", "نود‌جی‌اس", "تایپ‌اسکریپت", "توسعه‌دهنده‌ام"] : wordsEn;
 	const [index, setIndex] = useState(0);
 	const [dimension, setDimension] = useState({ width: 0, height: 0 });
 
@@ -25,13 +27,14 @@ export default function Index() {
 
 	useEffect(() => {
 		if (index === words.length - 1) return;
-		setTimeout(
+		const timer = setTimeout(
 			() => {
 				setIndex(index + 1);
 			},
 			index === 0 ? 1000 : 150,
 		);
-	}, [index]);
+		return () => clearTimeout(timer);
+	}, [index, words.length]);
 
 	const initialPath = `M0 0 L${dimension.width} 0 L${dimension.width} ${
 		dimension.height
@@ -58,7 +61,8 @@ export default function Index() {
 			variants={slideUp}
 			initial="initial"
 			exit="exit"
-			className={`${styles.introduction}`}
+			className={styles.introduction}
+			aria-hidden="true"
 		>
 			{dimension.width > 0 && (
 				<>

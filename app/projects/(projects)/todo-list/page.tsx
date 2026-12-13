@@ -1,5 +1,7 @@
 "use client";
 
+import { useLocale } from "@/app/components/locale-provider"
+
 import type React from "react";
 import { useState, useEffect } from "react";
 import { Check, Plus, Trash2 } from "lucide-react";
@@ -14,6 +16,9 @@ interface Task {
 const COOKIE_NAME = "neumorphic-tasks";
 
 export default function NeumorphicTodo() {
+  const locale = useLocale()
+  const tr = (en: string, fa: string) => locale === "fa" ? fa : en
+
 	const [tasks, setTasks] = useState<Task[]>([]);
 	const [newTaskText, setNewTaskText] = useState("");
 	const [isLoaded, setIsLoaded] = useState(false);
@@ -71,43 +76,45 @@ export default function NeumorphicTodo() {
 	};
 
 	return (
-		<div className="min-h-screen flex items-center justify-center bg-[#f0f0f3] p-4">
+		<div className="min-h-screen flex items-center justify-center bg-[#191922] p-4">
 			<div className="w-full max-w-md">
 				<div
-					className="p-8 rounded-3xl bg-[#f0f0f3]"
+					className="p-8 rounded-3xl bg-[#191922]"
 					style={{
-						boxShadow: "10px 10px 20px #d1d1d4, -10px -10px 20px #ffffff",
+						boxShadow: "10px 10px 20px #101019, -10px -10px 20px #272733",
 					}}
 				>
-					<h1 className="text-2xl font-semibold text-gray-700 mb-6 text-center">
-						Simple Todo List
+					<h1 className="text-2xl font-semibold text-gray-200 mb-6 text-center">
+						{tr("Simple Todo List", "فهرست کارها")}
 					</h1>
 
 					{/* Input area */}
 					<div
-						className="flex items-center mb-8 p-4 rounded-2xl bg-[#f0f0f3]"
+						className="flex items-center mb-8 p-4 rounded-2xl bg-[#191922]"
 						style={{
 							boxShadow:
-								"inset 5px 5px 10px #d1d1d4, inset -5px -5px 10px #ffffff",
+								"inset 5px 5px 10px #101019, inset -5px -5px 10px #272733",
 						}}
 					>
 						<input
 							type="text"
 							value={newTaskText}
+                            dir="auto"
+                            aria-label={tr("New task","کار جدید")}
 							onChange={(e) => setNewTaskText(e.target.value)}
 							onKeyDown={handleKeyDown}
-							placeholder="Add a new task..."
-							className="flex-1 bg-transparent border-none outline-none text-gray-700 placeholder-gray-400"
+							placeholder={tr("Add a new task...", "یک کار جدید بنویسید…")}
+							className="flex-1 bg-transparent border-none outline-none text-gray-200 placeholder-gray-400"
 						/>
 						<button
 							onClick={addTask}
-							className="ml-2 p-2 rounded-full bg-[#f0f0f3] text-gray-600 hover:text-gray-800 transition-colors duration-200"
+							className="ms-2 p-2 rounded-full bg-[#191922] text-gray-300 hover:text-white transition-colors duration-200"
 							style={{
-								boxShadow: "3px 3px 6px #d1d1d4, -3px -3px 6px #ffffff",
+								boxShadow: "3px 3px 6px #101019, -3px -3px 6px #272733",
 							}}
 						>
 							<Plus size={18} />
-							<span className="sr-only">Add task</span>
+							<span className="sr-only">{tr("Add task", "افزودن کار")}</span>
 						</button>
 					</div>
 
@@ -116,42 +123,42 @@ export default function NeumorphicTodo() {
 						{tasks.map((task) => (
 							<div
 								key={task.id}
-								className="flex items-center justify-between p-4 rounded-full bg-[#f0f0f3] transition-all duration-300"
+								className="flex items-center justify-between p-4 rounded-full bg-[#191922] transition-all duration-300"
 								style={{
-									boxShadow: "5px 5px 10px #d1d1d4, -5px -5px 10px #ffffff",
+									boxShadow: "5px 5px 10px #101019, -5px -5px 10px #272733",
 								}}
 							>
 								<div className="flex items-center">
 									<button
 										onClick={() => toggleTask(task.id)}
-										className={`w-6 h-6 rounded-full mr-3 flex items-center justify-center transition-all duration-300 ${
+										className={`w-6 h-6 rounded-full me-3 flex items-center justify-center transition-all duration-300 ${
 											task.completed
-												? "bg-[#e6e7ec] text-green-500"
-												: "bg-[#f0f0f3]"
+												? "bg-[#22222e] text-green-500"
+												: "bg-[#191922]"
 										}`}
 										style={{
 											boxShadow: task.completed
-												? "inset 2px 2px 5px #d1d1d4, inset -2px -2px 5px #ffffff"
-												: "3px 3px 6px #d1d1d4, -3px -3px 6px #ffffff",
+												? "inset 2px 2px 5px #101019, inset -2px -2px 5px #272733"
+												: "3px 3px 6px #101019, -3px -3px 6px #272733",
 										}}
 										aria-label={
-											task.completed ? "Mark as incomplete" : "Mark as complete"
+											task.completed ? tr("Mark as incomplete", "علامت‌گذاری به‌عنوان انجام‌نشده") : tr("Mark as complete", "علامت‌گذاری به‌عنوان انجام‌شده")
 										}
 									>
 										{task.completed && <Check size={14} />}
 									</button>
 									<span
-										className={`text-gray-700 transition-all duration-300 ${
+										className={`text-gray-200 transition-all duration-300 ${
 											task.completed ? "line-through text-gray-400" : ""
 										}`}
 									>
-										{task.text}
+										<bdi>{task.text}</bdi>
 									</span>
 								</div>
 								<button
 									onClick={() => deleteTask(task.id)}
 									className="p-2 rounded-full text-gray-400 hover:text-red-500 transition-colors duration-200"
-									aria-label="Delete task"
+									aria-label={tr("Delete task", "حذف کار")}
 								>
 									<Trash2 size={16} />
 								</button>
@@ -160,8 +167,8 @@ export default function NeumorphicTodo() {
 					</div>
 
 					{/* Task count */}
-					<div className="mt-6 text-center text-sm text-gray-500">
-						{tasks.filter((task) => !task.completed).length} tasks remaining
+					<div className="mt-6 text-center text-sm text-gray-400">
+						{tr(`${tasks.filter((task) => !task.completed).length} tasks remaining`, `${tasks.filter((task) => !task.completed).length} کار باقی مانده`)}
 					</div>
 				</div>
 			</div>

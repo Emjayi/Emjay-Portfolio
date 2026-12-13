@@ -1,5 +1,7 @@
 "use client";
 
+import { useLocale } from "@/app/components/locale-provider"
+
 import type React from "react";
 
 // Extend the Window interface to include the SC property
@@ -37,6 +39,9 @@ interface SoundCloudTrack {
 type Theme = "classic" | "dark" | "retro";
 
 export default function MusicPlayer() {
+  const locale = useLocale()
+  const tr = (en: string, fa: string) => locale === "fa" ? fa : en
+
   // State management
   const [isPlaying, setIsPlaying] = useState(false);
   const [currentTime, setCurrentTime] = useState(0);
@@ -50,7 +55,7 @@ export default function MusicPlayer() {
   const [error, setError] = useState<string | null>(null);
   const [iframeUrl, setIframeUrl] = useState<string | null>(null);
   const [isDraggingProgress, setIsDraggingProgress] = useState(false);
-  const [theme, setTheme] = useState<Theme>("classic");
+  const theme: Theme = "dark";
   const [downloadUrl, setDownloadUrl] = useState<string | null>(null);
   const [isDownloading, setIsDownloading] = useState(false);
   const [activeKnob, setActiveKnob] = useState<string | null>(null);
@@ -343,17 +348,11 @@ export default function MusicPlayer() {
     }
   };
 
-  // Change theme
-  const cycleTheme = () => {
-    if (theme === "classic") setTheme("dark");
-    else if (theme === "dark") setTheme("retro");
-    else setTheme("classic");
-  };
 
   // Fetch track from SoundCloud
   const fetchSoundCloudTrack = async () => {
     if (!soundCloudUrl.trim()) {
-      setError("Please enter a SoundCloud URL");
+      setError(tr("Please enter a SoundCloud URL", "پیوند ساوندکلاود را وارد کنید."));
       return;
     }
 
@@ -367,10 +366,10 @@ export default function MusicPlayer() {
       try {
         url = new URL(soundCloudUrl);
         if (!url.hostname.includes("soundcloud.com")) {
-          throw new Error("Not a valid SoundCloud URL");
+          throw new Error(tr("Not a valid SoundCloud URL", "این پیوند ساوندکلاود معتبر نیست."));
         }
       } catch (e) {
-        throw new Error("Please enter a valid URL");
+        throw new Error(tr("Please enter a valid URL", "یک پیوند معتبر وارد کنید."));
       }
 
       // Set the iframe URL for the SoundCloud widget
@@ -456,8 +455,10 @@ export default function MusicPlayer() {
                   type="text"
                   value={soundCloudUrl}
                   onChange={(e) => setSoundCloudUrl(e.target.value)}
-                  placeholder="Enter SoundCloud URL"
+                  placeholder={tr("Enter SoundCloud URL", "پیوند ساوندکلاود را وارد کنید")}
                   className="url-input"
+                  dir="ltr"
+                  aria-label={tr("SoundCloud URL","نشانی ساوندکلاود")}
                 />
                 <button
                   onClick={fetchSoundCloudTrack}
@@ -469,7 +470,7 @@ export default function MusicPlayer() {
                   ) : (
                     <>
                       <Search className="search-icon" />
-                      <span>Load Track</span>
+                      <span>{tr("Load Track", "بارگذاری قطعه")}</span>
                     </>
                   )}
                 </button>
@@ -477,20 +478,6 @@ export default function MusicPlayer() {
               {error && <div className="error-message">{error}</div>}
             </div>
 
-            {/* Theme switcher */}
-            <button
-              onClick={cycleTheme}
-              className="theme-switcher"
-              aria-label="Change theme"
-            >
-              {theme === "classic" ? (
-                <Moon className="theme-icon" />
-              ) : theme === "dark" ? (
-                <Palette className="theme-icon" />
-              ) : (
-                <Sun className="theme-icon" />
-              )}
-            </button>
 
             {/* Hidden SoundCloud iframe */}
             {iframeUrl && (
@@ -510,20 +497,20 @@ export default function MusicPlayer() {
             <div className="display-panel">
               <div className="digital-display">
                 <div className="display-header">
-                  <div className="display-label">NOW PLAYING</div>
+                  <div className="display-label">{tr("NOW PLAYING", "در حال پخش")}</div>
                   <div className="display-status">
-                    {isPlaying ? "PLAYING" : "PAUSED"}
+                    {isPlaying ? tr("PLAYING", "پخش") : tr("PAUSED", "مکث")}
                   </div>
                 </div>
                 <div className="track-title">
-                  {trackInfo ? trackInfo.title : "No Track Loaded"}
+                  {trackInfo ? trackInfo.title : tr("No Track Loaded", "هنوز قطعه‌ای بارگذاری نشده")}
                 </div>
                 <div className="track-artist">
                   {trackInfo
                     ? trackInfo.user.username
-                    : "Load a SoundCloud track to begin"}
+                    : tr("Load a SoundCloud track to begin", "برای شروع، پیوند یک قطعهٔ ساوندکلاود را وارد کنید")}
                 </div>
-                <div className="time-display">
+                <div className="time-display" dir="ltr">
                   <div>{formatTime(currentTime)}</div>
                   <div>{formatTime(duration)}</div>
                 </div>
@@ -591,7 +578,7 @@ export default function MusicPlayer() {
                 onClick={handleOpenInSoundCloud}
                 disabled={!downloadUrl || isDownloading}
                 className="control-button download-button"
-                title="Open in SoundCloud"
+                title={tr("Open in SoundCloud", "باز کردن در ساوندکلاود")}
               >
                 {isDownloading ? (
                   <div className="loading-spinner small" />
@@ -608,10 +595,10 @@ export default function MusicPlayer() {
                   onClick={handleDownload}
                   className="python-download-button"
                 >
-                  Open in SoundCloud
+                  {tr("Open in SoundCloud", "باز کردن در ساوندکلاود")}
                 </button>
                 <div className="download-hint">
-                  To download, open in SoundCloud and use the download button
+                  {tr("To download, open in SoundCloud and use the download button", "برای دانلود از گزینهٔ دانلود در ساوندکلاود استفاده کنید.")}
                   there if available
                 </div>
               </div>
@@ -621,7 +608,7 @@ export default function MusicPlayer() {
             <div className="knobs-panel">
               {/* Volume knob */}
               <div className="knob-container">
-                <div className="knob-label">VOLUME</div>
+                <div className="knob-label">{tr("VOLUME", "بلندی صدا")}</div>
                 <div
                   ref={volumeKnobRef}
                   className={`knob volume-knob ${activeKnob === "volume" ? "active" : ""
@@ -639,12 +626,12 @@ export default function MusicPlayer() {
                   <div className="knob-value-display">{volume}%</div>
                 </div>
                 <div className="knob-value">{volume}%</div>
-                <div className="knob-touch-hint">Drag up/down to adjust</div>
+                <div className="knob-touch-hint">{tr("Drag up/down to adjust", "برای تنظیم، به بالا یا پایین بکشید")}</div>
               </div>
 
               {/* Bass knob */}
               <div className="knob-container">
-                <div className="knob-label">BASS</div>
+                <div className="knob-label">{tr("BASS", "صدای بم")}</div>
                 <div
                   ref={bassKnobRef}
                   className={`knob bass-knob ${activeKnob === "bass" ? "active" : ""
@@ -662,12 +649,12 @@ export default function MusicPlayer() {
                   <div className="knob-value-display">{bass}%</div>
                 </div>
                 <div className="knob-value">{bass}%</div>
-                <div className="knob-touch-hint">Drag up/down to adjust</div>
+                <div className="knob-touch-hint">{tr("Drag up/down to adjust", "برای تنظیم، به بالا یا پایین بکشید")}</div>
               </div>
 
               {/* Treble knob */}
               <div className="knob-container">
-                <div className="knob-label">TREBLE</div>
+                <div className="knob-label">{tr("TREBLE", "صدای زیر")}</div>
                 <div
                   ref={trebleKnobRef}
                   className={`knob treble-knob ${activeKnob === "treble" ? "active" : ""
@@ -685,7 +672,7 @@ export default function MusicPlayer() {
                   <div className="knob-value-display">{treble}%</div>
                 </div>
                 <div className="knob-value">{treble}%</div>
-                <div className="knob-touch-hint">Drag up/down to adjust</div>
+                <div className="knob-touch-hint">{tr("Drag up/down to adjust", "برای تنظیم، به بالا یا پایین بکشید")}</div>
               </div>
             </div>
 

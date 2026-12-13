@@ -1,30 +1,27 @@
-import { generateMetadata } from "@/lib/seo-utils"
-import { CardDemo } from "@/app/components/ui/ContentCard";
-import { HoverBorderGradient } from "@/app/components/ui/Hover-Border-Gradient";
-import { getAllPosts } from "@/lib/blog-utils";
-import { Badge } from "@/app/components/ui/badge";
-import { Separator } from "@/app/components/ui/separator";
-import { Calendar, User, Tag, BookOpen } from "lucide-react";
-import { format } from "date-fns";
-import { ThemeProvider } from "@/app/theme-provider";
-import { ThemeSwitcher } from "@/app/components/theme-switcher";
-import Link from "next/link";
-import { BlogClient } from "./BlogClient";
+import { generateMetadata as seo } from "@/lib/seo-utils"
+import { getAllPosts } from "@/lib/blog-utils"
+import { getLocale } from "@/lib/locale-server"
+import BlogHeader from "@/app/components/blog/BlogHeader"
+import { BlogClient } from "./BlogClient"
 
-export const metadata = generateMetadata({ title: "Blog", description: "Notes by Emjay Sepahi on web development, front-end engineering and design.", canonical: "/blog" })
+export function generateMetadata() {
+  const locale = getLocale()
+  return seo({
+    locale,
+    title: locale === "fa" ? "وبلاگ" : "Blog",
+    description: locale === "fa" ? "یادداشت‌های محمدجواد سپاهی درباره طراحی رابط، مهندسی فرانت‌اند و توسعه وب." : "Notes by Emjay Sepahi on web development, front-end engineering and design.",
+    canonical: "/blog",
+  })
+}
 
 export default function Page() {
-	const posts = getAllPosts();
-	const categories = [...new Set(posts.map(post => post.category))];
-	const tags = [...new Set(posts.flatMap(post => post.tags))];
-
-	return (
-		<ThemeProvider attribute="class" defaultTheme="system">
-			<BlogClient
-				posts={posts}
-				categories={categories}
-				tags={tags}
-			/>
-		</ThemeProvider>
-	);
+  const locale = getLocale()
+  const posts = getAllPosts(locale).map(({ content, ...summary }) => summary)
+  const categories = [...new Set(posts.map((post) => post.category))]
+  return (
+    <div className="min-h-screen bg-zinc-950 text-zinc-100">
+      <BlogHeader locale={locale} />
+      <BlogClient posts={posts} categories={categories} locale={locale} />
+    </div>
+  )
 }

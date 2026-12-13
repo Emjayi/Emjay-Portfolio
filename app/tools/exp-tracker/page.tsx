@@ -1,4 +1,5 @@
 "use client";
+import { useToolLocale } from "../_components/tool-locale";
 import { useState } from "react";
 
 interface Expense {
@@ -7,6 +8,7 @@ interface Expense {
 }
 
 const ExpenseTracker = () => {
+  const { t } = useToolLocale();
 	const [expenses, setExpenses] = useState<Expense[]>([]);
 	const [description, setDescription] = useState<string>("");
 	const [amount, setAmount] = useState<string>("");
@@ -27,26 +29,26 @@ const ExpenseTracker = () => {
 	return (
 		<div>
 			<input
-				type="text"
-				placeholder="Description"
+				type="text" dir="auto" aria-label={t("Description", "شرح هزینه")}
+				placeholder={t("Description", "شرح هزینه")}
 				value={description}
 				onChange={(e) => setDescription(e.target.value)}
 			/>
 			<input
-				type="number"
-				placeholder="Amount"
+				type="number" dir="ltr" aria-label={t("Amount", "مبلغ")}
+				placeholder={t("Amount", "مبلغ")}
 				value={amount}
 				onChange={(e) => setAmount(e.target.value)}
 			/>
-			<button onClick={addExpense}>Add Expense</button>
+			<button onClick={addExpense}>{t("Add Expense", "افزودن هزینه")}</button>
 			<ul>
 				{expenses.map((expense, index) => (
 					<li key={index}>
-						{expense.description}: ${expense.amount.toFixed(2)}
+						<bdi>{expense.description}</bdi>: <bdi dir="ltr">${expense.amount.toFixed(2)}</bdi>
 					</li>
 				))}
 			</ul>
-			<p>Total Expenses: ${totalExpenses.toFixed(2)}</p>
+			<p>{t("Total Expenses:", "جمع هزینه‌ها:")} <bdi dir="ltr">${totalExpenses.toFixed(2)}</bdi></p>
 		</div>
 	);
 };

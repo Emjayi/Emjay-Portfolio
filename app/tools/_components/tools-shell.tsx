@@ -1,66 +1,59 @@
 "use client";
 
-import { ArrowDownRight, ArrowLeft, ArrowRight, Moon, Sun } from "lucide-react";
-import { ThemeProvider, useTheme } from "next-themes";
+import { ArrowDownRight, ArrowLeft, ArrowRight } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect, useState, type ReactNode } from "react";
-import { getTool, toolList } from "./tools-data";
+import { type ReactNode } from "react";
+import { LanguageSwitcher } from "@/app/components/language-switcher";
+import { localPath } from "@/lib/locale";
+import { getTool, groupCopy, toolCopy, toolList } from "./tools-data";
+import { useToolLocale } from "./tool-locale";
 import styles from "../tools.module.css";
 
-function ThemeButton() {
-  const { resolvedTheme, setTheme } = useTheme();
-  const [mounted, setMounted] = useState(false);
-  useEffect(() => setMounted(true), []);
-  const dark = mounted && resolvedTheme === "dark";
-  return (
-    <button type="button" className={styles.theme} disabled={!mounted}
-      aria-label={dark ? "Switch to light mode" : "Switch to dark mode"}
-      onClick={() => setTheme(dark ? "light" : "dark")}>
-      {dark ? <Sun size={18} aria-hidden /> : <Moon size={17} aria-hidden />}
-    </button>
-  );
-}
-
-function Shell({ children }: { children: ReactNode }) {
-  const slug = usePathname()?.split("/")[2];
+export function ToolsShell({ children }: { children: ReactNode }) {
+  const { locale, fa, t } = useToolLocale();
+  const segments = usePathname().split("/").filter(Boolean);
+  const slug = segments[segments.indexOf("tools") + 1];
   const tool = getTool(slug);
+  const copy = tool && toolCopy(tool, locale);
+  const group = tool && groupCopy(tool.group, locale);
   const related = tool ? toolList.filter(item => item.group === tool.group && item.id !== tool.id).slice(0, 3) : [];
+  const home = localPath("/", locale);
   return (
-    <div className={styles.shell} id="home">
-      <a className={styles.skip} href="#tools-main">Skip to tools</a>
+    <div className={styles.shell} id="home" dir={fa ? "rtl" : "ltr"} lang={locale}>
+      <a className={styles.skip} href="#tools-main">{t("Skip to tools", "رفتن به ابزارها")}</a>
       <div className={styles.wrap}>
         <header className={styles.topbar}>
-          <Link href="/" className={styles.brand} aria-label="Emjay Sepahi, portfolio home">
+          <Link href={home} className={styles.brand} aria-label={t("Emjay Sepahi, portfolio home", "امجِی سپاهی، خانهٔ نمونه‌کارها")}>
             <span className={styles.mark} aria-hidden><i /><i /><i /></span>
-            <span>EMJAY SEPAHI<span className={styles.slash} aria-hidden> / </span><span className={styles.brandSuffix}>TOOLBOX</span></span>
+            <span>{t("EMJAY SEPAHI", "امجِی سپاهی")}<span className={styles.slash} aria-hidden> / </span><span className={styles.brandSuffix}>{t("TOOLBOX", "جعبه‌ابزار")}</span></span>
           </Link>
           <div className={styles.topRight}>
-            <Link href="/" className={styles.backHome}>Portfolio <ArrowDownRight size={15} aria-hidden /></Link>
-            <ThemeButton />
+            <Link href={home} className={styles.backHome}>{t("Portfolio", "نمونه‌کارها")} <ArrowDownRight size={15} aria-hidden /></Link>
+            <LanguageSwitcher />
           </div>
         </header>
         <main id="tools-main" className={styles.main}>
-          {tool ? (
+          {tool && copy && group ? (
             <>
-              <Link href="/tools" className={styles.back}><ArrowLeft size={16} aria-hidden /> All tools</Link>
+              <Link href={localPath("/tools", locale)} className={styles.back}><ArrowLeft size={16} aria-hidden /> {t("All tools", "همهٔ ابزارها")}</Link>
               <header className={styles.detailHeading}>
-                <span className={styles.eyebrow}><span className={styles.dot} /> {tool.group}</span>
-                <h1>{tool.title}</h1>
-                <p>{tool.description}</p>
-                {tool.live ? <span className={styles.toolNote}>Uses a live rate provider</span> : null}
+                <span className={styles.eyebrow}><span className={styles.dot} /> {group}</span>
+                <h1>{copy.title}</h1>
+                <p>{copy.description}</p>
+                {tool.live ? <span className={styles.toolNote}>{t("Uses a live rate provider", "با نرخ لحظه‌ای از سرویس بیرونی")}</span> : null}
               </header>
-              <section aria-label={`${tool.title} workspace`} className={styles.workspace}>
+              <section aria-label={t(`${copy.title} workspace`, `فضای کار ${copy.title}`)} className={styles.workspace}>
                 {children}
               </section>
               {related.length ? (
-                <aside className={styles.related} aria-label="Related tools">
-                  <h2>Also in {tool.group.toLowerCase()}</h2>
+                <aside className={styles.related} aria-label={t("Related tools", "ابزارهای مرتبط")}>
+                  <h2>{t(`Also in ${group.toLowerCase()}`, `دیگر ابزارهای ${group}`)}</h2>
                   <div className={styles.relatedGrid}>
                     {related.map(next => (
-                      <Link key={next.id} href={`/tools/${next.id}`} className={styles.relatedLink}>
+                      <Link key={next.id} href={localPath(`/tools/${next.id}`, locale)} className={styles.relatedLink}>
                         <next.icon size={16} aria-hidden />
-                        <span>{next.title}</span>
+                        <span>{toolCopy(next, locale).title}</span>
                         <ArrowRight size={15} aria-hidden className={styles.relatedArrow} />
                       </Link>
                     ))}
@@ -71,13 +64,10 @@ function Shell({ children }: { children: ReactNode }) {
           ) : children}
         </main>
         <footer className={styles.footer}>
-          <span><span className={styles.dot} /> Toolbox by Emjay Sepahi</span>
-          <Link href="/">Back to the portfolio <ArrowRight size={15} aria-hidden /></Link>
+          <span><span className={styles.dot} /> {t("Toolbox by Emjay Sepahi", "جعبه‌ابزار امجِی سپاهی")}</span>
+          <Link href={home}>{t("Back to the portfolio", "بازگشت به نمونه‌کارها")} <ArrowRight size={15} aria-hidden /></Link>
         </footer>
       </div>
     </div>
   );
-}
-export function ToolsShell({ children }: { children: ReactNode }) {
-  return <ThemeProvider attribute="class" defaultTheme="system" enableSystem disableTransitionOnChange><Shell>{children}</Shell></ThemeProvider>;
 }

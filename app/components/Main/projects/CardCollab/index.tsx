@@ -2,11 +2,12 @@
 import Image from "next/image";
 import styles from "./style.module.scss";
 import { useRef, memo } from "react";
-import { motion, useScroll, useTransform } from "framer-motion";
+import { motion, useReducedMotion, useScroll, useTransform } from "framer-motion";
 import Link from "next/link";
 import SpotlightCard from "../../../ui/carddd";
 
-const CardCollab = memo(({ title, src, link, color, i }: any) => {
+const CardCollab = memo(({ title, src, link, i }: { title: string; src: string; link: string; i: number }) => {
+	const reducedMotion = useReducedMotion()
 	const container = useRef(null);
 
 	const { scrollYProgress } = useScroll({
@@ -20,7 +21,6 @@ const CardCollab = memo(({ title, src, link, color, i }: any) => {
 	return (
 		<div className={styles.cardContainer} ref={container}>
 			<Link
-				target={(title === "Morph Architects" || title === "PooladSazeh") ? "_blank" : ""}
 				href={`${link}`}
 				className={styles.card}
 				style={{ top: `calc(-5vh + ${i * 25}px)` }}
@@ -33,10 +33,10 @@ const CardCollab = memo(({ title, src, link, color, i }: any) => {
 					<div className={styles.body}>
 						<div className={styles.imageContainer}>
 							<motion.div
-								style={{ scale: imageScale }}
+								style={reducedMotion ? {} : { scale: imageScale }}
 								className={`${styles.inner} object-contain`}
 							>
-								<Image fill src={`/images/${src}`} alt="image" priority />
+								<Image fill src={`/images/${src}`} alt="" sizes="(max-width: 768px) 90vw, 33vw" />
 							</motion.div>
 						</div>
 					</div>

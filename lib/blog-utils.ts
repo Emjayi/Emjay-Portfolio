@@ -1,100 +1,57 @@
-import fs from 'fs'
-import path from 'path'
-import matter from 'gray-matter'
+import fs from "node:fs"
+import path from "node:path"
+import matter from "gray-matter"
+import type { Locale } from "./locale"
 
-const postsDirectory = path.join(process.cwd(), 'app/_posts')
+const enPostsDirectory = path.join(process.cwd(), "app/_posts")
+const faPostsDirectory = path.join(process.cwd(), "app/_posts-fa")
 
 export interface BlogPost {
-    slug: string
-    title: string
-    description: string
-    date: string
-    author: string
-    category: string
-    tags: string[]
-    image: string
-    content: string
+  slug: string
+  title: string
+  description: string
+  date: string
+  author: string
+  category: string
+  tags: string[]
+  image: string
+  content: string
 }
 
-export function getAllPosts(): BlogPost[] {
-    // Get file names under /app/_posts
-    const fileNames = fs.readdirSync(postsDirectory)
-    const allPostsData = fileNames
-        .filter((fileName) => fileName.endsWith('.md'))
-        .map((fileName) => {
-            // Remove ".md" from file name to get slug
-            const slug = fileName.replace(/\.md$/, '')
-
-            // Read markdown file as string
-            const fullPath = path.join(postsDirectory, fileName)
-            const fileContents = fs.readFileSync(fullPath, 'utf8')
-
-            // Use gray-matter to parse the post metadata section
-            const matterResult = matter(fileContents)
-
-            // Combine the data with the slug
-            return {
-                slug,
-                title: matterResult.data.title || '',
-                description: matterResult.data.description || '',
-                date: matterResult.data.date || '',
-                author: matterResult.data.author || '',
-                category: matterResult.data.category || '',
-                tags: Array.isArray(matterResult.data.tags)
-                    ? matterResult.data.tags
-                    : typeof matterResult.data.tags === 'string'
-                        ? matterResult.data.tags.split(',').map(tag => tag.trim()).filter(tag => tag.length > 0)
-                        : [],
-                image: matterResult.data.image || '',
-                content: matterResult.content,
-            }
-        })
-
-    // Sort posts by date
-    return allPostsData.sort((a, b) => {
-        if (a.date < b.date) {
-            return 1
-        } else {
-            return -1
-        }
+function loadPosts(directory: string): BlogPost[] {
+  return fs.readdirSync(directory)
+    .filter((name) => /^[\w-]+\.md$/.test(name))
+    .map((name) => {
+      const { data, content } = matter(fs.readFileSync(path.join(directory, name), "utf8"))
+      const list = typeof data.tags === "string" ? data.tags.split(",") : data.tags
+      return {
+        slug: name.replace(/\.md$/, ""),
+        title: String(data.title || ""),
+        description: String(data.description || ""),
+        date: data.date instanceof Date ? data.date.toISOString().slice(0, 10) : String(data.date || ""),
+        author: String(data.author || ""),
+        category: String(data.category || ""),
+        image: String(data.image || "/social-card.webp").replace(/^\/public(?=\/)/, ""),
+        tags: Array.isArray(list) ? list.map((tag: unknown) => String(tag).trim()).filter(Boolean) : [],
+        content,
+      }
     })
+    .sort((a, b) => b.date.localeCompare(a.date))
 }
 
-export function getPostBySlug(slug: string): BlogPost | null {
-    try {
-        const fullPath = path.join(postsDirectory, `${slug}.md`)
-        const fileContents = fs.readFileSync(fullPath, 'utf8')
-
-        // Use gray-matter to parse the post metadata section
-        const matterResult = matter(fileContents)
-
-        // Combine the data with the slug
-        return {
-            slug,
-            title: matterResult.data.title || '',
-            description: matterResult.data.description || '',
-            date: matterResult.data.date || '',
-            author: matterResult.data.author || '',
-            category: matterResult.data.category || '',
-                tags: Array.isArray(matterResult.data.tags)
-                    ? matterResult.data.tags
-                    : typeof matterResult.data.tags === 'string'
-                        ? matterResult.data.tags.split(',').map(tag => tag.trim()).filter(tag => tag.length > 0)
-                        : [],
-            image: matterResult.data.image || '',
-            content: matterResult.content,
-        }
-    } catch (error) {
-        return null
-    }
+export function getAllPosts(locale: Locale = "en"): BlogPost[] {
+  if (locale === "fa") return loadPosts(faPostsDirectory)
+  return loadPosts(enPostsDirectory)
 }
 
-export function getPostsByCategory(category: string): BlogPost[] {
-    const allPosts = getAllPosts()
-    return allPosts.filter((post) => post.category === category)
+export function getPostBySlug(slug: string, locale: Locale = "en"): BlogPost | null {
+  return getAllPosts(locale).find((post) => post.slug === slug) ?? null
 }
 
-export function getPostsByTag(tag: string): BlogPost[] {
-    const allPosts = getAllPosts()
-    return allPosts.filter((post) => Array.isArray(post.tags) && post.tags.includes(tag))
-} 
+export function getPostsByCategory(category: string, locale: Locale = "en"): BlogPost[] {
+  return getAllPosts(locale).filter((post) => post.category === category)
+}
+
+export function getPostsByTag(tag: string, locale: Locale = "en"): BlogPost[] {
+  return getAllPosts(locale).filter((post) => post.tags.includes(tag))
+}

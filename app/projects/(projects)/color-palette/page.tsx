@@ -1,11 +1,16 @@
 "use client";
 
+import { useLocale } from "@/app/components/locale-provider"
+
 import { useState, useEffect, useCallback } from "react";
 import { Lock, Unlock, Palette } from "lucide-react";
 import { Button } from "@/app/components/ui/button";
 import { cn } from "@/lib/utils";
 
 export default function ColorPaletteBuilder() {
+  const locale = useLocale()
+  const tr = (en: string, fa: string) => locale === "fa" ? fa : en
+
 	const [colors, setColors] = useState<string[]>([]);
 	const [lockedColors, setLockedColors] = useState<boolean[]>([
 		false,
@@ -93,7 +98,7 @@ export default function ColorPaletteBuilder() {
 					onMouseEnter={() => setHoveringIndex(index)}
 					onMouseLeave={() => setHoveringIndex(null)}
 					role="region"
-					aria-label={`Color block: ${color}`}
+					aria-label={tr(`Color block: ${color}`, `نمونهٔ رنگ: ${color}`)}
 				>
 					{/* Color hex value display */}
 					<div
@@ -102,7 +107,7 @@ export default function ColorPaletteBuilder() {
 							getTextColor(color),
 						)}
 					>
-						{color.toUpperCase()}
+						<bdi dir="ltr">{color.toUpperCase()}</bdi>
 					</div>
 
 					{/* Controls that appear on hover */}
@@ -118,7 +123,7 @@ export default function ColorPaletteBuilder() {
 								variant="secondary"
 								size="icon"
 								className="rounded-full w-12 h-12 shadow-lg"
-								aria-label="Change color"
+								aria-label={tr("Change color", "تغییر رنگ")}
 							>
 								<Palette className="h-6 w-6" />
 								<input
@@ -126,7 +131,7 @@ export default function ColorPaletteBuilder() {
 									value={color}
 									onChange={(e) => updateColor(index, e.target.value)}
 									className="absolute inset-0 w-full h-full opacity-0 cursor-pointer"
-									aria-label="Color picker"
+									aria-label={tr("Color picker", "انتخاب‌گر رنگ")}
 								/>
 							</Button>
 						</div>
@@ -137,7 +142,7 @@ export default function ColorPaletteBuilder() {
 							size="icon"
 							className="rounded-full w-12 h-12 shadow-lg"
 							onClick={() => toggleLock(index)}
-							aria-label={lockedColors[index] ? "Unlock color" : "Lock color"}
+							aria-label={lockedColors[index] ? tr("Unlock color", "باز کردن قفل رنگ") : tr("Lock color", "قفل کردن رنگ")}
 							aria-pressed={lockedColors[index]}
 						>
 							{lockedColors[index] ? (
@@ -157,9 +162,7 @@ export default function ColorPaletteBuilder() {
 						)}
 					>
 						<p className="text-sm">
-							Press{" "}
-							<kbd className="px-2 py-1 bg-black/10 rounded">spacebar</kbd> to
-							generate new colors
+							{tr("Press", "برای تولید رنگ‌های تازه،")}{" "}<kbd className="px-2 py-1 bg-black/10 rounded">{tr("spacebar", "کلید فاصله")}</kbd>{" "}{tr("to generate new colors", "را بزنید.")}
 						</p>
 					</div>
 

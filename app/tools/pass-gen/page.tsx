@@ -1,5 +1,6 @@
 "use client";
 
+import { useToolLocale } from "../_components/tool-locale";
 import { useState } from "react";
 import { CopyButton, Field, ToolInput } from "../_components/tool-fields";
 import styles from "../tools.module.css";
@@ -16,6 +17,7 @@ function randomInteger(cap: number) {
 }
 
 export default function PasswordGenerator() {
+  const { t } = useToolLocale();
   const [password, setPassword] = useState("");
   const [length, setLength] = useState("16");
   const [includeSymbols, setIncludeSymbols] = useState(true);
@@ -25,7 +27,7 @@ export default function PasswordGenerator() {
   function generate() {
     const size = Number(length);
     if (!Number.isInteger(size) || size < 8 || size > 100) {
-      setError("Choose a whole number from 8 to 100.");
+      setError(t("Choose a whole number from 8 to 100.", "یک عدد صحیح بین ۸ تا ۱۰۰ انتخاب کنید."));
       return;
     }
     setError("");
@@ -40,26 +42,26 @@ export default function PasswordGenerator() {
       }
       setPassword(output.join(""));
     } catch {
-      setError("Secure randomness is not available in this browser.");
+      setError(t("Secure randomness is not available in this browser.", "تولید تصادفیِ امن در این مرورگر دردسترس نیست."));
     }
   }
 
   return (
     <div className={styles.toolGrid}>
       <form className={styles.toolForm} onSubmit={event => { event.preventDefault(); generate(); }}>
-        <Field label="Password length">
+        <Field label={t("Password length", "طول رمز عبور")}>
           <ToolInput type="number" min="8" max="100" required value={length} onChange={event => setLength(event.target.value)} />
         </Field>
-        <label className={styles.inlineLabel}><input type="checkbox" checked={includeSymbols} onChange={event => setIncludeSymbols(event.target.checked)} /> Include symbols</label>
-        <label className={styles.inlineLabel}><input type="checkbox" checked={includeNumbers} onChange={event => setIncludeNumbers(event.target.checked)} /> Include numbers</label>
-        <div className={styles.toolRow}><button className={styles.toolButton} type="submit">Generate password</button></div>
+        <label className={styles.inlineLabel}><input type="checkbox" checked={includeSymbols} onChange={event => setIncludeSymbols(event.target.checked)} /> {t("Include symbols", "استفاده از نمادها")}</label>
+        <label className={styles.inlineLabel}><input type="checkbox" checked={includeNumbers} onChange={event => setIncludeNumbers(event.target.checked)} /> {t("Include numbers", "استفاده از عددها")}</label>
+        <div className={styles.toolRow}><button className={styles.toolButton} type="submit">{t("Generate password", "ساخت رمز عبور")}</button></div>
         {error ? <p className={styles.toolError} role="alert">{error}</p> : null}
       </form>
-      <section className={styles.toolOutput} aria-label="Generated password">
-        <div className={styles.outputHead}><h2>Generated password</h2></div>
-        <Field label="Password"><ToolInput value={password} readOnly placeholder="Generate a password to begin." spellCheck={false} autoComplete="off" /></Field>
-        <CopyButton label="Copy password" value={password} />
-        <p className={styles.toolHint}>Generated on your device using cryptographically strong randomness. This tool does not save your password.</p>
+      <section className={styles.toolOutput} aria-label={t("Generated password", "رمز عبور ساخته‌شده")}>
+        <div className={styles.outputHead}><h2>{t("Generated password", "رمز عبور ساخته‌شده")}</h2></div>
+        <Field label={t("Password", "رمز عبور")}><ToolInput dir="ltr" value={password} readOnly placeholder={t("Generate a password to begin.", "ابتدا یک رمز عبور بسازید.")} spellCheck={false} autoComplete="off" /></Field>
+        <CopyButton label={t("Copy password", "کپی رمز عبور")} value={password} />
+        <p className={styles.toolHint}>{t("Generated on your device using cryptographically strong randomness. This tool does not save your password.", "رمز روی دستگاه شما و با روش تصادفیِ امن ساخته می‌شود. ابزار رمز عبور را ذخیره نمی‌کند.")}</p>
       </section>
     </div>
   );

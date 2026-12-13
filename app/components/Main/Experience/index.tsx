@@ -1,4 +1,4 @@
-import MyCard from "../../MyCard";
+import type { Locale } from "@/lib/locale";
 
 const exp = [
 	{
@@ -68,38 +68,67 @@ const std = [
 		year: "2023",
 	},
 ];
-export default function Index() {
+const experienceFa = [
+	["فیدار", "توسعه‌دهندهٔ وردپرس"],
+	["خرس بزرگ", "توسعه‌دهندهٔ تازه‌کار فرانت‌اند"],
+	["آژانس تبلیغاتی خاتون", "توسعه‌دهندهٔ ارشد فرانت‌اند"],
+	["کرپینو", "توسعه‌دهندهٔ فول‌استک"],
+];
+const educationFa = [
+	["کارشناسی آموزش زبان انگلیسی", "دانشگاه بهشتی"],
+	["گواهی توسعهٔ فرانت‌اند", "کورسرا، متا"],
+	["دورهٔ جامع مقدمات علوم کامپیوتر", "یودمی، فرانت‌اند مسترز"],
+	["گواهی دورهٔ جامع جاوااسکریپت", "یودمی، JS Mastery"],
+	["گواهی طراحی تجربهٔ کاربری", "کورسرا، گوگل"],
+	["دورهٔ ری‌اکت", "اسکریمبا"],
+	["دورهٔ نکست‌جی‌اس", "یوتیوب، JS Mastery"],
+	["گواهی دورهٔ جامع Three.js", "Three.js Journey"],
+];
+const monthFa: Record<string, string> = {
+	Feb: "فوریه", Jul: "ژوئیه", Apr: "آوریل", May: "مه", Jan: "ژانویه",
+};
+const persianNumbers = new Intl.NumberFormat("fa-IR", { useGrouping: false });
+
+function localDate(value: string, locale: Locale) {
+	if (locale === "en") return value;
+	if (value === "Now") return "اکنون";
+	return value.replace(/^[A-Za-z]+/, month => monthFa[month] ?? month)
+		.replace(/[0-9]+/g, year => persianNumbers.format(Number(year)));
+}
+
+export default function Index({ locale }: { locale: Locale }) {
+	const fa = locale === "fa";
 	return (
 		<div
 			id="experiences"
 			className="flex flex-col justify-center items-center w-full pt-24"
 		>
-			<h2 className="text-xl mb-5 self-start mt-12 px-[10%]">Experiences</h2>
+			<h2 className="text-xl mb-5 self-start mt-12 px-[10%]">{fa ? "سوابق کاری" : "Experience"}</h2>
 			{exp.map((e, index) => (
 				<div
 					key={index}
 					className="grid grid-cols-5 gap-2 border-t-2 mb-4 pt-2 w-full px-[10%]"
 				>
-					<p className="text-sm lg:text-2xl col-span-2">{e.title}</p>
-					<p className="text-sm lg:text-2xl col-span-2">{e.jobTitle}</p>
-					<div className="justify-self-end text-sm lg:text-2xl flex flex-wrap justify-end gap-2 text-right">
-						<p className="text-sm lg:text-2xl">{e.startDate}</p>
-						<p className="text-sm lg:text-2xl">{e.endDate}</p>
+					<p className="text-sm lg:text-2xl col-span-2">{fa ? experienceFa[index][0] : e.title}</p>
+					<p className="text-sm lg:text-2xl col-span-2">{fa ? experienceFa[index][1] : e.jobTitle}</p>
+					<div className="justify-self-end text-sm lg:text-2xl flex flex-wrap justify-end gap-2 text-end">
+						<p className="text-sm lg:text-2xl">{localDate(e.startDate, locale)}</p>
+						<p className="text-sm lg:text-2xl">{localDate(e.endDate, locale)}</p>
 					</div>
 				</div>
 			))}
 			<h2 className="text-xl mb-5 self-start mt-12 px-[10%]">
-				Certificates and Courses
+				{fa ? "دوره‌ها و گواهی‌نامه‌ها" : "Certificates and Courses"}
 			</h2>
 			{std.map((e, index) => (
 				<div
 					key={100 + index}
 					className="grid grid-cols-5 gap-2 border-t-2 mb-4 pt-2 w-full px-[10%]"
 				>
-					<p className="text-sm lg:text-2xl col-span-2">{e.title}</p>
-					<p className="text-sm lg:text-2xl col-span-2">{e.issued}</p>
+					<p className="text-sm lg:text-2xl col-span-2">{fa ? educationFa[index][0] : e.title}</p>
+					<p className="text-sm lg:text-2xl col-span-2">{fa ? educationFa[index][1] : e.issued}</p>
 					<p className="text-sm lg:text-2xl justify-self-end flex justify-end">
-						{e.year}
+						<bdi dir="ltr">{localDate(e.year, locale)}</bdi>
 					</p>
 				</div>
 			))}

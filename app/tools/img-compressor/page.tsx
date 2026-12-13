@@ -1,5 +1,6 @@
 "use client";
 
+import { useToolLocale } from "../_components/tool-locale";
 import { useState, useEffect } from "react";
 import { Input } from "@/app/components/ui/input";
 import { Button } from "@/app/components/ui/button";
@@ -8,6 +9,7 @@ import Image from "next/image";
 import imageCompression from "browser-image-compression";
 
 const ImageCompressor = () => {
+  const { t } = useToolLocale();
 	const [selectedFile, setSelectedFile] = useState<File | null>(null);
 	const [compressedFile, setCompressedFile] = useState<File | null>(null);
 	const [compressionPercentage, setCompressionPercentage] =
@@ -65,17 +67,17 @@ const ImageCompressor = () => {
 	return (
 		<div className="p-6">
 			<Input
-				type="file"
+				type="file" aria-label={t("Choose an image", "انتخاب تصویر")}
 				accept="image/*"
 				onChange={handleFileChange}
 				className="mb-4"
 			/>
 			<div className="mt-6">
-				<h2 className="text-lg font-bold mb-2">Compression Options</h2>
+				<h2 className="text-lg font-bold mb-2">{t("Compression Options", "تنظیمات فشرده‌سازی")}</h2>
 				<div className="mt-4">
-					<span>Compression Level: {compressionPercentage}%</span>
+					<span>{t("Compression Level:", "درجهٔ فشرده‌سازی:")} <bdi dir="ltr">{compressionPercentage}%</bdi></span>
 					<Slider
-						defaultValue={[compressionPercentage]}
+						aria-label={t("Compression level", "درجهٔ فشرده‌سازی")} defaultValue={[compressionPercentage]}
 						min={1}
 						max={100}
 						step={1}
@@ -85,27 +87,27 @@ const ImageCompressor = () => {
 					/>
 				</div>
 				<div className="mt-4">
-					<p>Max File Size: {compressionOptions.maxSizeMB.toFixed(2)} MB</p>
+					<p>{t("Max File Size:", "حداکثر حجم فایل:")} <bdi dir="ltr">{compressionOptions.maxSizeMB.toFixed(2)} MB</bdi></p>
 					<p>
-						Max Dimensions: {compressionOptions.maxWidthOrHeight.toFixed(0)} px
+						{t("Max Dimensions:", "حداکثر ابعاد:")} <bdi dir="ltr">{compressionOptions.maxWidthOrHeight.toFixed(0)} px</bdi>
 					</p>
 				</div>
 				<Button onClick={compressImage} className="mb-4">
-					Compress Image
+					{t("Compress Image", "فشرده‌کردن تصویر")}
 				</Button>
 				{compressedFile && (
 					<div className="mt-4">
-						<h2 className="text-xl font-bold mb-2">Compressed Image</h2>
+						<h2 className="text-xl font-bold mb-2">{t("Compressed Image", "تصویر فشرده‌شده")}</h2>
 						<div className="relative w-64 h-64">
 							<Image
 								src={URL.createObjectURL(compressedFile)}
-								alt="Compressed Image"
+								alt={t("Compressed Image", "تصویر فشرده‌شده")}
 								layout="fill"
 								objectFit="cover"
 							/>
 						</div>
 						<Button onClick={downloadImage} className="mt-4">
-							Download Compressed Image
+							{t("Download Compressed Image", "دانلود تصویر فشرده‌شده")}
 						</Button>
 					</div>
 				)}

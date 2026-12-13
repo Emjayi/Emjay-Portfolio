@@ -1,41 +1,37 @@
 "use client"
 import { useState, useEffect } from "react"
-import { AnimatePresence } from "framer-motion"
+import { AnimatePresence, useReducedMotion } from "framer-motion"
 import Preloader from "@/app/components/Preloader"
-import { ThemeSwitcher } from "@/app/components/theme-switcher"
-import { ThemeProvider } from "./theme-provider"
+import type { Locale } from "@/lib/locale"
 import Projects from "@/app/components/Main/projects"
 import Footer from "@/app/components/Footer"
 import Hero from "@/app/components/Main/Hero"
 import Tools from "@/app/components/Tools"
 import Experience from "@/app/components/Main/Experience"
-import About from "./components/About"
 import Script from "next/script"
 import Skills from "./components/Main/Skills"
 
 let hasVisitedHome = false
 
-export default function Home() {
+export default function Home({ locale }: { locale: Locale }) {
+	const reducedMotion = useReducedMotion()
 	const [isLoading, setIsLoading] = useState(!hasVisitedHome)
 
 	useEffect(() => {
-		if (hasVisitedHome) return
-		hasVisitedHome = true
-		if (window.location.hash) {
+		if (hasVisitedHome && !isLoading) return
+		if (window.location.hash || reducedMotion || window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
 			setIsLoading(false)
 			return
 		}
-		; (async () => {
-			setTimeout(() => {
-				setIsLoading(false)
-				document.body.style.cursor = "default"
-				window.scrollTo(0, 0)
-			}, 2000)
-		})()
-	}, [])
+		hasVisitedHome = true
+		const timer = window.setTimeout(() => {
+			setIsLoading(false)
+		}, 2000)
+		return () => window.clearTimeout(timer)
+	}, [reducedMotion, isLoading])
 
 	return (
-		<ThemeProvider attribute="class" defaultTheme="system">
+		<>
 			<Script
 				id="structured-data-person"
 				type="application/ld+json"
@@ -44,8 +40,9 @@ export default function Home() {
 						"@context": "https://schema.org",
 						"@type": "Person",
 						name: "Emjay Sepahi",
+						alternateName: "محمدجواد سپاهی",
 						url: "https://www.emjayi.ir",
-						jobTitle: "Full-Stack Developer & Designer",
+						jobTitle: locale === "fa" ? "توسعه‌دهندهٔ فول‌استک و طراح محصول" : "Full-Stack Developer & Product Designer",
 						knowsAbout: ["Web Development", "UI/UX Design", "JavaScript", "React", "Next.js"],
 						sameAs: [
 							"https://github.com/Emjayi/",
@@ -58,33 +55,30 @@ export default function Home() {
 				}}
 			/>
 
-			<div>
+			<main>
 				<>
-					<AnimatePresence mode="wait">{isLoading && <Preloader />}</AnimatePresence>
+					<AnimatePresence mode="wait">{isLoading && <Preloader locale={locale} />}</AnimatePresence>
 				</>
-				<div className="overflow-clip bg-gradient-to-tl from-white via-zinc-300/50 to-white dark:from-black dark:via-zinc-600/20 dark:to-black">
+				<div className="overflow-clip bg-gradient-to-tl from-black via-zinc-600/20 to-black">
 					<div className="flex flex-col items-center">
 						<div className="">
-							<Hero />
+							<Hero locale={locale} />
 						</div>
-						{/* <div className="relative z-10">
-							<About />
-						</div> */}
-						<div className=" h-[1600px] mb-16 ">
+						<div id="skills" className="h-[1600px] mb-16">
 							<div className="sticky top-6 md:top-24">
 								<h2 className="text-xl font-bold text-center max-w-5xl leading-relaxed">
-									I work with these
+									{locale === "fa" ? "ابزارهایی که با آن‌ها کار می‌کنم" : "My toolkit"}
 								</h2>
 								<Skills />
 							</div>
 						</div>
 					</div>
-					<Projects />
-					<Tools />
-					<Experience />
+					<Projects locale={locale} />
+					<Tools locale={locale} />
+					<Experience locale={locale} />
 				</div>
-			</div>
-			<Footer />
-		</ThemeProvider>
+			</main>
+			<Footer locale={locale} />
+		</>
 	)
 }

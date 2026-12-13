@@ -1,10 +1,12 @@
 "use client";
 // Import the necessary components and hooks
+import { useToolLocale } from "../_components/tool-locale";
 import { useState, useEffect } from "react";
 import { Input } from "@/app/components/ui/input";
 import { Button } from "@/app/components/ui/button";
 
 const CountdownTimer = () => {
+  const { t } = useToolLocale();
 	// Define state for time, timer active status, and initial time setting
 	const [time, setTime] = useState<number>(60);
 	const [initialTime, setInitialTime] = useState<number>(60);
@@ -20,13 +22,13 @@ const CountdownTimer = () => {
 			if (interval) clearInterval(interval);
 		}
 		if (time === 0 && isActive) {
-			alert("Time is up!");
+			alert(t("Time is up!", "زمان تمام شد!"));
 			setIsActive(false);
 		}
 		return () => {
 			if (interval) clearInterval(interval);
 		};
-	}, [isActive, time]);
+	}, [isActive, time, t]);
 
 	// Handle timer reset
 	const resetTimer = () => {
@@ -44,28 +46,28 @@ const CountdownTimer = () => {
 	return (
 		<div className="p-6 flex flex-col gap-1 w-full items-center justify-center">
 			<div className="text-xl font-semibold w-32 p-4 text-center bg-secondary rounded-lg mb-10">
-				{time}s
+				<bdi>{time}</bdi> {t("s", "ثانیه")}
 			</div>
 			<div className="flex gap-2 justify-center items-center">
 				<Input
-					type="number"
+					type="number" dir="ltr" aria-label={t("Duration in seconds", "مدت‌زمان به ثانیه")}
 					min="1"
 					value={initialTime}
 					onChange={(e) => handleInitialTimeChange(e.target.value)}
 					className="w-20"
 				/>
-				<span>seconds</span>
+				<span>{t("seconds", "ثانیه")}</span>
 			</div>
 
 			<div className="flex gap-2 mt-1">
 				<Button onClick={() => setIsActive(!isActive)}>
-					{isActive ? "Pause" : "Start"}
+					{isActive ? t("Pause", "مکث") : t("Start", "شروع")}
 				</Button>
 				<Button
 					onClick={resetTimer}
 					className="bg-destructive hover:bg-destructive/80"
 				>
-					Reset
+					{t("Reset", "بازنشانی")}
 				</Button>
 			</div>
 		</div>

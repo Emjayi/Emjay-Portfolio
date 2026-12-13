@@ -1,5 +1,7 @@
 "use client"
 
+import { useLocale } from "@/app/components/locale-provider"
+
 import { useState } from "react"
 import type { CryptoData } from "@/lib/crypto/types"
 import { ArrowDown, ArrowUp } from "lucide-react"
@@ -10,6 +12,9 @@ interface CryptoCardProps {
 }
 
 export default function CryptoCard({ crypto }: CryptoCardProps) {
+  const locale = useLocale()
+  const tr = (en: string, fa: string) => locale === "fa" ? fa : en
+
   const [isHovered, setIsHovered] = useState(false)
 
   const priceChangeColor = crypto.priceChangePercentage24h >= 0 ? "text-green-400" : "text-red-400"
@@ -63,17 +68,17 @@ export default function CryptoCard({ crypto }: CryptoCardProps) {
             {priceChangeIcon}
             <span className="font-medium">{Math.abs(crypto.priceChangePercentage24h).toFixed(2)}%</span>
           </div>
-          <span className="text-white/70 text-sm">24h</span>
+          <span className="text-white/70 text-sm">{tr("24h", "۲۴ ساعت")}</span>
         </div>
 
         {/* Additional stats */}
         <div className="mt-4 pt-4 border-t border-white/10 grid grid-cols-2 gap-2 text-sm">
           <div>
-            <p className="text-white/70">Market Cap</p>
+            <p className="text-white/70">{tr("Market Cap", "ارزش بازار")}</p>
             <p className="text-white font-medium">${formatLargeNumber(crypto.marketCap)}</p>
           </div>
           <div>
-            <p className="text-white/70">Volume (24h)</p>
+            <p className="text-white/70">{tr("Volume (24h)", "حجم معاملات (۲۴ ساعت)")}</p>
             <p className="text-white font-medium">${formatLargeNumber(crypto.totalVolume)}</p>
           </div>
         </div>

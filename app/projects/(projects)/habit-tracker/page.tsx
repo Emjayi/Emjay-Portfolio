@@ -1,5 +1,7 @@
 "use client";
 
+import { useLocale } from "@/app/components/locale-provider"
+
 import { useState, useEffect } from "react";
 import { motion, AnimatePresence, Reorder } from "framer-motion";
 import {
@@ -18,6 +20,13 @@ import WelcomePage from "./welcome-page";
 import Cookies from "js-cookie";
 
 // Type for our habit data
+const persianCategories: Record<string, string> = {
+  General: "عمومی", Health: "سلامتی", Fitness: "ورزش", Learning: "یادگیری", Wellness: "تندرستی", Productivity: "بهره‌وری",
+}
+function categoryLabel(category: string = "General", locale: string) {
+  return locale === "fa" ? persianCategories[category] ?? category : category
+}
+
 interface Habit {
 	id: number;
 	name: string;
@@ -27,38 +36,41 @@ interface Habit {
 }
 
 export default function HabitTracker() {
+  const locale = useLocale()
+  const tr = (en: string, fa: string) => locale === "fa" ? fa : en
+
 	const [habits, setHabits] = useState<Habit[]>([
 		{
 			id: 1,
-			name: "Morning Meditation",
+			name: tr("Morning Meditation", "مراقبهٔ صبحگاهی"),
 			completed: false,
 			streak: 4,
 			category: "Wellness",
 		},
 		{
 			id: 2,
-			name: "Read for 30 minutes",
+			name: tr("Read for 30 minutes", "۳۰ دقیقه مطالعه"),
 			completed: true,
 			streak: 12,
 			category: "Learning",
 		},
 		{
 			id: 3,
-			name: "Drink 8 glasses of water",
+			name: tr("Drink 8 glasses of water", "۸ لیوان آب بنوشید"),
 			completed: false,
 			streak: 7,
 			category: "Health",
 		},
 		{
 			id: 4,
-			name: "Exercise",
+			name: tr("Exercise", "ورزش"),
 			completed: false,
 			streak: 3,
 			category: "Fitness",
 		},
 		{
 			id: 5,
-			name: "Journal",
+			name: tr("Journal", "یادداشت روزانه"),
 			completed: true,
 			streak: 21,
 			category: "Wellness",
@@ -213,11 +225,11 @@ export default function HabitTracker() {
 							<div className="flex flex-col h-full">
 								<div className="mb-6">
 									<h2 className="text-xl font-semibold text-gray-900 dark:text-white">
-										Habit Tracker
+										{tr("Habit Tracker", "پیگیری عادت‌ها")}
 									</h2>
 									{userName && (
 										<p className="text-sm text-gray-500 dark:text-gray-400 mt-1">
-											Welcome, {userName}
+											{tr("Welcome,", "خوش آمدید،")} <bdi>{userName}</bdi>
 										</p>
 									)}
 								</div>
@@ -233,7 +245,7 @@ export default function HabitTracker() {
 										)}
 									>
 										<Check size={18} className="mr-2" />
-										Habits
+										{tr("Habits", "عادت‌ها")}
 									</button>
 									<button
 										onClick={() => setActiveView("stats")}
@@ -245,7 +257,7 @@ export default function HabitTracker() {
 										)}
 									>
 										<BarChart2 size={18} className="mr-2" />
-										Statistics
+										{tr(tr("Statistics", "آمار"), "آمار")}
 									</button>
 									<button
 										onClick={() => setActiveView("calendar")}
@@ -257,24 +269,24 @@ export default function HabitTracker() {
 										)}
 									>
 										<Calendar size={18} className="mr-2" />
-										Calendar
+										{tr("Calendar", "تقویم")}
 									</button>
 								</nav>
 
 								<div className="mt-auto">
 									<div className="bg-gray-100 dark:bg-gray-700 rounded-lg p-3 mb-4">
 										<h3 className="text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
-											Keyboard Shortcuts
+											{tr("Keyboard Shortcuts", "میانبرهای صفحه‌کلید")}
 										</h3>
 										<ul className="text-xs text-gray-500 dark:text-gray-400 space-y-1">
 											<li className="flex justify-between">
-												<span>New Habit</span>
+												<span>{tr("New Habit", "عادت جدید")}</span>
 												<kbd className="px-1.5 py-0.5 bg-gray-200 dark:bg-gray-600 rounded">
 													N
 												</kbd>
 											</li>
 											<li className="flex justify-between">
-												<span>Switch Views</span>
+												<span>{tr("Switch Views", "تغییر نما")}</span>
 												<div className="flex gap-1">
 													<kbd className="px-1.5 py-0.5 bg-gray-200 dark:bg-gray-600 rounded">
 														1-3
@@ -295,10 +307,10 @@ export default function HabitTracker() {
 							<div className="flex justify-between items-center mb-8">
 								<div>
 									<h1 className="text-2xl font-semibold text-gray-900 dark:text-white">
-										{userName ? `${userName}'s Habits` : "Today's Habits"}
+										{userName ? tr(`${userName}'s Habits`, `عادت‌های ${userName}`) : tr("Today's Habits", "عادت‌های امروز")}
 									</h1>
 									<p className="text-gray-500 dark:text-gray-400 mt-1">
-										{completedCount} of {habits.length} completed
+										{tr(`${completedCount} of ${habits.length} completed`, `${completedCount} از ${habits.length} انجام شده`)}
 									</p>
 								</div>
 							</div>
@@ -309,15 +321,15 @@ export default function HabitTracker() {
 							<div className="mb-8">
 								<h1 className="text-3xl font-semibold text-gray-900 dark:text-white">
 									{activeView === "list" &&
-										(userName ? `${userName}'s Habits` : "Today's Habits")}
-									{activeView === "stats" && "Statistics"}
-									{activeView === "calendar" && "Calendar View"}
+										(userName ? tr(`${userName}'s Habits`, `عادت‌های ${userName}`) : tr("Today's Habits", "عادت‌های امروز"))}
+									{activeView === "stats" && tr("Statistics", "آمار")}
+									{activeView === "calendar" && tr("Calendar View", "نمای تقویم")}
 								</h1>
 								<p className="text-gray-500 dark:text-gray-400 mt-1">
 									{activeView === "list" &&
-										`${completedCount} of ${habits.length} completed`}
-									{activeView === "stats" && "Track your progress over time"}
-									{activeView === "calendar" && "View your habit history"}
+										tr(`${completedCount} of ${habits.length} completed`, `${completedCount} از ${habits.length} انجام شده`)}
+									{activeView === "stats" && tr("Track your progress over time", "پیشرفت‌تان را در طول زمان دنبال کنید")}
+									{activeView === "calendar" && tr("View your habit history", "سابقهٔ عادت‌ها را ببینید")}
 								</p>
 							</div>
 						)}
@@ -411,7 +423,7 @@ export default function HabitTracker() {
 								{/* Overall Progress Card */}
 								<div className="bg-white dark:bg-gray-800 rounded-xl p-6 shadow-sm border border-gray-100 dark:border-gray-700">
 									<h3 className="text-lg font-medium text-gray-900 dark:text-white mb-4">
-										Overall Progress
+										{tr("Overall Progress", "پیشرفت کلی")}
 									</h3>
 									<div className="flex items-end gap-4">
 										<div className="text-4xl font-bold text-blue-500 dark:text-blue-400">
@@ -421,7 +433,7 @@ export default function HabitTracker() {
 											%
 										</div>
 										<div className="text-gray-500 dark:text-gray-400 text-sm">
-											{completedCount} of {habits.length} habits completed today
+											{tr(`${completedCount} of ${habits.length} habits completed today`, `امروز ${completedCount} از ${habits.length} عادت انجام شد`)}
 										</div>
 									</div>
 
@@ -443,7 +455,7 @@ export default function HabitTracker() {
 								{/* Streak Leaders Card */}
 								<div className="bg-white dark:bg-gray-800 rounded-xl p-6 shadow-sm border border-gray-100 dark:border-gray-700">
 									<h3 className="text-lg font-medium text-gray-900 dark:text-white mb-4">
-										Streak Leaders
+										{tr("Streak Leaders", "طولانی‌ترین تداوم‌ها")}
 									</h3>
 									<div className="space-y-3">
 										{[...habits]
@@ -469,7 +481,7 @@ export default function HabitTracker() {
 														</div>
 														<div className="text-sm text-gray-500 dark:text-gray-400 flex items-center">
 															<Award size={14} className="mr-1" />
-															{habit.streak} day streak
+															{tr(`${habit.streak} day streak`, `${habit.streak} روز پیاپی`)}
 														</div>
 													</div>
 												</div>
@@ -480,14 +492,14 @@ export default function HabitTracker() {
 								{/* Category Progress */}
 								<div className="bg-white dark:bg-gray-800 rounded-xl p-6 shadow-sm border border-gray-100 dark:border-gray-700 md:col-span-2">
 									<h3 className="text-lg font-medium text-gray-900 dark:text-white mb-4">
-										Category Progress
+										{tr("Category Progress", "پیشرفت هر دسته")}
 									</h3>
 									<div className="space-y-4">
 										{categoryStats.map((stat) => (
 											<div key={stat.category} className="space-y-1">
 												<div className="flex justify-between text-sm">
 													<span className="font-medium text-gray-700 dark:text-gray-300">
-														{stat.category}
+														{categoryLabel(stat.category, locale)}
 													</span>
 													<span className="text-gray-500 dark:text-gray-400">
 														{stat.completed}/{stat.total}
@@ -510,11 +522,10 @@ export default function HabitTracker() {
 						{isDesktop && activeView === "calendar" && (
 							<div className="bg-white dark:bg-gray-800 rounded-xl p-6 shadow-sm border border-gray-100 dark:border-gray-700">
 								<h3 className="text-lg font-medium text-gray-900 dark:text-white mb-4">
-									Calendar View
+									{tr(tr("Calendar View", "نمای تقویم"), "نمای تقویم")}
 								</h3>
 								<p className="text-gray-500 dark:text-gray-400">
-									This is a placeholder for a calendar view that would show your
-									habit completion history over time.
+									{tr("This preview shows how habit completion history could look in a calendar.", "این پیش‌نمایش، شکل نمایش سابقهٔ انجام عادت‌ها در تقویم را نشان می‌دهد.")}
 								</p>
 								<div className="grid grid-cols-7 gap-2 mt-6">
 									{Array.from({ length: 28 }).map((_, i) => (
@@ -543,7 +554,7 @@ export default function HabitTracker() {
 								>
 									<div className="flex justify-between items-center mb-3">
 										<h3 className="font-medium text-gray-900 dark:text-white">
-											Add New Habit
+											{tr("Add New Habit", "افزودن عادت جدید")}
 										</h3>
 										<button
 											onClick={() => setIsAddingHabit(false)}
@@ -559,14 +570,15 @@ export default function HabitTracker() {
 												htmlFor="habit-name"
 												className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1"
 											>
-												Habit Name
+												{tr("Habit Name", "نام عادت")}
 											</label>
 											<input
 												id="habit-name"
 												type="text"
 												value={newHabitName}
+                                                dir="auto"
 												onChange={(e) => setNewHabitName(e.target.value)}
-												placeholder="Enter habit name"
+												placeholder={tr("Enter habit name", "نام عادت را وارد کنید")}
 												className="w-full p-2 rounded-lg border border-gray-200 dark:border-gray-700 focus:outline-none focus:ring-2 focus:ring-blue-500 bg-white dark:bg-gray-700 text-gray-900 dark:text-white"
 											/>
 										</div>
@@ -577,7 +589,7 @@ export default function HabitTracker() {
 													htmlFor="habit-category"
 													className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1"
 												>
-													Category
+													{tr("Category", "دسته‌بندی")}
 												</label>
 												<select
 													id="habit-category"
@@ -585,12 +597,12 @@ export default function HabitTracker() {
 													onChange={(e) => setNewHabitCategory(e.target.value)}
 													className="w-full p-2 rounded-lg border border-gray-200 dark:border-gray-700 focus:outline-none focus:ring-2 focus:ring-blue-500 bg-white dark:bg-gray-700 text-gray-900 dark:text-white"
 												>
-													<option value="General">General</option>
-													<option value="Health">Health</option>
-													<option value="Fitness">Fitness</option>
-													<option value="Learning">Learning</option>
-													<option value="Wellness">Wellness</option>
-													<option value="Productivity">Productivity</option>
+													<option value="General">{tr("General", "عمومی")}</option>
+													<option value="Health">{tr("Health", "سلامتی")}</option>
+													<option value="Fitness">{tr("Fitness", "ورزش")}</option>
+													<option value="Learning">{tr("Learning", "یادگیری")}</option>
+													<option value="Wellness">{tr("Wellness", "تندرستی")}</option>
+													<option value="Productivity">{tr("Productivity", "بهره‌وری")}</option>
 												</select>
 											</div>
 										)}
@@ -601,13 +613,13 @@ export default function HabitTracker() {
 											onClick={addHabit}
 											className="px-4 py-2 bg-blue-500 dark:bg-blue-600 text-white rounded-lg text-sm font-medium"
 										>
-											Add Habit
+											{tr("Add Habit", "افزودن عادت")}
 										</button>
 										<button
 											onClick={() => setIsAddingHabit(false)}
 											className="px-4 py-2 bg-gray-200 dark:bg-gray-700 text-gray-700 dark:text-gray-300 rounded-lg text-sm font-medium"
 										>
-											Cancel
+											{tr("Cancel", "انصراف")}
 										</button>
 									</div>
 								</motion.div>
@@ -618,7 +630,7 @@ export default function HabitTracker() {
 									className="flex items-center justify-center w-full p-3 rounded-xl bg-gray-50 dark:bg-gray-800 text-gray-500 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors"
 								>
 									<Plus size={18} className="mr-2" />
-									Add New Habit
+									{tr("Add New Habit", "افزودن عادت جدید")}
 								</motion.button>
 							)}
 						</div>
@@ -654,6 +666,8 @@ function HabitCard({
 	onCancelDelete,
 	onConfirmDelete,
 }: HabitCardProps) {
+  const locale = useLocale()
+  const tr = (en: string, fa: string) => locale === "fa" ? fa : en
 	return (
 		<motion.div
 			whileHover={isDesktop ? { y: -2 } : {}}
@@ -667,20 +681,20 @@ function HabitCard({
 			{isConfirmingDelete ? (
 				<div className="flex items-center justify-between">
 					<p className="text-sm text-gray-700 dark:text-gray-300">
-						Delete this habit?
+						{tr("Delete this habit?", "این عادت حذف شود؟")}
 					</p>
 					<div className="flex space-x-2">
 						<button
 							onClick={onConfirmDelete}
 							className="px-2 py-1 bg-red-500 text-white text-xs rounded-md"
 						>
-							Delete
+							{tr("Delete", "حذف")}
 						</button>
 						<button
 							onClick={onCancelDelete}
 							className="px-2 py-1 bg-gray-200 dark:bg-gray-700 text-gray-700 dark:text-gray-300 text-xs rounded-md"
 						>
-							Cancel
+							{tr("Cancel", "انصراف")}
 						</button>
 					</div>
 				</div>
@@ -700,13 +714,13 @@ function HabitCard({
 							</h3>
 							{isDesktop && habit.category && (
 								<span className="ml-2 px-2 py-0.5 bg-gray-100 dark:bg-gray-700 text-gray-600 dark:text-gray-400 rounded text-xs">
-									{habit.category}
+									{categoryLabel(habit.category, locale)}
 								</span>
 							)}
 						</div>
 						<p className="text-xs text-gray-500 dark:text-gray-400 mt-1 flex items-center">
 							<Award size={12} className="mr-1" />
-							{habit.streak} day streak
+							{tr(`${habit.streak} day streak`, `${habit.streak} روز پیاپی`)}
 						</p>
 					</div>
 
@@ -723,6 +737,7 @@ function HabitCard({
 							<motion.button
 								whileTap={{ scale: 0.9 }}
 								onClick={onRemove}
+                                aria-label={tr("Delete habit","حذف عادت")}
 								className="p-1.5 text-gray-400 hover:text-red-500 dark:text-gray-500 dark:hover:text-red-400 rounded-full hover:bg-gray-100 dark:hover:bg-gray-700"
 							>
 								<Trash2 size={16} />
@@ -743,10 +758,14 @@ interface IOSSwitchProps {
 }
 
 function IOSSwitch({ checked, onToggle }: IOSSwitchProps) {
+  const locale = useLocale()
+  const tr = (en: string, fa: string) => locale === "fa" ? fa : en
 	return (
 		<motion.button
 			whileTap={{ scale: 0.9 }}
 			onClick={onToggle}
+            role="switch"
+            aria-checked={checked}
 			className={cn(
 				"relative inline-flex h-7 w-12 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus:outline-none",
 				checked
@@ -754,7 +773,7 @@ function IOSSwitch({ checked, onToggle }: IOSSwitchProps) {
 					: "bg-gray-200 dark:bg-gray-700",
 			)}
 		>
-			<span className="sr-only">Toggle habit</span>
+			<span className="sr-only">{tr("Toggle habit", "تغییر وضعیت عادت")}</span>
 			<motion.span
 				layout
 				transition={{
@@ -764,7 +783,7 @@ function IOSSwitch({ checked, onToggle }: IOSSwitchProps) {
 				}}
 				className={cn(
 					"pointer-events-none relative inline-block h-6 w-6 rounded-full bg-white dark:bg-gray-200 shadow-md ring-0 transition duration-200 ease-in-out",
-					checked ? "translate-x-5" : "translate-x-0",
+					checked ? "translate-x-5 rtl:-translate-x-5" : "translate-x-0",
 				)}
 			>
 				<span
