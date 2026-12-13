@@ -1,4 +1,5 @@
 import type { Metadata } from "next"
+import { siteOrigin, siteName } from "./site"
 
 type SEOProps = {
     title: string
@@ -15,7 +16,7 @@ export function generateMetadata({
     title,
     description,
     keywords = [],
-    ogImage = "https://emjaysepahi.com/og.png",
+    ogImage = "/social-card.webp",
     canonical,
     type = "website",
     publishedTime,
@@ -23,14 +24,14 @@ export function generateMetadata({
 }: SEOProps): Metadata {
     const metaTitle = `${title} | Emjay Sepahi`
     const metaDescription = description || "Keep it simple."
-    const url = canonical || "https://emjaysepahi.com"
+    const url = new URL(canonical || "/", siteOrigin).href
 
     return {
         title: metaTitle,
         description: metaDescription,
         keywords: keywords,
         authors: [{ name: "Emjay Sepahi" }],
-        metadataBase: new URL("https://emjaysepahi.com"),
+        metadataBase: new URL(siteOrigin),
         alternates: {
             canonical: url,
         },
@@ -38,16 +39,14 @@ export function generateMetadata({
             title: metaTitle,
             description: metaDescription,
             url: url,
-            siteName: "emjaysepahi.com",
+            siteName,
             images: [
                 {
                     url: ogImage,
-                    width: 1200,
-                    height: 630,
                     alt: `${title} - Emjay Sepahi`,
                 },
             ],
-            locale: "en-US",
+            locale: "en_US",
             type: type,
             ...(publishedTime && { publishedTime }),
             ...(modifiedTime && { modifiedTime }),

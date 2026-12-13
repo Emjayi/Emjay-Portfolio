@@ -26,7 +26,6 @@ const ExpenseTracker = () => {
 
 	return (
 		<div>
-			<h1>Expense Tracker</h1>
 			<input
 				type="text"
 				placeholder="Description"

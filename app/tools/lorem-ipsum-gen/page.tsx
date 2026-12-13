@@ -20,7 +20,6 @@ const LoremIpsumGenerator = () => {
 
 	return (
 		<div className="p-6">
-			<h1 className="text-2xl font-bold mb-4">Lorem Ipsum Generator</h1>
 			<Input
 				type="number"
 				className="mb-4"

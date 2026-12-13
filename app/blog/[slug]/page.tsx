@@ -1,3 +1,4 @@
+import { generateMetadata as seo } from "@/lib/seo-utils"
 import ReactMarkdown from "react-markdown";
 import { getPostBySlug, getAllPosts } from "@/lib/blog-utils";
 import { format } from "date-fns";
@@ -12,6 +13,11 @@ interface PageProps {
 	params: {
 		slug: string;
 	};
+}
+
+export function generateMetadata({ params }: PageProps) {
+  const post = getPostBySlug(params.slug)
+  return post ? seo({ title: post.title, description: post.description, canonical: "/blog/" + post.slug, type: "article", publishedTime: new Date(post.date).toISOString() }) : {}
 }
 
 // Generate static params for all blog posts

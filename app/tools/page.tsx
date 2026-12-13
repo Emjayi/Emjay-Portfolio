@@ -1,18 +1,12 @@
-"use client";
-import Link from "next/link";
-import { HoverBorderGradient } from "@/app/components/ui/Hover-Border-Gradient";
-import { tools } from "@/content/data";
+import { generateMetadata } from "@/lib/seo-utils";
+import { ToolsCatalog } from "./_components/tools-catalog";
+
+export const metadata = generateMetadata({
+  title: "Toolbox",
+  description: "Free browser tools to format JSON, convert timestamps, build URLs, edit text, and handle everyday calculations.",
+  canonical: "/tools",
+})
 
 export default function Page() {
-	return (
-		<div className="flex flex-wrap justify-center w-full px-[10%] pb-[10%] gap-5">
-			{tools.map((t, index) => (
-				<Link key={index} href={`/${t.href}`}>
-					<HoverBorderGradient className=" py-4 px-8 inline">
-						<p className="">{t.name}</p>
-					</HoverBorderGradient>
-				</Link>
-			))}
-		</div>
-	);
+  return <ToolsCatalog />;
 }

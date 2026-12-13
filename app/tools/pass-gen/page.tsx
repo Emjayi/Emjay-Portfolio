@@ -1,98 +1,66 @@
 "use client";
 
 import { useState } from "react";
-import { Button } from "@/app/components/ui/button";
-import { Checkbox } from "@/app/components/ui/checkbox";
-import {
-	Select,
-	SelectContent,
-	SelectItem,
-	SelectTrigger,
-	SelectValue,
-} from "@/app/components/ui/select";
-import crypto from "crypto";
+import { CopyButton, Field, ToolInput } from "../_components/tool-fields";
+import styles from "../tools.module.css";
+
+const letters = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz";
+const symbols = "!@#$%^&*()_+-=";
+const numbers = "0123456789";
+
+function randomInteger(cap: number) {
+  const sample = new Uint32Array(1);
+  const max = Math.floor(0x100000000 / cap) * cap;
+  do window.crypto.getRandomValues(sample); while (sample[0] >= max);
+  return sample[0] % cap;
+}
 
 export default function PasswordGenerator() {
-	const [password, setPassword] = useState("");
-	const [length, setLength] = useState(12);
-	const [includeSymbols, setIncludeSymbols] = useState(true);
-	const [includeNumbers, setIncludeNumbers] = useState(true);
-	const [useSHA256, setUseSHA256] = useState(false);
+  const [password, setPassword] = useState("");
+  const [length, setLength] = useState("16");
+  const [includeSymbols, setIncludeSymbols] = useState(true);
+  const [includeNumbers, setIncludeNumbers] = useState(true);
+  const [error, setError] = useState("");
 
-	const generatePassword = () => {
-		const chars = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz";
-		const symbols = "!@#$%^&*()";
-		const numbers = "0123456789";
-		const selectedChars =
-			chars + (includeSymbols ? symbols : "") + (includeNumbers ? numbers : "");
-		let newPassword = "";
-		for (let i = 0; i < length; i++) {
-			newPassword += selectedChars.charAt(
-				Math.floor(Math.random() * selectedChars.length),
-			);
-		}
+  function generate() {
+    const size = Number(length);
+    if (!Number.isInteger(size) || size < 8 || size > 100) {
+      setError("Choose a whole number from 8 to 100.");
+      return;
+    }
+    setError("");
+    try {
+      const sets = [letters, ...(includeSymbols ? [symbols] : []), ...(includeNumbers ? [numbers] : [])];
+      const all = sets.join("");
+      const output = sets.map(set => set[randomInteger(set.length)]);
+      while (output.length < size) output.push(all[randomInteger(all.length)]);
+      for (let i = output.length - 1; i > 0; i--) {
+        const j = randomInteger(i + 1);
+        [output[i], output[j]] = [output[j], output[i]];
+      }
+      setPassword(output.join(""));
+    } catch {
+      setError("Secure randomness is not available in this browser.");
+    }
+  }
 
-		if (useSHA256) {
-			newPassword = crypto
-				.createHash("sha256")
-				.update(newPassword)
-				.digest("hex");
-		}
-
-		setPassword(newPassword);
-	};
-
-	return (
-		<div className="space-y-4 flex flex-col items-center space-x-2">
-			<div className="flex items-center space-x-2">
-				<span>Length:</span>
-				<Select
-					value={length.toString()}
-					onValueChange={(value) => setLength(Number(value))}
-				>
-					<SelectTrigger className="w-[80px]">
-						<SelectValue placeholder="Select length" />
-					</SelectTrigger>
-					<SelectContent>
-						<SelectItem value="12">12</SelectItem>
-						<SelectItem value="16">16</SelectItem>
-						<SelectItem value="18">18</SelectItem>
-					</SelectContent>
-				</Select>
-			</div>
-
-			<div className="flex items-center space-x-2">
-				<Checkbox
-					id="symbols"
-					checked={includeSymbols}
-					onCheckedChange={() => setIncludeSymbols(!includeSymbols)}
-				/>
-				<label htmlFor="symbols">Include Symbols</label>
-			</div>
-
-			<div className="flex items-center space-x-2">
-				<Checkbox
-					id="numbers"
-					checked={includeNumbers}
-					onCheckedChange={() => setIncludeNumbers(!includeNumbers)}
-				/>
-				<label htmlFor="numbers">Include Numbers</label>
-			</div>
-
-			<div className="flex items-center space-x-2">
-				<Checkbox
-					id="sha256"
-					checked={useSHA256}
-					onCheckedChange={() => setUseSHA256(!useSHA256)}
-				/>
-				<label htmlFor="sha256">Use SHA-256</label>
-			</div>
-
-			<Button onClick={generatePassword} className="">
-				Generate Password
-			</Button>
-
-			<p className="text-lg font-mono text-center">{password}</p>
-		</div>
-	);
+  return (
+    <div className={styles.toolGrid}>
+      <form className={styles.toolForm} onSubmit={event => { event.preventDefault(); generate(); }}>
+        <Field label="Password length">
+          <ToolInput type="number" min="8" max="100" required value={length} onChange={event => setLength(event.target.value)} />
+        </Field>
+        <label className={styles.inlineLabel}><input type="checkbox" checked={includeSymbols} onChange={event => setIncludeSymbols(event.target.checked)} /> Include symbols</label>
+        <label className={styles.inlineLabel}><input type="checkbox" checked={includeNumbers} onChange={event => setIncludeNumbers(event.target.checked)} /> Include numbers</label>
+        <div className={styles.toolRow}><button className={styles.toolButton} type="submit">Generate password</button></div>
+        {error ? <p className={styles.toolError} role="alert">{error}</p> : null}
+      </form>
+      <section className={styles.toolOutput} aria-label="Generated password">
+        <div className={styles.outputHead}><h2>Generated password</h2></div>
+        <Field label="Password"><ToolInput value={password} readOnly placeholder="Generate a password to begin." spellCheck={false} autoComplete="off" /></Field>
+        <CopyButton label="Copy password" value={password} />
+        <p className={styles.toolHint}>Generated on your device using cryptographically strong randomness. This tool does not save your password.</p>
+      </section>
+    </div>
+  );
 }

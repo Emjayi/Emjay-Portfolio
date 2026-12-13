@@ -8,7 +8,6 @@ import {
 	Github,
 	Instagram,
 	Linkedin,
-	Mail,
 	PhoneCall,
 	Twitter,
 } from "lucide-react";
@@ -165,8 +164,8 @@ const Nav = () => {
 						"@context": "https://schema.org",
 						"@type": "Organization",
 						name: "Emjay Sepahi",
-						url: "https://emjaysepahi.com",
-						logo: "https://emjaysepahi.com/logo.png",
+						url: "https://www.emjayi.ir",
+						logo: "https://www.emjayi.ir/logo.png",
 						sameAs: [
 							"https://github.com/Emjayi/",
 							"https://www.linkedin.com/in/emjayi/",
@@ -232,7 +231,8 @@ const Nav = () => {
 				<div className="flex flex-col gap-2">
 					<Card>
 						<Link
-							href="mailto:contact@emjaysepahi.com"
+							href="https://www.linkedin.com/in/emjayi/"
+							rel="noopener noreferrer"
 							target="_blank"
 							className="p-4 relative flex flex-col w-auto md:w-full items-center justify-center gap-4 duration-700 group lg:gap-2 lg:py-36 lg:p-16"
 						>
@@ -241,11 +241,11 @@ const Nav = () => {
 									aria-hidden="true"
 								/> */}
 							<span className="relative z-10 flex items-center justify-center w-12 h-12 text-sm duration-1000 border rounded-full dark:text-zinc-200 text-zinc-800 dark:group-hover:text-white group-hover:text-black dark:group-hover:bg-zinc-900 dark:border-zinc-500 border-zinc-600 dark:bg-zinc-900 dark:group-hover:border-zinc-200 drop-shadow-orange">
-								<Mail size={20} />
+								<Linkedin size={20} />
 							</span>{" "}
 							<div className="z-10 flex flex-col items-center">
 								<span className="lg:text-xl font-medium duration-150 xl:text-3xl dark:text-zinc-200 dark:group-hover:text-white font-sans">
-									Email
+									LinkedIn
 								</span>
 								<span className="mt-4 text-sm text-center duration-1000 dark:text-zinc-400 dark:group-hover:text-zinc-200">
 									Let's talk

@@ -1,19 +1,12 @@
-import type React from "react"
-import type { Metadata } from "next"
+import type { ReactNode } from "react"
+import { generateMetadata } from "@/lib/seo-utils"
 
-export const metadata: Metadata = {
-    title: "Retro Anime Character Cards",
-    description: "Interactive anime character cards with retro styling",
-}
+export const metadata = generateMetadata({
+  title: "Retro Anime Character Cards",
+  description: "Explore an interactive collection of anime character cards with a retro pixel interface.",
+  canonical: "/projects/anime-character",
+})
 
-export default function RootLayout({
-    children,
-}: Readonly<{
-    children: React.ReactNode
-}>) {
-    return (
-        <html lang="en">
-            <body>{children}</body>
-        </html>
-    )
+export default function Layout({ children }: { children: ReactNode }) {
+  return <section>{children}</section>
 }
