@@ -31,6 +31,7 @@ function claimIntro(): boolean {
 export default function Home({ locale }: { locale: Locale }) {
 	const [entry, setEntry] = useState<HomeEntry>("pending")
 	const chosen = useRef<"first" | "return">()
+	const [introRevealed, setIntroRevealed] = useState(false)
 	useEffect(() => {
 		chosen.current ??= claimIntro() ? "first" : "return"
 		setEntry(chosen.current)
@@ -60,12 +61,12 @@ export default function Home({ locale }: { locale: Locale }) {
 				}}
 			/>
 
-			{entry === "first" && <Preloader locale={locale} />}
+			{entry === "first" && <Preloader locale={locale} onReveal={setIntroRevealed} />}
 			<main>
 				<div className="overflow-clip bg-gradient-to-tl from-black via-zinc-600/20 to-black">
 					<div className="flex flex-col items-center">
 						<div className="">
-							<Hero locale={locale} entry={entry} />
+							<Hero locale={locale} entry={entry === "first" && !introRevealed ? "pending" : entry} />
 						</div>
 						<div id="skills" className="h-[1600px] mb-16">
 							<div className="sticky top-6 md:top-24">

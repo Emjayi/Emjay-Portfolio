@@ -4,7 +4,7 @@
     z-index: 99;
     pointer-events: none;
     /* Independent fail-safe if hydration stalls after mounting. */
-    animation: expire 1ms 900ms step-end both;
+    animation: expire 1ms var(--intro-expire) step-end both;
 }
 
 .introduction {
@@ -39,7 +39,7 @@
     grid-area: 1 / 1;
     opacity: 0;
     white-space: nowrap;
-    animation: flash-word 85ms calc(var(--word-index) * 85ms) linear both;
+    animation: flash-word var(--word-duration) var(--word-delay) linear both;
 }
 
 .word:last-child {
@@ -48,7 +48,7 @@
 }
 
 .exit {
-    animation: rise 280ms cubic-bezier(.76, 0, .24, 1) both;
+    animation: rise var(--intro-exit) cubic-bezier(.76, 0, .24, 1) both;
 }
 
 @keyframes rise {
