@@ -44,7 +44,7 @@ export default function Particles({
 		let compact = false
 		let needsResize = true
 		let circles: Particle[] = []
-		const active = () => visible && !document.hidden && !reduced.matches
+		const active = () => visible && !document.hidden && !reduced.matches && !document.documentElement.hasAttribute("data-page-scrolling")
 		const newParticle = (): Particle => ({
 			x: Math.random() * width,
 			y: Math.random() * height,
@@ -134,6 +134,7 @@ export default function Particles({
 		window.addEventListener("pointermove", onPointerMove, { passive: true })
 		window.addEventListener("resize", onResize, { passive: true })
 		document.addEventListener("visibilitychange", sync)
+		document.addEventListener("portfolio:scrollstate", sync)
 		reduced.addEventListener("change", sync)
 		return () => {
 			cancelAnimationFrame(frame)
@@ -142,6 +143,7 @@ export default function Particles({
 			window.removeEventListener("pointermove", onPointerMove)
 			window.removeEventListener("resize", onResize)
 			document.removeEventListener("visibilitychange", sync)
+			document.removeEventListener("portfolio:scrollstate", sync)
 			reduced.removeEventListener("change", sync)
 		}
 	}, [ease, quantity, refresh, staticity])

@@ -1,41 +1,75 @@
-.introduction {
-    height: 100vh;
-    width: 100vw;
-    display: flex;
-    align-items: center;
-    justify-content: center;
+.lifetime {
     position: fixed;
+    inset: 0;
     z-index: 99;
+    pointer-events: none;
+    /* Independent fail-safe if hydration stalls after mounting. */
+    animation: expire 1ms 900ms step-end both;
+}
+
+.introduction {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-items: center;
     background: var(--intro-bg);
-}
-.introduction svg {
-    position: absolute;
-    top: 0;
-    width: 100%;
-    height: calc(100% + 300px);
-}
-.introduction svg path {
-    fill: var(--intro-bg);
-}
-.introduction p {
-    display: flex;
     color: var(--intro-text);
-    font-size: 42px;
-    align-items: center;
-    position: absolute;
-    z-index: 1;
 }
-.introduction p span {
-    display: block;
-    width: 10px;
-    height: 10px;
-    background-color: white;
-    border-radius: 50%;
-    margin-right: 10px;
+
+.introduction::after {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    inset-inline: 0;
+    top: 100%;
+    height: min(12svh, 100px);
+    background: inherit;
+    border-radius: 0 0 50% 50% / 0 0 100% 100%;
+    transform: translateY(-1px);
+}
+
+.introduction p {
+    display: grid;
+    place-items: center;
+    font-size: clamp(1.65rem, 6vw, 2.625rem);
+    line-height: 1.4;
+}
+
+.word {
+    grid-area: 1 / 1;
+    opacity: 0;
+    white-space: nowrap;
+    animation: flash-word 85ms calc(var(--word-index) * 85ms) linear both;
+}
+
+.word:last-child {
+    animation-name: final-word;
+    animation-fill-mode: both;
+}
+
+.exit {
+    animation: rise 280ms cubic-bezier(.76, 0, .24, 1) both;
+}
+
+@keyframes rise {
+    to { transform: translateY(-113%); }
+}
+
+@keyframes flash-word {
+    0% { opacity: 0; }
+    16%, 84% { opacity: 1; }
+    100% { opacity: 0; }
+}
+
+@keyframes final-word {
+    from { opacity: 0; }
+    16%, 100% { opacity: 1; }
+}
+
+@keyframes expire {
+    to { visibility: hidden; }
 }
 
 @media (prefers-reduced-motion: reduce) {
-    .introduction {
-        display: none;
-    }
+    .lifetime { display: none; }
 }

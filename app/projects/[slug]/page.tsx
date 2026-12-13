@@ -14,7 +14,8 @@ import { getLocale } from "@/lib/locale-server"
 import { localPath } from "@/lib/locale"
 import { LanguageSwitcher } from "@/app/components/language-switcher"
 import { CaseStudyGallery } from "./project-gallery"
-import { CaseStudyHeroMotion, CaseStudyReveal } from "./project-motion"
+import { CaseStudyHeroMotion } from "./project-motion"
+import { projectDateLabel } from "./project-date"
 import type { CSSProperties } from "react"
 import styles from "./project.module.css"
 
@@ -45,6 +46,7 @@ export default function ProjectPage({ params }: Props) {
   const digits = new Intl.NumberFormat(fa ? "fa-IR" : "en", { minimumIntegerDigits: 2 })
   const project = workProjects[index]
   const study = (fa ? caseStudiesFa : caseStudies)[project.slug]
+  const recordedDate = projectDateLabel(project.date, locale)
   const title = projectName(project.slug, project.title, fa)
   const category = projectCategory(project.category, fa)
   const isPrivate = project.slug === "sol-studio"
@@ -76,8 +78,8 @@ export default function ProjectPage({ params }: Props) {
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(schema).replace(/</g, "\\u003c") }} />
       <div className={styles.container}>
         <nav className={styles.nav} aria-label={t("Portfolio", "نمونه‌کارها")}>
-          <Link href={path("/projects")}>{fa ? <ArrowRight size={16} /> : <ArrowLeft size={16} />}{t("All projects", "همهٔ پروژه‌ها")}</Link>
-          <div><Link href={path("/tools")}>{t("Tools", "ابزارها")}</Link><LanguageSwitcher /></div>
+          <Link href={path("/projects")} prefetch={false}>{fa ? <ArrowRight size={16} /> : <ArrowLeft size={16} />}{t("All projects", "همهٔ پروژه‌ها")}</Link>
+          <div><Link href={path("/tools")} prefetch={false}>{t("Tools", "ابزارها")}</Link><LanguageSwitcher /></div>
         </nav>
         <header className={styles.caseHeader}>
           <div className={styles.headerInner}>
@@ -99,6 +101,7 @@ export default function ProjectPage({ params }: Props) {
           <div><dt>{isCollaboration ? t("Portfolio contributor", "همکار") : t("Credit", "سازنده")}</dt><dd>{fa && project.author === "Emjay Sepahi" ? "محمدجواد سپاهی" : project.author}</dd></div>
           <div><dt>{t("Category", "دسته‌بندی")}</dt><dd>{category}</dd></div>
           <div><dt>{t("Project type", "نوع پروژه")}</dt><dd>{study?.status ?? t("Web project", "پروژهٔ وب")}</dd></div>
+          {recordedDate && <div><dt>{t("Portfolio date", "تاریخ ثبت")}</dt><dd><time dateTime={project.date}>{recordedDate}</time></dd></div>}
         </dl>
         <div className={styles.caseLayout}>
           <aside className={styles.caseAside}>
@@ -108,37 +111,29 @@ export default function ProjectPage({ params }: Props) {
           </aside>
           <div className={styles.caseBody}>
             <section className={styles.overview} id="overview">
-              <CaseStudyReveal>
-                <p className={styles.kicker}>{t("01 / OVERVIEW", "۰۱ / معرفی")}</p>
-                <div className={styles.editorial}>
-                  <div><h2>{t("The challenge", "مسئله")}</h2><p>{study?.challenge ?? summary}</p></div>
-                  <div><h2>{t("The approach", "روش کار")}</h2><p>{study?.approach ?? project.body}</p></div>
-                </div>
-              </CaseStudyReveal>
+              <p className={styles.kicker}>{t("01 / OVERVIEW", "۰۱ / معرفی")}</p>
+              <div className={styles.editorial}>
+                <div><h2>{t("The challenge", "مسئله")}</h2><p>{study?.challenge ?? summary}</p></div>
+                <div><h2>{t("The approach", "روش کار")}</h2><p>{study?.approach ?? project.body}</p></div>
+              </div>
             </section>
             {study && study.highlights.length > 0 && <section className={styles.section} id="decisions">
-              <CaseStudyReveal>
-                <p className={styles.kicker}>{t("02 / DESIGN DECISIONS", "۰۲ / تصمیم‌های طراحی")}</p>
-                <h2>{isCollaboration ? t("Project highlights", "نکته‌های پروژه") : t("What I built", "آنچه ساختم")}</h2>
-                <div className={styles.features}>{study.highlights.map(([name, detail], i) => <article key={name}><span>{digits.format(i + 1)}</span><h3>{name}</h3><p>{detail}</p></article>)}</div>
-              </CaseStudyReveal>
+              <p className={styles.kicker}>{t("02 / DESIGN DECISIONS", "۰۲ / تصمیم‌های طراحی")}</p>
+              <h2>{isCollaboration ? t("Project highlights", "نکته‌های پروژه") : t("What I built", "آنچه ساختم")}</h2>
+              <div className={styles.features}>{study.highlights.map(([name, detail], i) => <article key={name}><span>{digits.format(i + 1)}</span><h3>{name}</h3><p>{detail}</p></article>)}</div>
             </section>}
             {shots.length > 0 && <section className={styles.section} aria-labelledby="gallery-title">
-              <CaseStudyReveal>
-                <p className={styles.kicker}>{t("03 / SCREEN DETAILS", "۰۳ / جزئیات رابط")}</p>
-                <h2 id="gallery-title">{t("Inside the project", "از نزدیک")}</h2>
-              </CaseStudyReveal>
+              <p className={styles.kicker}>{t("03 / SCREEN DETAILS", "۰۳ / جزئیات رابط")}</p>
+              <h2 id="gallery-title">{t("Inside the project", "از نزدیک")}</h2>
               <CaseStudyGallery shots={shots} fa={fa} />
             </section>}
             <section className={styles.section} id="technology">
-              <CaseStudyReveal>
-                <h2>{t("Technology & focus", "فناوری و حوزهٔ کار")}</h2>
-                <ul className={styles.stack}>{(study?.stack ?? project.tags.split(",").map(tag => tag.trim())).map(tag => <li key={tag}><bdi>{tag}</bdi></li>)}</ul>
-              </CaseStudyReveal>
+              <h2>{t("Technology & focus", "فناوری و حوزهٔ کار")}</h2>
+              <ul className={styles.stack}>{(study?.stack ?? project.tags.split(",").map(tag => tag.trim())).map(tag => <li key={tag}><bdi>{tag}</bdi></li>)}</ul>
             </section>
           </div>
         </div>
-        <Link href={path(`/projects/${next.slug}`)} className={styles.next}><span>{t("Next case study", "مطالعهٔ موردی بعدی")}<strong>{projectName(next.slug, next.title, fa)}</strong></span><ArrowUpRight size={30} /></Link>
+        <Link href={path(`/projects/${next.slug}`)} className={styles.next} prefetch={false}><span>{t("Next case study", "مطالعهٔ موردی بعدی")}<strong>{projectName(next.slug, next.title, fa)}</strong></span><ArrowUpRight size={30} /></Link>
       </div>
     </main>
   )

@@ -109,3 +109,27 @@
 :global([dir="rtl"]) .cardContainer .description p::first-letter {
   font: inherit;
 }
+
+.description p[lang="fa"] {
+  text-transform: none;
+  letter-spacing: normal;
+
+  &::first-letter { font: inherit; text-transform: none; }
+}
+
+/* The stack still moves with native sticky positioning. A tiny desktop image
+   reveal replaces the old per-card JS layout reads while scrolling. */
+@supports (animation-timeline: view()) {
+  @media (min-width: 900px) and (hover: hover) and (prefers-reduced-motion: no-preference) {
+    .cardContainer .inner {
+      animation: card-arrive linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 90%;
+    }
+  }
+}
+
+@keyframes card-arrive {
+  from { transform: scale(1.10); }
+  to { transform: scale(1); }
+}

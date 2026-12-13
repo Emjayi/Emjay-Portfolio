@@ -4,8 +4,7 @@ import type React from "react"
 import { localPath, type Locale } from "@/lib/locale"
 
 import styles from "./style.module.scss"
-import { useRef, memo } from "react"
-import { motion, useReducedMotion, useScroll, useTransform } from "framer-motion"
+import { memo } from "react"
 import { ProjectLink } from "@/app/components/project-navigation"
 import { projectSlug, projectCover } from "@/lib/solo-projects"
 import SpotlightCard from "../../../ui/carddd"
@@ -16,17 +15,6 @@ type ProjectCardProps = { title: string; projectTitle: string; description: stri
 
 const Card = memo(({ title, projectTitle, description, src, link, git_link, color, i, locale }: ProjectCardProps) => {
 	const fa = locale === "fa"
-	const reducedMotion = useReducedMotion()
-	const container = useRef(null)
-
-	const { scrollYProgress } = useScroll({
-		target: container,
-		layoutEffect: false,
-		offset: ["start end", "start start"],
-	})
-
-	const imageScale = useTransform(scrollYProgress, [0, 1], [2, 1])
-
 	const handleButtonClick = (e: React.MouseEvent, url: string) => {
 		e.preventDefault()
 		e.stopPropagation()
@@ -34,7 +22,7 @@ const Card = memo(({ title, projectTitle, description, src, link, git_link, colo
 	}
 
 	return (
-		<div style={{ top: `calc(-5vh + ${ i * 25}px)` }} className={styles.cardContainer} ref={container}>
+		<div style={{ top: `calc(-5vh + ${ i * 25}px)` }} className={styles.cardContainer}>
 			<div
 				className={styles.card}
 			>
@@ -43,7 +31,7 @@ const Card = memo(({ title, projectTitle, description, src, link, git_link, colo
 					<h2 className="text-zinc-200">{projectTitle}</h2>
 					<div className={styles.body}>
 						<div className={styles.description}>
-							<p className="text-zinc-200">{description}</p>
+							<p lang={locale} className="text-zinc-200">{description}</p>
 							<div className="relative z-20 mt-4 flex gap-3">
 								{link && link !== "#" && (
 									<Button
@@ -71,9 +59,9 @@ const Card = memo(({ title, projectTitle, description, src, link, git_link, colo
 						</div>
 
 						<div className={styles.imageContainer} data-project-media={projectSlug(title)} style={{ viewTransitionName: `project-${projectSlug(title)}` } as React.CSSProperties}>
-							<motion.div style={reducedMotion ? {} : { scale: imageScale }} className={`${styles.inner} object-contain`}>
+							<div className={`${styles.inner} object-contain`}>
 								<Image fill src={projectCover(src)} sizes="(max-width: 768px) 100vw, 50vw" alt={fa ? `نمای وب‌سایت ${projectTitle}` : `${projectTitle} website preview`} />
-							</motion.div>
+							</div>
 						</div>
 					</div>
 				</SpotlightCard>

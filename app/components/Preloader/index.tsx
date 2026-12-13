@@ -1,84 +1,85 @@
-"use client";
-import styles from "./style.module.css";
-import { useEffect, useState } from "react";
-import { motion } from "framer-motion";
-import type { Locale } from "@/lib/locale";
-import { opacity, slideUp } from "./anim";
+"use client"
 
-const wordsEn = [
-	"I am",
-	"A Full Stack",
-	"A JavaScript",
-	"A React",
-	"A Next js",
-	"A Node js",
-	"A TypeScript",
-	"Developer",
-];
+import { useEffect, useState, type CSSProperties } from "react"
+import type { Locale } from "@/lib/locale"
+import styles from "./style.module.css"
 
-export default function Index({ locale }: { locale: Locale }) {
-	const words = locale === "fa" ? ["من…", "فول‌استک", "جاوااسکریپت", "ری‌اکت", "نکست‌جی‌اس", "نود‌جی‌اس", "تایپ‌اسکریپت", "توسعه‌دهنده‌ام"] : wordsEn;
-	const [index, setIndex] = useState(0);
-	const [dimension, setDimension] = useState({ width: 0, height: 0 });
+const SEEN_KEY = "emjayi-home-intro-v1"
+const MIN_REVEAL_MS = 340
+const MAX_REVEAL_MS = 560
+const EXIT_MS = 280
+
+export default function Preloader({ locale }: { locale: Locale }) {
+	const [phase, setPhase] = useState<"idle" | "loading" | "exit">("idle")
+	const words = locale === "fa"
+		? ["من…", "طراح", "فول‌استک", "توسعه‌دهنده‌ام"]
+		: ["I am", "A Designer", "A Full Stack", "Developer"]
 
 	useEffect(() => {
-		setDimension({ width: window.innerWidth, height: window.innerHeight });
-	}, []);
+		const preference = window.matchMedia("(prefers-reduced-motion: reduce)")
+		if (preference.matches || window.location.hash) return
 
-	useEffect(() => {
-		if (index === words.length - 1) return;
-		const timer = setTimeout(
-			() => {
-				setIndex(index + 1);
-			},
-			index === 0 ? 1000 : 150,
-		);
-		return () => clearTimeout(timer);
-	}, [index, words.length]);
+		try {
+			if (sessionStorage.getItem(SEEN_KEY)) return
+		} catch {
+			// A browser can disable session storage; the intro still self-dismisses.
+		}
 
-	const initialPath = `M0 0 L${dimension.width} 0 L${dimension.width} ${
-		dimension.height
-	} Q${dimension.width / 2} ${dimension.height + 300} 0 ${
-		dimension.height
-	}  L0 0`;
-	const targetPath = `M0 0 L${dimension.width} 0 L${dimension.width} ${
-		dimension.height
-	} Q${dimension.width / 2} ${dimension.height} 0 ${dimension.height}  L0 0`;
+		const started = performance.now()
+		let active = true
+		let dismissed = false
+		let revealTimer = 0
+		let exitTimer = 0
+		setPhase("loading")
 
-	const curve = {
-		initial: {
-			d: initialPath,
-			transition: { duration: 0.7, ease: [0.76, 0, 0.24, 1] },
-		},
-		exit: {
-			d: targetPath,
-			transition: { duration: 0.7, ease: [0.76, 0, 0.24, 1], delay: 0.3 },
-		},
-	};
+		const markSeen = () => {
+			try { sessionStorage.setItem(SEEN_KEY, "1") } catch { /* Optional visit memory. */ }
+		}
+
+		const dismiss = () => {
+			if (!active || dismissed) return
+			dismissed = true
+			markSeen()
+			setPhase("exit")
+			exitTimer = window.setTimeout(() => setPhase("idle"), EXIT_MS + 20)
+		}
+
+		const onPreference = () => {
+			if (!preference.matches || !active) return
+			dismissed = true
+			markSeen()
+			setPhase("idle")
+		}
+
+		const deadline = window.setTimeout(dismiss, MAX_REVEAL_MS)
+		const fontsReady = () => {
+			if (!active || dismissed) return
+			revealTimer = window.setTimeout(dismiss, Math.max(0, MIN_REVEAL_MS - (performance.now() - started)))
+		}
+		if (document.fonts) void document.fonts.ready.then(fontsReady, fontsReady)
+		else fontsReady()
+		preference.addEventListener("change", onPreference)
+
+		return () => {
+			active = false
+			window.clearTimeout(deadline)
+			window.clearTimeout(revealTimer)
+			window.clearTimeout(exitTimer)
+			preference.removeEventListener("change", onPreference)
+		}
+	}, [])
+
+	if (phase === "idle") return null
 
 	return (
-		<motion.div
-			variants={slideUp}
-			initial="initial"
-			exit="exit"
-			className={styles.introduction}
-			aria-hidden="true"
-		>
-			{dimension.width > 0 && (
-				<>
-					<motion.p
-						variants={opacity}
-						initial="initial"
-						animate="enter"
-						className="text-4xl "
-					>
-						{words[index]}
-					</motion.p>
-					<svg>
-						<motion.path variants={curve} initial="initial" exit="exit" />
-					</svg>
-				</>
-			)}
-		</motion.div>
-	);
+		<div aria-hidden="true" className={styles.lifetime} data-home-preloader>
+			<div className={`${styles.introduction} ${phase === "exit" ? styles.exit : ""}`}>
+				<p>
+					{words.map((word, i) => (
+						<span className={styles.word} key={word} style={{ "--word-index": i } as CSSProperties}>{word}</span>
+					))}
+				</p>
+			</div>
+		</div>
+	)
 }

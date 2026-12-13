@@ -39,3 +39,9 @@
         animation: none;
     }
 }
+
+/* Hold the current visual frame during a swipe or wheel pass. */
+:global(html[data-page-scrolling]) .root[data-effects-active] .path,
+:global(html[data-page-scrolling]) .root :is(:global(.linear-wipe-fir), :global(.linear-wipe-sec), :global(.linear-wipe-thr), :global(.linear-wipe-for)) {
+    animation-play-state: paused;
+}

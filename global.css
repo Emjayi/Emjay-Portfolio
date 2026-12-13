@@ -284,3 +284,8 @@ html[lang="fa"] body {
 .portfolio-language-switch:hover { background: #262230; }
 .portfolio-language-switch:focus-visible { outline: 2px solid #c4acff; outline-offset: 3px; }
 .portfolio-language-switch [lang="fa"] { font-family: var(--font-vazirmatn), sans-serif; }
+
+/* Anchors can ease natively; wheel and touch movement are never intercepted. */
+@media (prefers-reduced-motion: no-preference) {
+  html { scroll-behavior: smooth; }
+}
