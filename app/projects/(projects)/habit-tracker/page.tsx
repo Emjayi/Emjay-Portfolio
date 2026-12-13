@@ -306,9 +306,9 @@ export default function HabitTracker() {
 						{!isDesktop && (
 							<div className="flex justify-between items-center mb-8">
 								<div>
-									<h1 className="text-2xl font-semibold text-gray-900 dark:text-white">
+									<h2 className="text-2xl font-semibold text-gray-900 dark:text-white">
 										{userName ? tr(`${userName}'s Habits`, `عادت‌های ${userName}`) : tr("Today's Habits", "عادت‌های امروز")}
-									</h1>
+									</h2>
 									<p className="text-gray-500 dark:text-gray-400 mt-1">
 										{tr(`${completedCount} of ${habits.length} completed`, `${completedCount} از ${habits.length} انجام شده`)}
 									</p>
@@ -319,12 +319,12 @@ export default function HabitTracker() {
 						{/* Desktop Header */}
 						{isDesktop && (
 							<div className="mb-8">
-								<h1 className="text-3xl font-semibold text-gray-900 dark:text-white">
+								<h2 className="text-3xl font-semibold text-gray-900 dark:text-white">
 									{activeView === "list" &&
 										(userName ? tr(`${userName}'s Habits`, `عادت‌های ${userName}`) : tr("Today's Habits", "عادت‌های امروز"))}
 									{activeView === "stats" && tr("Statistics", "آمار")}
 									{activeView === "calendar" && tr("Calendar View", "نمای تقویم")}
-								</h1>
+								</h2>
 								<p className="text-gray-500 dark:text-gray-400 mt-1">
 									{activeView === "list" &&
 										tr(`${completedCount} of ${habits.length} completed`, `${completedCount} از ${habits.length} انجام شده`)}

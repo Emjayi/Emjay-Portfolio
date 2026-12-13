@@ -11,7 +11,7 @@ export default function BlogSidebar({ currentSlug, locale }: { currentSlug: stri
       <h2 id="related-posts" className="mb-3 text-lg font-semibold">{fa ? "نوشته‌های دیگر" : "Other articles"}</h2>
       <div className="divide-y divide-zinc-800">
         {posts.map((post) => (
-          <Link href={localPath("/blog/" + post.slug, locale)} key={post.slug} className="group block py-4 text-sm hover:text-violet-300">
+          <Link href={localPath("/blog/" + post.slug, locale)} key={post.slug} prefetch={false} className="group block py-4 text-sm hover:text-violet-300">
             <span className="flex items-start justify-between gap-2 font-semibold leading-relaxed">
               {post.title}<ArrowUpRight size={15} aria-hidden="true" className="mt-1 shrink-0 text-zinc-500 group-hover:text-violet-300" />
             </span>

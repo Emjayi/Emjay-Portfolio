@@ -1,0 +1,41 @@
+.lines {
+    pointer-events: none;
+    opacity: .8;
+}
+
+.path {
+    stroke-dasharray: 20 800;
+    stroke-dashoffset: 800;
+    opacity: 0;
+    animation: trace var(--trace-period, 16s) var(--trace-delay, 0s) linear infinite both;
+    animation-play-state: paused;
+}
+
+.root[data-effects-active="true"] .path {
+    animation-play-state: running;
+}
+.root[data-effects-active="false"] :is(:global(.linear-wipe-fir), :global(.linear-wipe-sec), :global(.linear-wipe-thr), :global(.linear-wipe-for)) {
+    animation-play-state: paused;
+}
+
+@keyframes trace {
+    0% { opacity: 0; stroke-dashoffset: 800; }
+    11%, 44% { opacity: 1; }
+    63%, 100% { opacity: 0; stroke-dashoffset: 0; }
+}
+
+@media (max-width: 760px) {
+    .secondary { display: none; }
+    @keyframes trace {
+        0% { opacity: 0; stroke-dashoffset: 300; }
+        11%, 44% { opacity: .95; }
+        63%, 100% { opacity: 0; stroke-dashoffset: 0; }
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .lines { display: none; }
+    .root :is(:global(.linear-wipe-fir), :global(.linear-wipe-sec), :global(.linear-wipe-thr), :global(.linear-wipe-for)) {
+        animation: none;
+    }
+}

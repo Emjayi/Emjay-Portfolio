@@ -82,10 +82,10 @@ export default function WeatherApp() {
   }
 
   return (
-    <div className="flex-col py-16 flex justify-center max-w-3xl mx-auto my-auto min-h-screen font-mono">
+    <div className="flex min-h-[24rem] flex-col justify-center max-w-3xl mx-auto px-4 py-8 sm:px-7 md:py-12">
 
 
-      <h1 className="mb-6 text-3xl font-bold">{tr("Weather","وضعیت هوا")}</h1>
+      <h2 className="mb-6 text-3xl font-bold">{tr("Weather","وضعیت هوا")}</h2>
       <form onSubmit={handleSubmit} className="mb-8 flex flex-col md:flex-row gap-4">
         <Input
           type="text"

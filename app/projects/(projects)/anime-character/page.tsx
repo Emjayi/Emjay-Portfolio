@@ -269,7 +269,7 @@ export default function RetroAnimeCards() {
   const locale = useLocale()
   const tr = (en: string, fa: string) => locale === "fa" ? fa : en
 
-    const [isDarkMode, setIsDarkMode] = useState(true)
+    const isDarkMode = true
     const [characters, setCharacters] = useState<Character[]>(initialCharacterData)
     const [selectedAnime, setSelectedAnime] = useState<string | null>(null)
     const [isModalOpen, setIsModalOpen] = useState(false)
@@ -934,24 +934,15 @@ export default function RetroAnimeCards() {
         <div
             className={`min-h-screen ${isDarkMode ? "bg-gray-950" : "bg-gray-200"} retro-grid transition-colors duration-300`}
         >
-            {/* Theme toggle */}
-            <button
-                onClick={() => setIsDarkMode(!isDarkMode)}
-                className={`fixed top-4 right-4 z-50 p-2 ${isDarkMode ? "bg-yellow-400 text-black" : "bg-indigo-900 text-white"
-                    } border-2 border-gray-600`}
-                aria-label="Toggle theme"
-            >
-                {isDarkMode ? "LIGHT" : "DARK"}
-            </button>
 
             <div className="max-w-7xl mx-auto px-4 py-12">
-                <h1
+                <h2
                     className={`text-4xl md:text-6xl font-bold text-center mb-8 ${isDarkMode ? "text-pink-300" : "text-purple-700"
                         } retro-text-shadow`}
                     style={{ fontFamily: locale === "fa" ? "var(--font-vazirmatn), sans-serif" : retroFont.style.fontFamily }}
                 >
                     {tr("RETRO ANIME CARDS", "کارت‌های رتروی انیمه")}
-                </h1>
+                </h2>
 
                 <div className="space-y-8">
                     <div className="flex flex-wrap justify-center gap-3 mb-8">

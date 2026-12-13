@@ -82,12 +82,12 @@ export default function CryptoTracker() {
 
   return (
     <div className="w-full max-w-4xl">
-      <div className="backdrop-blur-lg bg-white/10 rounded-3xl p-6 md:p-8 shadow-xl border border-white/20 relative overflow-hidden">
+      <div className="bg-white/10 rounded-3xl p-6 md:p-8 shadow-xl border border-white/20 relative overflow-hidden">
         <div className="absolute inset-0 bg-gradient-to-br from-neutral-500/10 via-neutral-500/10 to-neutral-500/10 z-0"></div>
 
         <div className="relative z-10">
           <div className="flex flex-col md:flex-row justify-between items-center mb-8">
-            <h1 className="text-3xl md:text-4xl font-bold text-white mb-4 md:mb-0">{tr("Crypto Tracker", "ردیاب رمزارز")}</h1>
+            <h2 className="text-3xl md:text-4xl font-semibold text-white mb-4 md:mb-0 [font-family:var(--font-calsans)]">{tr("Crypto Tracker", "ردیاب رمزارز")}</h2>
 
             <div className="flex items-center gap-4">
               <button
@@ -95,7 +95,7 @@ export default function CryptoTracker() {
                 disabled={refreshing}
                 className="flex items-center gap-2 px-4 py-2 rounded-full bg-white/20 hover:bg-white/30 text-white transition-all duration-300 disabled:opacity-50"
               >
-                <RefreshCw className={`h-4 w-4 ${refreshing ? "animate-spin" : ""}`} />
+                <RefreshCw className={`h-4 w-4 ${refreshing ? "motion-safe:animate-spin" : ""}`} />
                 {tr("Refresh", "به‌روزرسانی")}
               </button>
 
@@ -111,7 +111,7 @@ export default function CryptoTracker() {
 
           {loading ? (
             <div className="flex justify-center items-center h-64">
-              <div className="animate-spin rounded-full h-12 w-12 border-t-2 border-b-2 border-white"></div>
+              <div className="motion-safe:animate-spin rounded-full h-12 w-12 border-t-2 border-b-2 border-white"></div>
             </div>
           ) : error && cryptoData.length === 0 ? (
             <div className="text-center p-8 text-red-300">

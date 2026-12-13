@@ -24,19 +24,19 @@ export function ToolsShell({ children }: { children: ReactNode }) {
       <a className={styles.skip} href="#tools-main">{t("Skip to tools", "رفتن به ابزارها")}</a>
       <div className={styles.wrap}>
         <header className={styles.topbar}>
-          <Link href={home} className={styles.brand} aria-label={t("Emjay Sepahi, portfolio home", "امجِی سپاهی، خانهٔ نمونه‌کارها")}>
+          <Link prefetch={false} href={home} className={styles.brand} aria-label={t("Emjay Sepahi, portfolio home", "امجِی سپاهی، خانهٔ نمونه‌کارها")}>
             <span className={styles.mark} aria-hidden><i /><i /><i /></span>
             <span>{t("EMJAY SEPAHI", "امجِی سپاهی")}<span className={styles.slash} aria-hidden> / </span><span className={styles.brandSuffix}>{t("TOOLBOX", "جعبه‌ابزار")}</span></span>
           </Link>
           <div className={styles.topRight}>
-            <Link href={home} className={styles.backHome}>{t("Portfolio", "نمونه‌کارها")} <ArrowDownRight size={15} aria-hidden /></Link>
+            <Link prefetch={false} href={home} className={styles.backHome}>{t("Portfolio", "نمونه‌کارها")} <ArrowDownRight size={15} aria-hidden /></Link>
             <LanguageSwitcher />
           </div>
         </header>
         <main id="tools-main" className={styles.main}>
           {tool && copy && group ? (
             <>
-              <Link href={localPath("/tools", locale)} className={styles.back}><ArrowLeft size={16} aria-hidden /> {t("All tools", "همهٔ ابزارها")}</Link>
+              <Link prefetch={false} href={localPath("/tools", locale)} className={styles.back}><ArrowLeft size={16} aria-hidden /> {t("All tools", "همهٔ ابزارها")}</Link>
               <header className={styles.detailHeading}>
                 <span className={styles.eyebrow}><span className={styles.dot} /> {group}</span>
                 <h1>{copy.title}</h1>
@@ -51,7 +51,7 @@ export function ToolsShell({ children }: { children: ReactNode }) {
                   <h2>{t(`Also in ${group.toLowerCase()}`, `دیگر ابزارهای ${group}`)}</h2>
                   <div className={styles.relatedGrid}>
                     {related.map(next => (
-                      <Link key={next.id} href={localPath(`/tools/${next.id}`, locale)} className={styles.relatedLink}>
+                      <Link prefetch={false} key={next.id} href={localPath(`/tools/${next.id}`, locale)} className={styles.relatedLink}>
                         <next.icon size={16} aria-hidden />
                         <span>{toolCopy(next, locale).title}</span>
                         <ArrowRight size={15} aria-hidden className={styles.relatedArrow} />
@@ -65,7 +65,7 @@ export function ToolsShell({ children }: { children: ReactNode }) {
         </main>
         <footer className={styles.footer}>
           <span><span className={styles.dot} /> {t("Toolbox by Emjay Sepahi", "جعبه‌ابزار امجِی سپاهی")}</span>
-          <Link href={home}>{t("Back to the portfolio", "بازگشت به نمونه‌کارها")} <ArrowRight size={15} aria-hidden /></Link>
+          <Link prefetch={false} href={home}>{t("Back to the portfolio", "بازگشت به نمونه‌کارها")} <ArrowRight size={15} aria-hidden /></Link>
         </footer>
       </div>
     </div>

@@ -56,11 +56,12 @@ export function makeUrl(base: string, tags: Record<string, string>, parameters: 
   return url.toString();
 }
 
+const wordSegmenter = typeof Intl.Segmenter === "function" ? new Intl.Segmenter(undefined, { granularity: "word" }) : null;
+
 export function measureText(input: string) {
-  const segmenter = typeof Intl.Segmenter === "function" ? new Intl.Segmenter(undefined, { granularity: "word" }) : null;
   let words = 0;
-  if (segmenter) {
-    for (const part of segmenter.segment(input)) if (part.isWordLike) words++;
+  if (wordSegmenter) {
+    for (const part of wordSegmenter.segment(input)) if (part.isWordLike) words++;
   } else {
     words = input.match(/[\p{L}\p{N}][\p{L}\p{M}\p{N}\u200c]*(?:['’][\p{L}\p{M}\p{N}\u200c]+)*/gu)?.length ?? 0;
   }

@@ -76,7 +76,7 @@ export default function NeumorphicTodo() {
 	};
 
 	return (
-		<div className="min-h-screen flex items-center justify-center bg-[#191922] p-4">
+		<div className="min-h-[20rem] flex items-center justify-center bg-[#191922] px-4 py-8">
 			<div className="w-full max-w-md">
 				<div
 					className="p-8 rounded-3xl bg-[#191922]"
@@ -84,9 +84,9 @@ export default function NeumorphicTodo() {
 						boxShadow: "10px 10px 20px #101019, -10px -10px 20px #272733",
 					}}
 				>
-					<h1 className="text-2xl font-semibold text-gray-200 mb-6 text-center">
+					<h2 className="text-2xl font-semibold text-gray-200 mb-6 text-center">
 						{tr("Simple Todo List", "فهرست کارها")}
-					</h1>
+					</h2>
 
 					{/* Input area */}
 					<div

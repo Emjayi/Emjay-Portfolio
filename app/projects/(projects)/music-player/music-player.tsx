@@ -128,10 +128,11 @@ export default function MusicPlayer() {
 
       // Create new interval to update progress
       progressIntervalRef.current = setInterval(() => {
-        widgetRef.current.getPosition((position: number) => {
+        if (document.visibilityState === "hidden") return;
+        widgetRef.current?.getPosition((position: number) => {
           setCurrentTime(Math.floor(position / 1000));
         });
-      }, 100); // Update more frequently for smoother progress
+      }, 250);
     } else if (progressIntervalRef.current) {
       clearInterval(progressIntervalRef.current);
     }
@@ -598,8 +599,7 @@ export default function MusicPlayer() {
                   {tr("Open in SoundCloud", "باز کردن در ساوندکلاود")}
                 </button>
                 <div className="download-hint">
-                  {tr("To download, open in SoundCloud and use the download button", "برای دانلود از گزینهٔ دانلود در ساوندکلاود استفاده کنید.")}
-                  there if available
+                  {tr("To download, open in SoundCloud and use its download button if available.", "برای دانلود، قطعه را در ساوندکلاود باز کنید و در صورت وجود از گزینهٔ دانلود استفاده کنید.")}
                 </div>
               </div>
             )}
@@ -869,32 +869,6 @@ export default function MusicPlayer() {
           position: relative;
           overflow: hidden;
           transition: all 0.3s ease;
-        }
-
-        .digital-display::after {
-          content: "";
-          position: absolute;
-          top: 0;
-          left: -100%;
-          width: 50%;
-          height: 100%;
-          background: linear-gradient(
-            to right,
-            rgba(255, 255, 255, 0) 0%,
-            rgba(255, 255, 255, 0.1) 50%,
-            rgba(255, 255, 255, 0) 100%
-          );
-          animation: shine 3s infinite;
-        }
-
-        @keyframes shine {
-          0% {
-            left: -100%;
-          }
-          40%,
-          100% {
-            left: 100%;
-          }
         }
 
         .display-header {

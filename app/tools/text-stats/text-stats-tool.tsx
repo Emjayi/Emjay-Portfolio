@@ -1,7 +1,7 @@
 "use client";
 
 import { useToolLocale } from "../_components/tool-locale";
-import { useMemo, useState } from "react";
+import { useDeferredValue, useMemo, useState } from "react";
 import { CopyButton, Field, ToolTextarea } from "../_components/tool-fields";
 import { measureText } from "../_components/tool-logic";
 import styles from "../tools.module.css";
@@ -9,7 +9,9 @@ import styles from "../tools.module.css";
 export function TextStatsTool() {
   const { t, fa, n } = useToolLocale();
   const [input, setInput] = useState("");
-  const stats = useMemo(() => measureText(input), [input]);
+  const measuredText = useDeferredValue(input);
+  const isUpdating = measuredText !== input;
+  const stats = useMemo(() => measureText(measuredText), [measuredText]);
   const minutes = Math.floor(stats.readingSeconds / 60);
   const seconds = stats.readingSeconds % 60;
   const reading = fa ? `${minutes ? `${n(minutes)} دقیقه و ` : ""}${n(seconds)} ثانیه` : minutes ? `${minutes}m ${seconds}s` : `${seconds}s`;
@@ -29,12 +31,12 @@ export function TextStatsTool() {
           <button type="button" className={styles.toolButtonAlt} disabled={!input} onClick={() => setInput("")}>{t("Clear text", "پاک‌کردن متن")}</button>
         </div>
       </div>
-      <section className={styles.toolOutput} aria-label={t("Text statistics", "آمار متن")}>
+      <section className={styles.toolOutput} aria-busy={isUpdating} aria-label={t("Text statistics", "آمار متن")}>
         <div className={styles.outputHead}><h2>{t("Text statistics", "آمار متن")}</h2></div>
         <dl className={styles.metrics}>
           {results.map(([label, value]) => <div key={label}><dt>{label}</dt><dd>{typeof value === "number" ? n(value) : value}</dd></div>)}
         </dl>
-        <CopyButton label={t("Copy stats", "کپی آمار")} value={input ? results.map(([label, value]) => `${label}: ${value}`).join("\n") : ""} />
+        <CopyButton label={t("Copy stats", "کپی آمار")} value={input && !isUpdating ? results.map(([label, value]) => `${label}: ${value}`).join("\n") : ""} />
       </section>
     </div>
   );

@@ -1,119 +1,122 @@
 "use client";
 
+import { useEffect, useRef, useState } from "react";
+import { Field, ToolInput } from "../_components/tool-fields";
 import { useToolLocale } from "../_components/tool-locale";
-import { useState, useEffect } from "react";
-import { Input } from "@/app/components/ui/input";
-import { Button } from "@/app/components/ui/button";
-import { Slider } from "@/app/components/ui/slider";
-import Image from "next/image";
-import imageCompression from "browser-image-compression";
+import styles from "../tools.module.css";
 
-const ImageCompressor = () => {
-  const { t } = useToolLocale();
-	const [selectedFile, setSelectedFile] = useState<File | null>(null);
-	const [compressedFile, setCompressedFile] = useState<File | null>(null);
-	const [compressionPercentage, setCompressionPercentage] =
-		useState<number>(80); // Default compression percentage
-	const [compressionOptions, setCompressionOptions] = useState({
-		maxSizeMB: 2,
-		maxWidthOrHeight: 2048,
-	});
+type Output = { url: string; size: number; filename: string };
 
-	// Update compression options based on percentage
-	useEffect(() => {
-		const newMaxSizeMB = (compressionPercentage / 100) * 5; // Scale max size MB from 0 to 5
-		const newMaxWidthOrHeight = (compressionPercentage / 100) * 4096; // Scale max width/height from 0 to 4096
+export default function ImageCompressor() {
+  const { t, n } = useToolLocale();
+  const [file, setFile] = useState<File | null>(null);
+  const [output, setOutput] = useState<Output | null>(null);
+  const [quality, setQuality] = useState(80);
+  const [progress, setProgress] = useState<number | null>(null);
+  const [failed, setFailed] = useState(false);
+  const active = useRef<AbortController | null>(null);
+  const preview = useRef<string | null>(null);
+  const fraction = quality / 100;
+  const maxSizeMB = fraction * 5;
+  const maxWidthOrHeight = Math.round(fraction * 4096);
 
-		setCompressionOptions({
-			maxSizeMB: newMaxSizeMB,
-			maxWidthOrHeight: newMaxWidthOrHeight,
-		});
-	}, [compressionPercentage]);
+  function clearPreview() {
+    if (preview.current) URL.revokeObjectURL(preview.current);
+    preview.current = null;
+  }
 
-	const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-		if (e.target.files && e.target.files.length > 0) {
-			setSelectedFile(e.target.files[0]);
-		}
-	};
+  useEffect(() => () => {
+    active.current?.abort();
+    if (preview.current) URL.revokeObjectURL(preview.current);
+  }, []);
 
-	const compressImage = async () => {
-		if (selectedFile) {
-			try {
-				const quality = compressionPercentage / 100;
+  async function compress() {
+    if (!file || active.current) return;
+    const controller = new AbortController();
+    active.current = controller;
+    setProgress(0);
+    setFailed(false);
+    clearPreview();
+    setOutput(null);
+    try {
+      // Only download the codec when someone actually uses the compressor.
+      const { default: imageCompression } = await import("browser-image-compression");
+      if (controller.signal.aborted) return;
+      const result = await imageCompression(file, {
+        initialQuality: fraction,
+        maxSizeMB,
+        maxWidthOrHeight,
+        signal: controller.signal,
+        useWebWorker: true,
+        onProgress: value => {
+          if (!controller.signal.aborted) setProgress(Math.round(value));
+        },
+      });
+      if (controller.signal.aborted) return;
+      const url = URL.createObjectURL(result);
+      preview.current = url;
+      setOutput({ url, size: result.size, filename: result.name || file.name });
+    } catch {
+      if (!controller.signal.aborted) setFailed(true);
+    } finally {
+      if (active.current === controller) {
+        active.current = null;
+        setProgress(null);
+      }
+    }
+  }
 
-				const compressedImage = await imageCompression(selectedFile, {
-					...compressionOptions,
-					initialQuality: quality,
-				});
-
-				setCompressedFile(compressedImage);
-			} catch (error) {
-				console.error("Error compressing image:", error);
-			}
-		}
-	};
-
-	const downloadImage = () => {
-		if (compressedFile) {
-			const url = URL.createObjectURL(compressedFile);
-			const a = document.createElement("a");
-			a.href = url;
-			a.download = compressedFile.name;
-			a.click();
-			URL.revokeObjectURL(url);
-		}
-	};
-
-	return (
-		<div className="p-6">
-			<Input
-				type="file" aria-label={t("Choose an image", "انتخاب تصویر")}
-				accept="image/*"
-				onChange={handleFileChange}
-				className="mb-4"
-			/>
-			<div className="mt-6">
-				<h2 className="text-lg font-bold mb-2">{t("Compression Options", "تنظیمات فشرده‌سازی")}</h2>
-				<div className="mt-4">
-					<span>{t("Compression Level:", "درجهٔ فشرده‌سازی:")} <bdi dir="ltr">{compressionPercentage}%</bdi></span>
-					<Slider
-						aria-label={t("Compression level", "درجهٔ فشرده‌سازی")} defaultValue={[compressionPercentage]}
-						min={1}
-						max={100}
-						step={1}
-						value={[compressionPercentage]}
-						onValueChange={(value) => setCompressionPercentage(value[0])}
-						className="w-full"
-					/>
-				</div>
-				<div className="mt-4">
-					<p>{t("Max File Size:", "حداکثر حجم فایل:")} <bdi dir="ltr">{compressionOptions.maxSizeMB.toFixed(2)} MB</bdi></p>
-					<p>
-						{t("Max Dimensions:", "حداکثر ابعاد:")} <bdi dir="ltr">{compressionOptions.maxWidthOrHeight.toFixed(0)} px</bdi>
-					</p>
-				</div>
-				<Button onClick={compressImage} className="mb-4">
-					{t("Compress Image", "فشرده‌کردن تصویر")}
-				</Button>
-				{compressedFile && (
-					<div className="mt-4">
-						<h2 className="text-xl font-bold mb-2">{t("Compressed Image", "تصویر فشرده‌شده")}</h2>
-						<div className="relative w-64 h-64">
-							<Image
-								src={URL.createObjectURL(compressedFile)}
-								alt={t("Compressed Image", "تصویر فشرده‌شده")}
-								layout="fill"
-								objectFit="cover"
-							/>
-						</div>
-						<Button onClick={downloadImage} className="mt-4">
-							{t("Download Compressed Image", "دانلود تصویر فشرده‌شده")}
-						</Button>
-					</div>
-				)}
-			</div>
-		</div>
-	);
-};
-
-export default ImageCompressor;
+  return (
+    <div className={styles.toolGrid}>
+      <div className={styles.toolForm}>
+        <Field label={t("Choose an image", "انتخاب تصویر")}>
+          <ToolInput type="file" className={styles.fileInput} accept="image/*" onChange={event => {
+            active.current?.abort();
+            active.current = null;
+            clearPreview();
+            setProgress(null);
+            setOutput(null);
+            setFailed(false);
+            setFile(event.target.files?.[0] ?? null);
+          }} />
+        </Field>
+        <Field label={t("Compression level", "درجهٔ فشرده‌سازی")}>
+          <ToolInput type="range" dir="ltr" min={1} max={100} value={quality}
+            onChange={event => setQuality(event.target.valueAsNumber)} />
+        </Field>
+        <p className={styles.toolHint}>
+          {t("Level:", "درجه:")} <bdi dir="ltr">{quality}%</bdi> · {t("Max size:", "حداکثر حجم:")}{" "}
+          <bdi dir="ltr">{maxSizeMB.toFixed(2)} MB</bdi> · {t("Max dimension:", "حداکثر طول یا عرض:")}{" "}
+          <bdi dir="ltr">{maxWidthOrHeight} px</bdi>
+        </p>
+        <div className={styles.toolRow}>
+          <button type="button" className={styles.toolButton} onClick={compress} disabled={!file || progress !== null}>
+            {t("Compress Image", "فشرده‌کردن تصویر")}
+          </button>
+        </div>
+        {failed && <p role="alert" className={styles.toolError}>{t("Could not compress this image. Try a JPG, PNG, or WebP.", "فشرده‌سازی این تصویر ممکن نشد. یک فایل JPG، PNG یا WebP امتحان کنید.")}</p>}
+      </div>
+      <section className={styles.toolOutput} aria-label={t("Compressed image", "تصویر فشرده‌شده")}>
+        <div className={styles.outputHead}><h2>{t("Compressed image", "تصویر فشرده‌شده")}</h2></div>
+        {output ? (
+          <>
+            {/* Keep a single object URL for the local preview and download. */}
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img className={styles.imagePreview} src={output.url} alt={t("Compressed image preview", "پیش‌نمایش تصویر فشرده‌شده")} />
+            {file && <p className={styles.toolHint}>
+              {t("Original:", "حجم اولیه:")} <bdi dir="ltr">{n(Math.round(file.size / 1024))} {t("KB", "کیلوبایت")}</bdi>
+              {" · "}{t("Compressed:", "حجم فشرده‌شده:")} <bdi dir="ltr">{n(Math.round(output.size / 1024))} {t("KB", "کیلوبایت")}</bdi>
+            </p>}
+            <div className={styles.toolRow}><a className={styles.toolButtonAlt} href={output.url} download={output.filename}>
+              {t("Download Compressed Image", "دانلود تصویر فشرده‌شده")}
+            </a></div>
+          </>
+        ) : (
+          <p role="status" className={styles.toolHint}>{progress === null
+            ? t("Your image is processed on this device.", "تصویر روی همین دستگاه پردازش می‌شود.")
+            : t(`Compressing… ${progress}%`, `در حال فشرده‌سازی… ${n(progress)}٪`)}</p>
+        )}
+      </section>
+    </div>
+  );
+}

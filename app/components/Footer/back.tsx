@@ -221,11 +221,17 @@ export function BackForFooter({ locale }: { locale: Locale }) {
         if (!canvas) return
 
         const ctx = canvas.getContext("2d")
-        if (!ctx) return
+        const letterLayer = document.createElement("canvas")
+        const letterContext = letterLayer.getContext("2d")
+        if (!ctx || !letterContext) return
+        let paintLetters = true
 
         const resizeCanvas = () => {
             canvas.width = window.innerWidth
             canvas.height = window.innerHeight
+            letterLayer.width = canvas.width
+            letterLayer.height = canvas.height
+            paintLetters = true
             scaleRef.current = Math.min(canvas.width / 1000, canvas.height / 1000)
             initializeGame()
         }
@@ -461,6 +467,7 @@ export function BackForFooter({ locale }: { locale: Locale }) {
                     ball.y - ball.radius < pixel.y + pixel.size
                 ) {
                     pixel.hit = true
+                    paintLetters = true
                     // Change ball color to match the hit pixel's color
                     ball.color = pixel.color
                     lastHitLetterRef.current = pixel.letter
@@ -479,13 +486,17 @@ export function BackForFooter({ locale }: { locale: Locale }) {
         const drawGame = () => {
             if (!ctx) return
 
-            ctx.fillStyle = BACKGROUND_COLOR
-            ctx.fillRect(0, 0, canvas.width, canvas.height)
-
-            pixelsRef.current.forEach((pixel) => {
-                ctx.fillStyle = pixel.hit ? HIT_COLOR : pixel.color
-                ctx.fillRect(pixel.x, pixel.y, pixel.size, pixel.size)
-            })
+            // The lettering remains live: repaint the cached layer only when the ball hits it.
+            if (paintLetters) {
+                letterContext.fillStyle = BACKGROUND_COLOR
+                letterContext.fillRect(0, 0, canvas.width, canvas.height)
+                pixelsRef.current.forEach((pixel) => {
+                    letterContext.fillStyle = pixel.hit ? HIT_COLOR : pixel.color
+                    letterContext.fillRect(pixel.x, pixel.y, pixel.size, pixel.size)
+                })
+                paintLetters = false
+            }
+            ctx.drawImage(letterLayer, 0, 0)
 
             // Use the ball's current color
             ctx.fillStyle = ballRef.current.color
@@ -515,11 +526,12 @@ export function BackForFooter({ locale }: { locale: Locale }) {
         const syncMotion = () => {
             cancelAnimationFrame(frame)
             paint()
-            if (!media.matches) frame = requestAnimationFrame(gameLoop)
+            if (!media.matches && !document.hidden) frame = requestAnimationFrame(gameLoop)
         }
         syncMotion()
         window.addEventListener("resize", paint)
         media.addEventListener("change", syncMotion)
+        document.addEventListener("visibilitychange", syncMotion)
         if (locale === "fa") document.fonts.ready.then(() => { if (live) paint() })
 
         return () => {
@@ -527,6 +539,7 @@ export function BackForFooter({ locale }: { locale: Locale }) {
             cancelAnimationFrame(frame)
             window.removeEventListener("resize", paint)
             media.removeEventListener("change", syncMotion)
+            document.removeEventListener("visibilitychange", syncMotion)
         }
     }, [locale])
 

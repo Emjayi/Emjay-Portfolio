@@ -8,7 +8,7 @@ import styles from "./project-navigation.module.css"
 import { useLocale } from "./locale-provider"
 
 type Cover = { src: string; rect: DOMRect; radius: string; background: string; name: string }
-type Pending = { cover: Cover | null; path: string; timer: number }
+type Pending = { cover: Cover | null; path: string; timer: number; indicator: number }
 const Navigation = createContext<(href: string, link: HTMLAnchorElement) => void>(() => {})
 
 export function ProjectNavigation({ children }: { children: ReactNode }) {
@@ -20,7 +20,10 @@ export function ProjectNavigation({ children }: { children: ReactNode }) {
   const [loading, setLoading] = useState(false)
 
   useEffect(() => () => {
-    if (pending.current) window.clearTimeout(pending.current.timer)
+    if (pending.current) {
+      window.clearTimeout(pending.current.timer)
+      window.clearTimeout(pending.current.indicator)
+    }
     cleanup.current?.()
   }, [])
 
@@ -29,6 +32,7 @@ export function ProjectNavigation({ children }: { children: ReactNode }) {
     if (!request || pathname !== request.path) return
     pending.current = null
     window.clearTimeout(request.timer)
+    window.clearTimeout(request.indicator)
     const source = request.cover
     const target = source && document.querySelector<HTMLElement>(`[data-project-media="${source.name}"]`)
     if (!source || !target || window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
@@ -36,14 +40,29 @@ export function ProjectNavigation({ children }: { children: ReactNode }) {
       return
     }
 
-    // Animate only the cover, after the route commits. Never freeze the page while fetching.
+    const destination = target.getBoundingClientRect()
+    if (!destination.width || !destination.height || !source.rect.width || !source.rect.height) {
+      setLoading(false)
+      return
+    }
+
+    const dx = source.rect.left - destination.left
+    const dy = source.rect.top - destination.top
+    const sx = source.rect.width / destination.width
+    const sy = source.rect.height / destination.height
+    const initialTransform = `translate3d(${dx}px,${dy}px,0) scale(${sx},${sy})`
+    // One layout read on commit; the cover move is then a compositor transform.
+    // Keep the existing cover morph and do not freeze the old page while fetching.
     const overlay = document.createElement("div")
     overlay.className = styles.morph
     overlay.setAttribute("aria-hidden", "true")
     Object.assign(overlay.style, {
-      left: `${source.rect.left}px`, top: `${source.rect.top}px`,
-      width: `${source.rect.width}px`, height: `${source.rect.height}px`,
-      borderRadius: source.radius, background: source.background,
+      left: `${destination.left}px`, top: `${destination.top}px`,
+      width: `${destination.width}px`, height: `${destination.height}px`,
+      borderRadius: getComputedStyle(target).borderRadius || source.radius,
+      background: source.background,
+      transformOrigin: "0 0",
+      transform: initialTransform,
     })
     const image = document.createElement("img")
     image.src = source.src
@@ -62,11 +81,10 @@ export function ProjectNavigation({ children }: { children: ReactNode }) {
     cleanup.current = finish
     const frame = requestAnimationFrame(() => {
       if (cancelled) return
-      const destination = target.getBoundingClientRect()
       const animation = overlay.animate([
-        { left: `${source.rect.left}px`, top: `${source.rect.top}px`, width: `${source.rect.width}px`, height: `${source.rect.height}px`, borderRadius: source.radius },
-        { left: `${destination.left}px`, top: `${destination.top}px`, width: `${destination.width}px`, height: `${destination.height}px`, borderRadius: getComputedStyle(target).borderRadius },
-      ], { duration: 420, easing: "cubic-bezier(.22, 1, .36, 1)", fill: "forwards" })
+        { transform: initialTransform },
+        { transform: "translate3d(0,0,0) scale(1)" },
+      ], { duration: 420, easing: "cubic-bezier(.22, 1, .36, 1)", fill: "both" })
       const targetImage = target.querySelector("img")
       const decoded = targetImage?.decode().catch(() => {}) ?? Promise.resolve()
       let decodeTimer: number
@@ -87,7 +105,10 @@ export function ProjectNavigation({ children }: { children: ReactNode }) {
     const path = new URL(href, window.location.href).pathname
     if (path === pathname) { router.push(href); return }
     cleanup.current?.()
-    if (pending.current) window.clearTimeout(pending.current.timer)
+    if (pending.current) {
+      window.clearTimeout(pending.current.timer)
+      window.clearTimeout(pending.current.indicator)
+    }
     const media = link.parentElement?.querySelector<HTMLElement>("[data-project-media]")
     const image = media?.querySelector("img")
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches
@@ -96,8 +117,9 @@ export function ProjectNavigation({ children }: { children: ReactNode }) {
       radius: getComputedStyle(media).borderRadius, background: getComputedStyle(media).backgroundColor,
       name: media.dataset.projectMedia!,
     } : null
-    setLoading(true)
-    pending.current = { cover, path, timer: window.setTimeout(() => { pending.current = null; setLoading(false) }, 15000) }
+    const indicator = window.setTimeout(() => setLoading(true), 150)
+    const timer = window.setTimeout(() => { pending.current = null; setLoading(false) }, 15000)
+    pending.current = { cover, path, timer, indicator }
     router.push(href)
   }
 
@@ -110,16 +132,37 @@ export function ProjectNavigation({ children }: { children: ReactNode }) {
   </Navigation.Provider>
 }
 
-export function ProjectLink({ href, onClick, onMouseEnter, onFocus, ...props }: Omit<ComponentProps<typeof Link>, "href"> & { href: string }) {
+export function ProjectLink({
+  href, onClick, onMouseEnter, onFocus, onMouseLeave, onBlur, prefetch, ...props
+}: Omit<ComponentProps<typeof Link>, "href"> & { href: string }) {
   const navigate = useContext(Navigation)
   const router = useRouter()
-  return <Link {...props} href={href}
-    onMouseEnter={event => { onMouseEnter?.(event); router.prefetch(href) }}
-    onFocus={event => { onFocus?.(event); router.prefetch(href) }}
+  const timer = useRef<number>()
+  const warmed = useRef("")
+  const cancel = () => window.clearTimeout(timer.current)
+  useEffect(() => () => window.clearTimeout(timer.current), [href])
+
+  function warm() {
+    cancel()
+    if (prefetch === false || warmed.current === href) return
+    const network = (navigator as Navigator & { connection?: { saveData?: boolean; effectiveType?: string } }).connection
+    if (network?.saveData || /2g/.test(network?.effectiveType ?? "")) return
+    timer.current = window.setTimeout(() => {
+      warmed.current = href
+      router.prefetch(href)
+    }, 170)
+  }
+
+  return <Link {...props} href={href} prefetch={false}
+    onMouseEnter={event => { onMouseEnter?.(event); warm() }}
+    onMouseLeave={event => { onMouseLeave?.(event); cancel() }}
+    onFocus={event => { onFocus?.(event); warm() }}
+    onBlur={event => { onBlur?.(event); cancel() }}
     onClick={event => {
       onClick?.(event)
       if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || props.target === "_blank") return
       event.preventDefault()
+      cancel()
       navigate(href, event.currentTarget)
     }} />
 }

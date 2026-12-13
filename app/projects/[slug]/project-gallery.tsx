@@ -2,8 +2,7 @@
 
 import Image from "next/image"
 import { ArrowLeft, ArrowRight, Download, Maximize2 } from "lucide-react"
-import { useState } from "react"
-import { useReducedMotion } from "framer-motion"
+import { useState, useSyncExternalStore } from "react"
 import { Swiper, SwiperSlide } from "swiper/react"
 import { A11y, Keyboard } from "swiper/modules"
 import type { Swiper as SwiperInstance } from "swiper"
@@ -11,10 +10,18 @@ import type { ProjectShot } from "@/lib/project-gallery"
 import "swiper/css"
 import styles from "./project.module.css"
 
+const reducedQuery = "(prefers-reduced-motion: reduce)"
+function getReducedMotion() { return window.matchMedia(reducedQuery).matches }
+function subscribeToMotion(callback: () => void) {
+  const media = window.matchMedia(reducedQuery)
+  media.addEventListener("change", callback)
+  return () => media.removeEventListener("change", callback)
+}
+
 export function CaseStudyGallery({ shots, fa }: { shots: ProjectShot[]; fa: boolean }) {
   const [swiper, setSwiper] = useState<SwiperInstance>()
   const [active, setActive] = useState(0)
-  const reduced = useReducedMotion()
+  const reduced = useSyncExternalStore(subscribeToMotion, getReducedMotion, () => false)
   const current = shots[active] ?? shots[0]
   if (!current) return null
   const label = fa ? "گالری تصاویر پروژه" : "Project screenshot gallery"
@@ -43,7 +50,7 @@ export function CaseStudyGallery({ shots, fa }: { shots: ProjectShot[]; fa: bool
         {shots.map((shot, i) => <SwiperSlide key={shot.src}>
           <figure className={styles.slide} data-kind={shot.kind ?? "desktop"}>
             <div className={styles.slideMedia}>
-              <Image src={shot.src} alt={shot.alt} width={shot.width} height={shot.height} sizes={shot.kind === "mobile" ? "(max-width: 470px) 88vw, 360px" : "(max-width: 740px) 90vw, (max-width: 1230px) 72vw, 910px"} loading={i === 0 ? undefined : "lazy"} draggable={false} unoptimized />
+              {Math.abs(i - active) <= 1 && <Image src={shot.src} alt={shot.alt} width={shot.width} height={shot.height} sizes={shot.kind === "mobile" ? "(max-width: 470px) 88vw, 360px" : "(max-width: 740px) 90vw, (max-width: 1230px) 72vw, 910px"} loading="lazy" draggable={false} unoptimized />}
             </div>
             <figcaption>{shot.caption}</figcaption>
           </figure>

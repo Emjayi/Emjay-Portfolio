@@ -1,15 +1,18 @@
-"use client";
+"use client"
 
-import React, { useRef, useEffect, useState, use } from "react";
-import { useMousePosition } from "@/util/mouse";
-import { useScroll, useTransform, useVelocity } from "framer-motion";
+import { useEffect, useRef } from "react"
 
 interface ParticlesProps {
-	className?: string;
-	quantity?: number;
-	staticity?: number;
-	ease?: number;
-	refresh?: boolean;
+	className?: string
+	quantity?: number
+	staticity?: number
+	ease?: number
+	refresh?: boolean
+}
+
+type Particle = {
+	x: number; y: number; dx: number; dy: number; ox: number; oy: number
+	alpha: number; target: number; radius: number; magnetism: number
 }
 
 export default function Particles({
@@ -19,231 +22,133 @@ export default function Particles({
 	ease = 50,
 	refresh = true,
 }: ParticlesProps) {
-	const canvasRef = useRef<HTMLCanvasElement>(null);
-	const canvasContainerRef = useRef<HTMLDivElement>(null);
-	const context = useRef<CanvasRenderingContext2D | null>(null);
-	const circles = useRef<any[]>([]);
-	const mousePosition = useMousePosition();
-	const mouse = useRef<{ x: number; y: number }>({ x: 0, y: 0 });
-	const canvasSize = useRef<{ w: number; h: number }>({ w: 0, h: 0 });
-	const dpr = typeof window !== "undefined" ? window.devicePixelRatio : 1;
-
-	const { scrollYProgress } = useScroll();
-	const y = useTransform(scrollYProgress, [0, 1], [0, -600]);
-	const yVelocity = useVelocity(scrollYProgress);
-	const yv = useTransform(yVelocity, [10000, -10000], [5, 0]);
+	const viewport = useRef<HTMLDivElement>(null)
+	const canvas = useRef<HTMLCanvasElement>(null)
 
 	useEffect(() => {
-		if (canvasRef.current) {
-			context.current = canvasRef.current.getContext("2d");
+		const layer = viewport.current
+		const surface = canvas.current
+		const ctx = surface?.getContext("2d")
+		if (!layer || !surface || !ctx) return
+
+		const reduced = window.matchMedia("(prefers-reduced-motion: reduce)")
+		let visible = typeof IntersectionObserver === "undefined"
+		let frame = 0
+		let lastRender = 0
+		let width = 0
+		let height = 0
+		let pageX = 0
+		let pageY = 0
+		let inputX = 0
+		let inputY = 0
+		let compact = false
+		let needsResize = true
+		let circles: Particle[] = []
+		const active = () => visible && !document.hidden && !reduced.matches
+		const newParticle = (): Particle => ({
+			x: Math.random() * width,
+			y: Math.random() * height,
+			dx: (Math.random() - 0.5) * 0.2,
+			dy: (Math.random() - 0.5) * 0.2,
+			ox: 0, oy: 0, alpha: 0,
+			target: Math.random() * 0.6 + 0.1,
+			radius: Math.floor(Math.random() * 2) + 0.3,
+			magnetism: Math.random() * 4 + 0.1,
+		})
+
+		const resize = () => {
+			const rect = layer.getBoundingClientRect()
+			pageX = rect.left + window.scrollX
+			pageY = rect.top + window.scrollY
+			width = Math.max(1, rect.width)
+			height = Math.max(1, rect.height)
+			compact = matchMedia("(pointer: coarse)").matches || width < 600
+			const pixelRatio = Math.min(window.devicePixelRatio || 1, compact ? 1 : 1.5, Math.sqrt(1_600_000 / (width * height)))
+			surface.width = Math.max(1, Math.round(width * pixelRatio))
+			surface.height = Math.max(1, Math.round(height * pixelRatio))
+			ctx.setTransform(surface.width / width, 0, 0, surface.height / height, 0, 0)
+			ctx.fillStyle = "#fff"
+			circles = Array.from({ length: compact ? Math.round(quantity * 0.85) : quantity }, newParticle)
+			needsResize = false
 		}
-		initCanvas();
-		animate();
-		window.addEventListener("resize", initCanvas);
 
-		return () => {
-			window.removeEventListener("resize", initCanvas);
-		};
-	}, []);
-
-	useEffect(() => {
-		onMouseMove();
-	}, [mousePosition.x, mousePosition.y]);
-
-	useEffect(() => {
-		initCanvas();
-	}, [refresh]);
-
-	const initCanvas = () => {
-		resizeCanvas();
-		drawParticles();
-	};
-
-	const onMouseMove = () => {
-		if (canvasRef.current) {
-			const rect = canvasRef.current.getBoundingClientRect();
-			const { w, h } = canvasSize.current;
-			const x = mousePosition.x - rect.left - w / 2;
-			const y = mousePosition.y - rect.top - h / 2;
-			const inside = x < w / 2 && x > -w / 2 && y < h / 2 && y > -h / 2;
-			if (inside) {
-				mouse.current.x = x;
-				mouse.current.y = y;
-			}
-		}
-	};
-
-	type Circle = {
-		x: number;
-		y: number;
-		translateX: number;
-		translateY: number;
-		scaleX: number;
-		scaleY: number;
-		size: number;
-		alpha: number;
-		targetAlpha: number;
-		dx: number;
-		dy: number;
-		magnetism: number;
-	};
-
-	const resizeCanvas = () => {
-		if (canvasContainerRef.current && canvasRef.current && context.current) {
-			circles.current.length = 0;
-			canvasSize.current.w = canvasContainerRef.current.offsetWidth;
-			canvasSize.current.h = canvasContainerRef.current.offsetHeight;
-			canvasRef.current.width = canvasSize.current.w * dpr;
-			canvasRef.current.height = canvasSize.current.h * dpr;
-			canvasRef.current.style.width = `${canvasSize.current.w}px`;
-			canvasRef.current.style.height = `${canvasSize.current.h}px`;
-			context.current.scale(dpr, dpr);
-		}
-	};
-
-	const circleParams = (): Circle => {
-		const x = Math.floor(Math.random() * canvasSize.current.w);
-		const y = Math.floor(Math.random() * canvasSize.current.h);
-		const translateX = 0;
-		const translateY = 0;
-		const scaleX = 1;
-		const scaleY = 1;
-		const size = Math.floor(Math.random() * 2) + 0.3;
-		const alpha = 0;
-		const targetAlpha = parseFloat((Math.random() * 0.6 + 0.1).toFixed(1));
-		const dx = (Math.random() - 0.5) * 0.2;
-		const dy = (Math.random() - 0.5) * 0.2;
-		const magnetism = 0.1 + Math.random() * 4;
-		return {
-			x,
-			y,
-			translateX,
-			translateY,
-			scaleX,
-			scaleY,
-			size,
-			alpha,
-			targetAlpha,
-			dx,
-			dy,
-			magnetism,
-		};
-	};
-
-	const drawCircle = (circle: Circle, update = false) => {
-		if (context.current) {
-			const { x, y, translateX, translateY, size, alpha, scaleY, scaleX } =
-				circle;
-			context.current.translate(translateX, translateY);
-			context.current.scale(scaleX, scaleY);
-			context.current.beginPath();
-			context.current.arc(x, y, size, 0, 2 * Math.PI);
-			context.current.fillStyle = `rgba(255, 255, 255, ${alpha})`;
-			context.current.fill();
-			context.current.setTransform(dpr, 0, 0, dpr, 0, 0);
-
-			if (!update) {
-				circles.current.push(circle);
-			}
-		}
-	};
-
-	const clearContext = () => {
-		if (context.current) {
-			context.current.clearRect(
-				0,
-				0,
-				canvasSize.current.w,
-				canvasSize.current.h,
-			);
-		}
-	};
-
-	const drawParticles = () => {
-		clearContext();
-		const particleCount = quantity;
-		for (let i = 0; i < particleCount; i++) {
-			const circle = circleParams();
-			drawCircle(circle);
-		}
-	};
-
-	const remapValue = (
-		value: number,
-		start1: number,
-		end1: number,
-		start2: number,
-		end2: number,
-	): number => {
-		const remapped =
-			((value - start1) * (end2 - start2)) / (end1 - start1) + start2;
-		return remapped > 0 ? remapped : 0;
-	};
-
-	const animate = () => {
-		clearContext();
-		circles.current.forEach((circle: Circle, i: number) => {
-			// Handle the alpha value
-			const edge = [
-				circle.x + circle.translateX - circle.size, // distance from left edge
-				canvasSize.current.w - circle.x - circle.translateX - circle.size, // distance from right edge
-				circle.y + circle.translateY - circle.size, // distance from top edge
-				canvasSize.current.h - circle.y - circle.translateY - circle.size, // distance from bottom edge
-			];
-			const closestEdge = edge.reduce((a, b) => Math.min(a, b));
-			const remapClosestEdge = parseFloat(
-				remapValue(closestEdge, 0, 20, 0, 1).toFixed(2),
-			);
-			if (remapClosestEdge > 1) {
-				circle.alpha += 0.02;
-				if (circle.alpha > circle.targetAlpha) {
-					circle.alpha = circle.targetAlpha;
+		const render = (now: number) => {
+			frame = 0
+			if (!active()) return
+			if (needsResize) resize()
+			// About 30fps on touch devices; use timestamps to keep speed unchanged.
+			const elapsed = lastRender ? now - lastRender : 1000 / 60
+			if (elapsed >= (compact ? 1000 / 32 : 1000 / 64) || !lastRender) {
+				lastRender = now
+				const speed = Math.min(3, elapsed / (1000 / 60))
+				ctx.clearRect(0, 0, width, height)
+				for (let i = 0; i < circles.length; i++) {
+					const p = circles[i]
+					p.ox += ((inputX * p.magnetism) / staticity - p.ox) * Math.min(1, speed / ease)
+					p.oy += ((inputY * p.magnetism) / staticity - p.oy) * Math.min(1, speed / ease)
+					p.x += p.dx * speed
+					p.y += p.dy * speed
+					const x = p.x + p.ox
+					const y = p.y + p.oy
+					const distance = Math.min(x - p.radius, width - x - p.radius, y - p.radius, height - y - p.radius)
+					if (p.x < -p.radius || p.x > width + p.radius || p.y < -p.radius || p.y > height + p.radius) {
+						circles[i] = newParticle()
+						continue
+					}
+					p.alpha = Math.min(p.target, p.alpha + 0.02 * speed)
+					ctx.globalAlpha = p.alpha * Math.min(1, Math.max(0, distance / 20))
+					ctx.beginPath()
+					ctx.arc(x, y, p.radius, 0, Math.PI * 2)
+					ctx.fill()
 				}
-			} else {
-				circle.alpha = circle.targetAlpha * remapClosestEdge;
+				ctx.globalAlpha = 1
 			}
-			circle.x += circle.dx;
-			circle.y += circle.dy;
-			circle.translateX +=
-				(mouse.current.x / (staticity / circle.magnetism) - circle.translateX) /
-				ease;
-			circle.translateY +=
-				(mouse.current.y / (staticity / circle.magnetism) - circle.translateY) /
-				ease;
+			frame = requestAnimationFrame(render)
+		}
 
-			// circle gets out of the canvas
-			if (
-				circle.x < -circle.size ||
-				circle.x > canvasSize.current.w + circle.size ||
-				circle.y < -circle.size ||
-				circle.y > canvasSize.current.h + circle.size
-			) {
-				// remove the circle from the array
-				circles.current.splice(i, 1);
-				// create a new circle
-				const newCircle = circleParams();
-				drawCircle(newCircle);
-				// update the circle position
-			} else {
-				drawCircle(
-					{
-						...circle,
-						x: circle.x,
-						y: circle.y,
-						translateX: circle.translateX,
-						translateY: circle.translateY,
-						alpha: circle.alpha,
-					},
-					true,
-				);
+		const sync = () => {
+			if (!active()) {
+				cancelAnimationFrame(frame)
+				frame = 0
+				lastRender = 0
+			} else if (!frame) {
+				frame = requestAnimationFrame(render)
 			}
-		});
-		window.requestAnimationFrame(animate);
-	};
+		}
+
+		const onPointerMove = (event: PointerEvent) => {
+			if (!active() || compact) return
+			inputX = event.pageX - pageX - width / 2
+			inputY = event.pageY - pageY - height / 2
+		}
+		const onResize = () => { needsResize = true; sync() }
+		const observer = typeof IntersectionObserver !== "undefined" ? new IntersectionObserver(([entry]) => {
+			visible = entry.isIntersecting
+			sync()
+		}) : undefined
+		observer?.observe(layer)
+		const resizeObserver = typeof ResizeObserver !== "undefined" ? new ResizeObserver(onResize) : undefined
+		resizeObserver?.observe(layer)
+
+		sync()
+		window.addEventListener("pointermove", onPointerMove, { passive: true })
+		window.addEventListener("resize", onResize, { passive: true })
+		document.addEventListener("visibilitychange", sync)
+		reduced.addEventListener("change", sync)
+		return () => {
+			cancelAnimationFrame(frame)
+			observer?.disconnect()
+			resizeObserver?.disconnect()
+			window.removeEventListener("pointermove", onPointerMove)
+			window.removeEventListener("resize", onResize)
+			document.removeEventListener("visibilitychange", sync)
+			reduced.removeEventListener("change", sync)
+		}
+	}, [ease, quantity, refresh, staticity])
 
 	return (
-		<div className={className} ref={canvasContainerRef} aria-hidden="true">
-			<canvas ref={canvasRef} />
+		<div className={className} ref={viewport} aria-hidden="true">
+			<canvas ref={canvas} className="block h-full w-full" />
 		</div>
-	);
+	)
 }

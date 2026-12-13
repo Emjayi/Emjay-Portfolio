@@ -19,7 +19,6 @@ export default function ColorPaletteBuilder() {
 		false,
 		false,
 	]);
-	const [hoveringIndex, setHoveringIndex] = useState<number | null>(null);
 
 	// Generate a random hex color
 	const generateRandomColor = () => {
@@ -36,21 +35,22 @@ export default function ColorPaletteBuilder() {
 		setColors(initialColors);
 	}, []);
 
+	const randomize = useCallback(() => {
+    setColors((currentColors) => currentColors.map((color, index) =>
+      lockedColors[index] ? color : generateRandomColor(),
+    ));
+  }, [lockedColors]);
+
 	// Handle spacebar press to change colors
 	const handleKeyDown = useCallback(
 		(event: KeyboardEvent) => {
-			if (event.code === "Space") {
+			if (event.code === "Space" && !(event.target instanceof HTMLElement && event.target.closest("button, a, input, textarea, select, [contenteditable=true]"))) {
 				event.preventDefault();
 
-				setColors((currentColors) =>
-					currentColors.map((color, index) => {
-						// Only change colors that aren't locked
-						return lockedColors[index] ? color : generateRandomColor();
-					}),
-				);
+				randomize();
 			}
 		},
-		[lockedColors],
+		[randomize],
 	);
 
 	// Add and remove event listener for spacebar
@@ -89,52 +89,42 @@ export default function ColorPaletteBuilder() {
 	};
 
 	return (
-		<main className="h-screen w-full flex flex-row overflow-hidden">
+		<main className="w-full">
+      <div className="p-3 sm:p-4 flex flex-wrap items-center justify-between gap-2 bg-zinc-900/80">
+        <p className="text-sm text-zinc-300">{tr("Lock a color to keep it. Use Space to shuffle.", "برای نگه داشتن رنگ آن را قفل کنید. کلید فاصله رنگ‌ها را عوض می‌کند.")}</p>
+        <Button type="button" onClick={randomize}>{tr("Shuffle colors", "چیدن رنگ‌های تازه")}</Button>
+      </div>
+      <div className="min-h-[28rem] md:min-h-[37rem] w-full flex flex-col md:flex-row overflow-hidden">
 			{colors.map((color, index) => (
 				<div
 					key={index}
-					className="relative flex-1 flex flex-col items-center justify-center transition-all duration-300"
+					className="group relative flex-1 flex min-h-24 flex-row items-center justify-between gap-3 px-5 py-3 md:flex-col md:justify-center md:px-2"
 					style={{ backgroundColor: color }}
-					onMouseEnter={() => setHoveringIndex(index)}
-					onMouseLeave={() => setHoveringIndex(null)}
 					role="region"
 					aria-label={tr(`Color block: ${color}`, `نمونهٔ رنگ: ${color}`)}
 				>
 					{/* Color hex value display */}
 					<div
 						className={cn(
-							"font-mono text-lg font-bold mb-4",
+							"font-mono text-base md:text-lg font-bold md:mb-4",
 							getTextColor(color),
 						)}
 					>
 						<bdi dir="ltr">{color.toUpperCase()}</bdi>
 					</div>
 
-					{/* Controls that appear on hover */}
-					<div
-						className={cn(
-							"flex flex-col gap-3 transition-opacity duration-300",
-							hoveringIndex === index ? "opacity-100" : "opacity-0",
-						)}
-					>
-						{/* Color picker button */}
-						<div className="relative">
-							<Button
-								variant="secondary"
-								size="icon"
-								className="rounded-full w-12 h-12 shadow-lg"
-								aria-label={tr("Change color", "تغییر رنگ")}
-							>
-								<Palette className="h-6 w-6" />
-								<input
-									type="color"
-									value={color}
-									onChange={(e) => updateColor(index, e.target.value)}
-									className="absolute inset-0 w-full h-full opacity-0 cursor-pointer"
-									aria-label={tr("Color picker", "انتخاب‌گر رنگ")}
-								/>
-							</Button>
-						</div>
+                    {/* Visible on touch, hover or keyboard focus. */}
+                    <div className="flex flex-row md:flex-col gap-2 motion-safe:transition-opacity motion-safe:duration-200 md:opacity-0 md:group-hover:opacity-100 md:focus-within:opacity-100">
+                        <label className="relative grid h-12 w-12 place-items-center rounded-full bg-zinc-900 text-white shadow-lg focus-within:ring-2 focus-within:ring-pink-300">
+                            <Palette className="h-6 w-6" aria-hidden="true" />
+                            <input
+                                type="color"
+                                value={color}
+                                onChange={(e) => updateColor(index, e.target.value)}
+                                className="absolute inset-0 w-full h-full opacity-0 cursor-pointer"
+                                aria-label={tr("Color picker", "انتخاب‌گر رنگ")}
+                            />
+                        </label>
 
 						{/* Lock/unlock button */}
 						<Button
@@ -153,27 +143,9 @@ export default function ColorPaletteBuilder() {
 						</Button>
 					</div>
 
-					{/* Instruction text */}
-					<div
-						className={cn(
-							"absolute bottom-6 text-center px-4 transition-opacity duration-300",
-							getTextColor(color),
-							hoveringIndex === index ? "opacity-100" : "opacity-0",
-						)}
-					>
-						<p className="text-sm">
-							{tr("Press", "برای تولید رنگ‌های تازه،")}{" "}<kbd className="px-2 py-1 bg-black/10 rounded">{tr("spacebar", "کلید فاصله")}</kbd>{" "}{tr("to generate new colors", "را بزنید.")}
-						</p>
-					</div>
-
-					{/* Lock indicator when not hovering */}
-					{lockedColors[index] && hoveringIndex !== index && (
-						<div className="absolute top-4 right-4">
-							<Lock className={cn("h-5 w-5", getTextColor(color))} />
-						</div>
-					)}
 				</div>
 			))}
+      </div>
 		</main>
 	);
 }
