@@ -44,6 +44,8 @@ export function CaseStudyGallery({ shots, fa }: { shots: ProjectShot[]; fa: bool
         slidesPerView={1}
         spaceBetween={18}
         allowTouchMove={shots.length > 1}
+        threshold={6}
+        longSwipesRatio={0.28}
         speed={reduced ? 0 : 360}
         watchOverflow
       >
