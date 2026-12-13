@@ -67,7 +67,7 @@ export const projects = [
 		"Petros is a full-featured eCommerce solution designed for one of Iran's established protein brands, offering a seamless online shopping experience with a modern and responsive interface.",
 	src: "petros.png",
 	images: [],
-	link: "https://petros-rho.vercel.app/",
+	link: null,
 	color: "#4e0b0bff",
 	git_link: null
 },
@@ -84,7 +84,7 @@ export const projects = [
 		"Sol Studio is an agency-focused platform for bringing client relationships, project delivery, and internal operations into one workspace. The multi-tenant approach supports independent client and team contexts while organizing work around projects, assignments, deadlines, roles, and actionable dashboards.\n\nIts product direction includes task boards, milestones, team capacity and workload, content calendars with approval flows, seller and creator collaboration, HR processes, and revenue/expense visibility. Sol Studio has its own agency identity while relating to the wider Rayler ecosystem. Those advanced areas describe the platform roadmap and ongoing development, not a claim that every module has shipped.",
 	src: "sol.png",
 	images: [],
-	link: "https://solstudio.pro/",
+	link: null,
 	color: "#353535ff",
 	git_link: null
 },
@@ -146,21 +146,21 @@ export const projects = [
 		image: "/images/emjay.png",
 		body: "My personal portfolio showcasing my skills and projects...",
 		src: "emjay.png",
-		link: "https://emjaysepahi.com/",
+		link: "https://www.emjayi.ir/",
 		git_link: "https://github.com/Emjayi/Emjay-Portfolio",
 		color: "#604f22ff"
 	},
 	{
 		title: "Torghabe Bazar",
 		description:
-			"An eCommerce platform for Torghabe Bazar, leading  Torghabe city marketplace.",
+			"A Persian, mobile-first marketplace for browsing local shops and products in Torghabe.",
 		date: "2025-01-20",
 		author: "Emjay Sepahi",
 		category: "Ecommerce",
 		tags: "nextjs, ecommerce, food-industry, protein-products, ui-ux",
 		image: "/images/Tbazar.png",
 		body:
-			"Petros is a full-featured eCommerce solution designed for one of Iran's established protein brands, offering a seamless online shopping experience with a modern and responsive interface.",
+			"Torghabe Bazar brings local sellers, product categories and mobile shopping together in one marketplace.",
 		src: "Tbazar.png",
 		images: [],
 		link: "https://torghabebazar.ir/",
@@ -197,6 +197,34 @@ export const projects = [
 		link: "https://takfazkala.com/",
 		color: "#692424",
 		git_link: null
+	},
+	{
+		title: "ChapSense",
+		date: "2026-12-12",
+		author: "Emjay Sepahi",
+		category: "Printing SaaS",
+		tags: "printing, electron, pwa",
+		src: "chapsense.webp",
+		image: "/images/projects/chapsense.webp",
+		color: "#164740",
+		link: "https://www.chapsense.ir/",
+		git_link: null,
+		description: "A mobile-to-desktop printing workflow for internet cafés.",
+		body: "Public phone-to-operator printing experience.",
+	},
+	{
+		title: "Smart Café Menu",
+		date: "2026-12-12",
+		author: "Emjay Sepahi",
+		category: "Digital Menu",
+		tags: "digital menu, rtl, mobile ux",
+		src: "smart-cafe-menu.webp",
+		image: "/images/projects/smart-cafe-menu.webp",
+		color: "#58351b",
+		link: null,
+		git_link: null,
+		description: "A mobile-first café menu with quick category and item browsing.",
+		body: "A focused digital menu for café guests.",
 	},
 ];
 

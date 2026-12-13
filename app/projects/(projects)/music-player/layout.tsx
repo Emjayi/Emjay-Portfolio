@@ -1,11 +1,12 @@
-export const metadata = {
-    title: "Music Player",
-}
+import type { ReactNode } from "react"
+import { generateMetadata } from "@/lib/seo-utils"
 
-export default function Layout({ children }: { children: React.ReactNode }) {
-    return (
-        <section>
-            {children}
-        </section>
-    );
+export const metadata = generateMetadata({
+  title: "Music Player",
+  description: "An experimental browser music player with a custom interface.",
+  canonical: "/projects/music-player",
+})
+
+export default function Layout({ children }: { children: ReactNode }) {
+  return <section>{children}</section>
 }

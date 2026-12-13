@@ -34,7 +34,6 @@ const PomodoroTimer = () => {
 
 	return (
 		<div className="p-6 text-center">
-			<h1 className="text-2xl font-bold mb-4">Pomodoro Timer</h1>
 			<div className="text-6xl mb-4">{formatTime(time)}</div>
 			<Button onClick={() => setIsActive(!isActive)} className="mr-2">
 				{isActive ? "Pause" : "Start"}

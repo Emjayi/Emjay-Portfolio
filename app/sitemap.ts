@@ -1,53 +1,18 @@
-import { projects, other_projects, tools } from "@/content/data"
+import type { MetadataRoute } from "next"
+import { getAllPosts } from "@/lib/blog-utils"
+import { workProjects, experiments } from "@/lib/solo-projects"
+import { siteOrigin } from "@/lib/site"
+import { toolList } from "@/app/tools/_components/tools-data"
 
-export default async function sitemap() {
-    const baseUrl = "https://emjaysepahi.com"
-
-    // Base routes
-    const routes = [
-        {
-            url: baseUrl,
-            lastModified: new Date(),
-            changeFrequency: "monthly",
-            priority: 1.0,
-        },
-        {
-            url: `${baseUrl}/blog`,
-            lastModified: new Date(),
-            changeFrequency: "weekly",
-            priority: 0.8,
-        },
-        {
-            url: `${baseUrl}/tools`,
-            lastModified: new Date(),
-            changeFrequency: "monthly",
-            priority: 0.7,
-        },
-    ]
-
-    // Project routes
-    const projectRoutes = projects.map((project) => ({
-        url: `${baseUrl}${project.link}`,
-        lastModified: new Date(),
-        changeFrequency: "monthly",
-        priority: 0.6,
-    }))
-
-    // Other project routes
-    const otherProjectRoutes = other_projects.map((project) => ({
-        url: `${baseUrl}${project.link}`,
-        lastModified: new Date(),
-        changeFrequency: "monthly",
-        priority: 0.6,
-    }))
-
-    // Tool routes
-    const toolRoutes = tools.map((tool) => ({
-        url: `${baseUrl}/${tool.href}`,
-        lastModified: new Date(),
-        changeFrequency: "monthly",
-        priority: 0.5,
-    }))
-
-    return [...routes, ...projectRoutes, ...otherProjectRoutes, ...toolRoutes]
+export default function sitemap(): MetadataRoute.Sitemap {
+  const paths = [
+    "/", "/projects", "/tools", "/blog",
+    ...workProjects.map(project => "/projects/" + project.slug),
+    ...experiments.map(experiment => experiment.link),
+    ...toolList.map(tool => "/tools/" + tool.id),
+  ]
+  return [
+    ...Array.from(new Set(paths), path => ({ url: new URL(path, siteOrigin).href })),
+    ...getAllPosts().map(post => ({ url: new URL("/blog/" + post.slug, siteOrigin).href, lastModified: post.date })),
+  ]
 }

@@ -39,7 +39,7 @@ export default function Index() {
 					{tools.map((t, index) => (
 						<div key={index}>
 							{index > 5 && index < 12 && (
-								<Link href={`/tools/${t.href}`}>
+								<Link href={`/${t.href}`}>
 									<Button variant={"outline"} className=" px-8 inline">
 										<p className="">{t.name}</p>
 									</Button>
@@ -52,7 +52,7 @@ export default function Index() {
 					{tools.map((t, index) => (
 						<div key={index}>
 							{index > 12 && index < 18 && (
-								<Link href={`/tools/${t.href}`}>
+								<Link href={`/${t.href}`}>
 									<Button variant={"outline"} className=" px-8 inline">
 										<p className="">{t.name}</p>
 									</Button>
@@ -65,7 +65,7 @@ export default function Index() {
 					{tools.map((t, index) => (
 						<div key={index}>
 							{index > 18 && (
-								<Link href={`/tools/${t.href}`}>
+								<Link href={`/${t.href}`}>
 									<Button variant={"outline"} className=" px-8 inline">
 										<p className="">{t.name}</p>
 									</Button>

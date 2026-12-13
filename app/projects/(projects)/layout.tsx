@@ -2,7 +2,6 @@
 import { other_projects } from "@/content/data";
 import { Button } from "../../components/ui/button";
 import { Github } from "lucide-react";
-import Script from "next/script";
 import Link from "next/link";
 import React from "react";
 import { usePathname } from "next/navigation";
@@ -23,26 +22,11 @@ export default function Layout({ children }: { children: React.ReactNode }) {
 	return (
 		<ThemeProvider attribute="class" defaultTheme="system">
 			<section className="flex flex-col sm:block justify-stretch items-stretch w-full min-h-screen">
-				<Script
-					id="structured-data-projects"
-					type="application/ld+json"
-					dangerouslySetInnerHTML={{
-						__html: JSON.stringify({
-							"@context": "https://schema.org",
-							"@type": "ItemList",
-							itemListElement: other_projects.map((project, index) => ({
-								"@type": "ListItem",
-								position: index + 1,
-								url: `https://emjaysepahi.com/${project.link}`,
-								name: project.title,
-							})),
-						}),
-					}}
-				/>
+
 				{children}
 				<div className="blcok md:hidden flex justify-center gap-5 py-4">
 					<Button
-						onClick={() => window.history.back()}
+						onClick={() => window.location.assign("/projects")}
 						className=" md:fixed z-50 left-4 top-4"
 						variant="outline"
 					>
@@ -61,7 +45,7 @@ export default function Layout({ children }: { children: React.ReactNode }) {
 					)}
 				</div>
 				<Button
-					onClick={() => window.history.back()}
+					onClick={() => window.location.assign("/projects")}
 					className="hidden md:block md:fixed z-50 left-4 top-4"
 					variant="outline"
 				>

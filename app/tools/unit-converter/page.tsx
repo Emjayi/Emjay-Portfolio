@@ -1,113 +1,56 @@
 "use client";
 
-import { useState, useEffect } from "react";
-import { Input } from "@/app/components/ui/input";
-import {
-	Select,
-	SelectContent,
-	SelectItem,
-	SelectTrigger,
-	SelectValue,
-} from "@/app/components/ui/select";
-import { Button } from "@/app/components/ui/button";
+import { useState } from "react";
+import { CopyButton, Field, ToolInput, ToolSelect } from "../_components/tool-fields";
+import styles from "../tools.module.css";
 
-const UnitConverter = () => {
-	const [value, setValue] = useState<number>(0);
-	const [fromUnit, setFromUnit] = useState<string>("meters");
-	const [toUnit, setToUnit] = useState<string>("kilometers");
-	const [result, setResult] = useState<number | null>(null);
-	const [units, setUnits] = useState<{ [key: string]: string[] }>({});
-	const [categories, setCategories] = useState<string[]>([]);
-
-	useEffect(() => {
-		// Fetch unit categories and units from Unit Conversion API
-		const fetchUnits = async () => {
-			try {
-				// Replace with your actual API key and endpoint
-				const response = await fetch(
-					"https://unit-conversion-api.com/api/v1/units?apiKey=YOUR_API_KEY",
-				);
-				const data = await response.json();
-
-				const unitCategories = data.categories;
-				const unitData = data.units;
-
-				setCategories(unitCategories);
-				setUnits(unitData);
-
-				// Set default units if available
-				if (unitCategories.length > 0) {
-					const firstCategory = unitCategories[0];
-					setFromUnit(unitData[firstCategory][0]);
-					setToUnit(unitData[firstCategory][1] || unitData[firstCategory][0]);
-				}
-			} catch (error) {
-				console.error("Error fetching units:", error);
-			}
-		};
-
-		fetchUnits();
-	}, []);
-
-	const convertUnits = async () => {
-		try {
-			// Replace with your actual API key and endpoint
-			const response = await fetch(
-				`https://akshayanand.herokuapp.com/api/unit/?type=type&from=${fromUnit}&to=${toUnit}&value=${value}`,
-			);
-			const data = await response.json();
-			setResult(data.result);
-		} catch (error) {
-			console.error("Error converting units:", error);
-		}
-	};
-
-	return (
-		<div className="p-6">
-			<Input
-				type="number"
-				value={value}
-				onChange={(e) => setValue(Number(e.target.value))}
-				className="mb-4"
-			/>
-			<div className="flex gap-4 mb-4">
-				<Select value={fromUnit} onValueChange={setFromUnit}>
-					<SelectTrigger>
-						<SelectValue placeholder="From Unit" />
-					</SelectTrigger>
-					<SelectContent>
-						{categories.flatMap((category) =>
-							units[category]?.map((unit) => (
-								<SelectItem key={unit} value={unit}>
-									{unit}
-								</SelectItem>
-							)),
-						)}
-					</SelectContent>
-				</Select>
-				<Select value={toUnit} onValueChange={setToUnit}>
-					<SelectTrigger>
-						<SelectValue placeholder="To Unit" />
-					</SelectTrigger>
-					<SelectContent>
-						{categories.flatMap((category) =>
-							units[category]?.map((unit) => (
-								<SelectItem key={unit} value={unit}>
-									{unit}
-								</SelectItem>
-							)),
-						)}
-					</SelectContent>
-				</Select>
-			</div>
-			<Button onClick={convertUnits}>Convert</Button>
-			{result !== null && (
-				<p className="mt-4">
-					Result: {result} {toUnit}
-				</p>
-			)}
-		</div>
-	);
+type Unit = [id: string, name: string, scale: number, offset?: number];
+const units: Record<string, Unit[]> = {
+  Length: [["m", "Meters", 1], ["km", "Kilometers", 1000], ["cm", "Centimeters", .01], ["mm", "Millimeters", .001], ["in", "Inches", .0254], ["ft", "Feet", .3048], ["mi", "Miles", 1609.344]],
+  Mass: [["kg", "Kilograms", 1], ["g", "Grams", .001], ["mg", "Milligrams", .000001], ["lb", "Pounds", .45359237], ["oz", "Ounces", .028349523125]],
+  Volume: [["L", "Liters", 1], ["mL", "Milliliters", .001], ["gal", "US gallons", 3.785411784], ["cup", "US cups", .2365882365], ["fl oz", "US fluid ounces", .0295735295625]],
+  Time: [["s", "Seconds", 1], ["min", "Minutes", 60], ["h", "Hours", 3600], ["d", "Days", 86400]],
+  Temperature: [["°C", "Celsius", 1], ["°F", "Fahrenheit", 5 / 9, -160 / 9], ["K", "Kelvin", 1, -273.15]],
 };
 
-export default UnitConverter;
+export default function UnitConverter() {
+  const [group, setGroup] = useState("Length");
+  const [value, setValue] = useState("1000");
+  const [from, setFrom] = useState("m");
+  const [to, setTo] = useState("km");
+  const options = units[group];
+  const unitFrom = options.find(([id]) => id === from) ?? options[0];
+  const unitTo = options.find(([id]) => id === to) ?? options[1];
+  const metric = Number(value) * unitFrom[2] + (unitFrom[3] ?? 0);
+  const result = (metric - (unitTo[3] ?? 0)) / unitTo[2];
+  const output = value.trim() && Number.isFinite(result) ? `${Number(result.toPrecision(10))} ${to}` : "";
+
+  return (
+    <div className={styles.toolGrid}>
+      <div className={styles.toolForm}>
+        <Field label="Measurement">
+          <ToolSelect value={group} onChange={event => { const key = event.target.value; setGroup(key); setFrom(units[key][0][0]); setTo(units[key][1][0]); }}>
+            {Object.keys(units).map(key => <option key={key}>{key}</option>)}
+          </ToolSelect>
+        </Field>
+        <Field label="Amount">
+          <ToolInput type="number" step="any" value={value} onChange={event => setValue(event.target.value)} />
+        </Field>
+        <div className={styles.formSplit}>
+          <Field label="From">
+            <ToolSelect value={from} onChange={event => setFrom(event.target.value)}>{options.map(([id, name]) => <option key={id} value={id}>{name}</option>)}</ToolSelect>
+          </Field>
+          <Field label="To">
+            <ToolSelect value={to} onChange={event => setTo(event.target.value)}>{options.map(([id, name]) => <option key={id} value={id}>{name}</option>)}</ToolSelect>
+          </Field>
+        </div>
+        <div className={styles.toolRow}><button type="button" className={styles.toolButtonAlt} onClick={() => { setFrom(to); setTo(from); }}>Swap units</button></div>
+      </div>
+      <section className={styles.toolOutput} aria-label="Conversion result">
+        <div className={styles.outputHead}><h2>Conversion result</h2></div>
+        <output aria-live="polite">{output || "Enter an amount."}</output>
+        <CopyButton label="Copy result" value={output} />
+      </section>
+    </div>
+  );
+}

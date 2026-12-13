@@ -1,49 +1,32 @@
 "use client";
-import { Button } from "@/app/components/ui/button";
-// pages/quote-generator.js
-import { useState, useEffect, useRef } from "react";
+
+import { useState } from "react";
+import { CopyButton } from "../_components/tool-fields";
+import styles from "../tools.module.css";
+
+// Short proverbs instead of a remote quote feed.
+const quotes = [
+  "Measure twice, cut once.",
+  "A journey of a thousand miles begins with a single step.",
+  "The best time to plant a tree was twenty years ago. The second best time is now.",
+  "Make hay while the sun shines.",
+  "The early bird catches the worm.",
+  "Smooth seas do not make skillful sailors.",
+  "Slow and steady wins the race.",
+  "Necessity is the mother of invention.",
+  "Well done is better than well said.",
+  "A little patience goes a long way.",
+];
 
 export default function QuoteGenerator() {
-	const [quote, setQuote] = useState("");
-	const [author, setAuthor] = useState("");
-
-	const fetchQuote = async () => {
-		try {
-			const response = await fetch("https://type.fit/api/quotes");
-			const data = await response.json();
-			const randomNum = Math.floor(Math.random() * 16);
-			setQuote(data[randomNum].text);
-			setAuthor(data[randomNum].author.split(", type.fit"));
-		} catch (error) {
-			setQuote("Couldn't fetch.");
-		}
-	};
-
-	return (
-		<>
-			<p className=" text-center text-xl lg:text-3xl">{quote}</p>
-			<p className="text-zinc-400 text-sm mb-10">{author}</p>
-			{!quote && (
-				<p className="text-center">
-					Use button below to generate random quotes.
-				</p>
-			)}
-			<Button onClick={fetchQuote} className=" duration-300">
-				New Quote
-			</Button>
-			{quote && (
-				<p className="text-center ">
-					API Reference:{" "}
-					<a
-						className="text-zinc-400 hover:text-blue-600"
-						target="_blank"
-						href="https://type.fit/api/quotes"
-						rel="noreferrer"
-					>
-						type.fit/api/quotes
-					</a>
-				</p>
-			)}
-		</>
-	);
+  const [index, setIndex] = useState(0);
+  return (
+    <section className={styles.toolForm} aria-label="Quote generator">
+      <blockquote className={styles.toolOutput} aria-live="polite"><p>“{quotes[index]}”</p></blockquote>
+      <div className={styles.toolRow}>
+        <button className={styles.toolButton} type="button" onClick={() => setIndex(i => (i + 1 + Math.floor(Math.random() * (quotes.length - 1))) % quotes.length)}>New quote</button>
+        <CopyButton label="Copy quote" value={quotes[index]} />
+      </div>
+    </section>
+  );
 }

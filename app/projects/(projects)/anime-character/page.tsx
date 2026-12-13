@@ -2,13 +2,12 @@
 
 import { useState } from "react"
 import Image from "next/image"
-import { Inter, VT323, Press_Start_2P } from "next/font/google"
+import LocalFont from "next/font/local"
 import { motion } from "framer-motion"
 
 // Fonts
-const inter = Inter({ subsets: ["latin"], weight: ["400", "700"] })
-const pixelFont = VT323({ subsets: ["latin"], weight: ["400"] })
-const retroFont = Press_Start_2P({ subsets: ["latin"], weight: ["400"] })
+const pixelFont = LocalFont({ src: "../../../../public/fonts/VT323-latin.woff2", weight: "400", display: "swap" })
+const retroFont = LocalFont({ src: "../../../../public/fonts/PressStart2P-latin.woff2", weight: "400", display: "swap" })
 
 // Types
 interface Character {

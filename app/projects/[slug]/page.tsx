@@ -1,77 +1,103 @@
 import type { Metadata } from "next"
 import Image from "next/image"
+import Link from "next/link"
 import { notFound } from "next/navigation"
-import { ArrowLeft, ArrowUpRight, Calendar, Code2, FileText, Github, Layers, User } from "lucide-react"
-import { soloProjects } from "@/lib/solo-projects"
-import { ProjectMedia } from "@/app/components/project-media"
-import { ProjectLink } from "@/app/components/project-navigation"
-import styles from "./project.module.css"
+import { ArrowLeft, ArrowUpRight, ArrowRight, Github } from "lucide-react"
+import { workProjects } from "@/lib/solo-projects"
+import { caseStudies } from "@/lib/case-studies"
+import { projectGalleries } from "@/lib/project-gallery"
+import { siteOrigin } from "@/lib/site"
+import { generateMetadata as seo } from "@/lib/seo-utils"
+import { ThemeSwitcher } from "@/app/components/theme-switcher"
 import type { CSSProperties } from "react"
+import styles from "./project.module.css"
 
-export function generateStaticParams() {
-  return soloProjects.map(({ slug }) => ({ slug }))
-}
+type Props = { params: { slug: string } }
+export function generateStaticParams() { return workProjects.map(({ slug }) => ({ slug })) }
 
-export function generateMetadata({ params }: { params: { slug: string } }): Metadata {
-  const project = soloProjects.find(project => project.slug === params.slug)
+export function generateMetadata({ params }: Props): Metadata {
+  const project = workProjects.find(p => p.slug === params.slug)
   if (!project) return {}
-  return {
-    title: `${project.title} | Emjay Sepahi`,
-    description: project.description,
-    alternates: { canonical: `/projects/${project.slug}` },
-    openGraph: { title: project.title, description: project.description, images: [project.cover] },
-  }
+  return seo({ title: project.title + " Case Study", description: caseStudies[project.slug]?.summary || project.description, canonical: "/projects/" + project.slug, ogImage: project.cover })
 }
 
-export default function ProjectPage({ params }: { params: { slug: string } }) {
-  const index = soloProjects.findIndex(project => project.slug === params.slug)
-  if (index === -1) notFound()
-  const project = soloProjects[index]
-  const next = soloProjects[(index + 1) % soloProjects.length]
+export default function ProjectPage({ params }: Props) {
+  const index = workProjects.findIndex(p => p.slug === params.slug)
+  if (index < 0) notFound()
+  const project = workProjects[index]
+  const study = caseStudies[project.slug]
+  const shots = projectGalleries[project.slug] ?? []
+  const [hero, ...gallery] = shots
+  const next = workProjects[(index + 1) % workProjects.length]
+  const summary = study?.summary ?? project.description
+  const isCollaboration = study?.status === "Collaboration"
+  const url = siteOrigin + "/projects/" + project.slug
+  const schema = [
+    { "@context": "https://schema.org", "@type": "CreativeWork", name: project.title, description: summary, url, [isCollaboration ? "contributor" : "creator"]: { "@type": "Person", name: project.author, url: siteOrigin }, image: new URL(project.cover, siteOrigin).href, genre: project.category },
+    { "@context": "https://schema.org", "@type": "BreadcrumbList", itemListElement: [
+      { "@type": "ListItem", position: 1, name: "Home", item: siteOrigin },
+      { "@type": "ListItem", position: 2, name: "Projects", item: siteOrigin + "/projects" },
+      { "@type": "ListItem", position: 3, name: project.title, item: url },
+    ] },
+  ]
   return (
-    <main className={styles.page} style={{ "--project-color": project.color } as CSSProperties}>
-      <nav className={styles.nav} aria-label="Project navigation">
-        <ProjectLink href="/#projects"><ArrowLeft size={18} /> All projects</ProjectLink>
-        <span>SOLO PROJECT / {String(index + 1).padStart(2, "0")}</span>
-      </nav>
-      <div className={styles.layout}>
-        <aside className={styles.media} aria-label={`${project.title} images`}>
-          <div className={styles.sticky}>
-            <div className={styles.cover} data-project-media={project.slug} style={{ viewTransitionName: `project-${project.slug}` } as CSSProperties}>
-              <ProjectMedia key={project.slug} cover={project.cover} video={project.video} title={project.title} />
-            </div>
-            {project.gallery.length > 0 && <div className={styles.gallery}>
-              {project.gallery.map((src, i) => <a key={src} href={src.startsWith("/") ? src : `/images/${src}`} target="_blank" rel="noopener noreferrer" aria-label={`Open ${project.title} image ${i + 1}`}>
-                <Image src={src.startsWith("/") ? src : `/images/${src}`} alt={`${project.title}, additional view ${i + 1}`} width={720} height={540} sizes="(max-width: 767px) 45vw, 22vw" />
-              </a>)}
-            </div>}
-          </div>
-        </aside>
-        <article className={styles.details}>
-          <p className={styles.eyebrow}>{project.category}</p>
+    <main className={styles.page}>
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(schema).replace(/</g, "\\u003c") }} />
+      <div className={styles.container}>
+        <nav className={styles.nav} aria-label="Portfolio">
+          <Link href="/projects"><ArrowLeft size={16} /> All projects</Link>
+          <div><Link href="/tools">Tools</Link><ThemeSwitcher /></div>
+        </nav>
+        <header className={styles.header}>
+          <p className={styles.kicker}>CASE STUDY <span /> {String(index + 1).padStart(2, "0")}</p>
           <h1>{project.title}</h1>
-          <p className={styles.intro}>{project.description}</p>
+          <p className={styles.lede}>{summary}</p>
           <div className={styles.actions}>
-            {project.link && <a href={project.link} target="_blank" rel="noopener noreferrer">Visit website <ArrowUpRight size={18} /></a>}
-            {project.git_link && <a href={project.git_link} target="_blank" rel="noopener noreferrer"><Github size={18} /> Source code</a>}
+            {project.link && <a href={project.link} target="_blank" rel="noopener noreferrer">Visit website <ArrowUpRight size={16} /></a>}
+            {project.git_link && <a href={project.git_link} target="_blank" rel="noopener noreferrer"><Github size={16} /> Source code</a>}
+            <a href="#overview">Explore the case study <ArrowRight size={15} /></a>
           </div>
-          <section className={styles.section}>
-            <User aria-hidden="true" /><div><h2>Created by</h2><p>{project.author}</p><p className={styles.muted}>Solo project</p></div>
-          </section>
-          <section className={styles.section}>
-            <Layers aria-hidden="true" /><div><h2>Project type</h2><p>{project.category}</p></div>
-          </section>
-          <section className={styles.section}>
-            <Calendar aria-hidden="true" /><div><h2>Date</h2><p>{new Date(`${project.date}T12:00:00Z`).toLocaleDateString("en-US", { month: "long", year: "numeric", timeZone: "UTC" })}</p></div>
-          </section>
-          <section className={styles.section}>
-            <FileText aria-hidden="true" /><div><h2>About the project</h2><p>{project.body}</p></div>
-          </section>
-          <section className={styles.section}>
-            <Code2 aria-hidden="true" /><div><h2>Technologies & focus</h2><ul className={styles.tags}>{project.tags.split(",").map(tag => <li key={tag}>{tag.trim().replace(/-/g, " ")}</li>)}</ul></div>
-          </section>
-          <ProjectLink href={`/projects/${next.slug}`} className={styles.next}><span>Next project<strong>{next.title}</strong></span><ArrowUpRight size={28} /></ProjectLink>
-        </article>
+        </header>
+        {project.slug !== "sol-studio" && <figure className={styles.hero} style={{ viewTransitionName: `project-${project.slug}` } as CSSProperties} data-project-media={project.slug}>
+          <div style={{ backgroundColor: "color" in project ? project.color : undefined }}>
+            <Image src={hero?.src ?? project.cover} alt={hero?.alt ?? `${project.title} website`} width={hero?.width ?? 1440} height={hero?.height ?? 900} sizes="(max-width: 700px) 94vw, (max-width: 1300px) 95vw, 1200px" priority />
+          </div>
+          <figcaption>{hero?.caption ?? (project.slug === "guard-home" ? "Archived storefront capture" : "Project preview")}</figcaption>
+        </figure>}
+        <dl className={styles.facts}>
+          <div><dt>{isCollaboration ? "Portfolio contributor" : "Credit"}</dt><dd>{project.author}</dd></div>
+          <div><dt>Category</dt><dd>{project.category}</dd></div>
+          <div><dt>Project type</dt><dd>{study?.status ?? "Web project"}</dd></div>
+        </dl>
+        <section className={styles.overview} id="overview">
+          <p className={styles.kicker}>01 / OVERVIEW</p>
+          <div className={styles.editorial}>
+            <div><h2>The challenge</h2><p>{study?.challenge ?? summary}</p></div>
+            <div><h2>The approach</h2><p>{study?.approach ?? project.body}</p></div>
+          </div>
+        </section>
+        {study && study.highlights.length > 0 && <section className={styles.section}>
+          <p className={styles.kicker}>02 / DESIGN DECISIONS</p>
+          <h2>{isCollaboration ? "Project highlights" : "What I built"}</h2>
+          <div className={styles.features}>{study.highlights.map(([name, detail], i) => <article key={name}><span>{String(i + 1).padStart(2, "0")}</span><h3>{name}</h3><p>{detail}</p></article>)}</div>
+        </section>}
+        {gallery.length > 0 && <section className={styles.section} aria-labelledby="gallery-title">
+          <p className={styles.kicker}>03 / SCREEN DETAILS</p>
+          <h2 id="gallery-title">Inside the project</h2>
+          <div className={styles.gallery}>
+            {gallery.map(shot => <figure key={shot.src} data-kind={shot.kind ?? "desktop"}>
+              <a href={shot.src} target="_blank" rel="noopener noreferrer" aria-label={`Open ${shot.caption} at full size`}>
+                <Image src={shot.src} alt={shot.alt} width={shot.width} height={shot.height} sizes="(max-width: 700px) 93vw, (max-width: 1300px) 46vw, 580px" />
+              </a>
+              <figcaption>{shot.caption}</figcaption>
+            </figure>)}
+          </div>
+        </section>}
+        <section className={styles.section}>
+          <h2>Technology &amp; focus</h2>
+          <ul className={styles.stack}>{(study?.stack ?? project.tags.split(",").map(tag => tag.trim())).map(tag => <li key={tag}>{tag}</li>)}</ul>
+        </section>
+        <Link href={`/projects/${next.slug}`} className={styles.next}><span>Next case study<strong>{next.title}</strong></span><ArrowUpRight size={30} /></Link>
       </div>
     </main>
   )
