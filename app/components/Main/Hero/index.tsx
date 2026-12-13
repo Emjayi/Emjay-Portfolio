@@ -37,9 +37,9 @@ export default function Hero({ locale }: { locale: Locale }) {
 
 	const navClass = "cursor-pointer block text-sm p-2 text-zinc-400 hover:text-white transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-zinc-400 rounded-sm"
 	return (
-		<BackgroundLines className="">
+		<BackgroundLines className="motion-reduce:[&>svg]:hidden">
 			<section id="home" className="relative flex flex-col items-center justify-center w-full h-[100svh] snap-start">
-				<nav aria-label={fa ? "منوی اصلی" : "Main navigation"} className="pb-6 md:pb-0 md:my-16 animate-fade-in">
+				<nav aria-label={fa ? "منوی اصلی" : "Main navigation"} className="pb-6 md:pb-0 md:my-16 motion-safe:animate-fade-in">
 					<ul className="flex flex-wrap items-center justify-center gap-1 md:gap-6">
 						{navigation.map(item => (
 							<li key={item.href}>
@@ -53,16 +53,16 @@ export default function Hero({ locale }: { locale: Locale }) {
 						<li><LanguageSwitcher /></li>
 					</ul>
 				</nav>
-				<div className="hidden w-full animate-glow md:block animate-fade-left bg-gradient-to-r from-zinc-300/0 via-zinc-300/50 to-zinc-300/0" />
+				<div className="hidden w-full motion-safe:animate-glow md:block motion-safe:animate-fade-left bg-gradient-to-r from-zinc-300/0 via-zinc-300/50 to-zinc-300/0" />
 				{particlesReady && !reducedMotion && <Particles
-					className="absolute inset-0 -z-10 animate-fade-in !w-[98%] overflow-visible h-[300vh]"
+					className="absolute inset-0 -z-10 motion-safe:animate-fade-in !w-[98%] overflow-visible h-[300vh]"
 					quantity={150}
 				/>}
 				<motion.h1
 					dir="ltr"
 					aria-label={fa ? "محمدجواد سپاهی | Emjay" : "Emjay Sepahi"}
 					style={reducedMotion ? {} : { y: y2 }}
-					className="z-10 font-tel text-6xl text-transparent duration-400 bg-white animate-title font-display sm:text-6xl md:text-9xl whitespace-nowrap bg-clip-text"
+					className="z-10 font-tel text-6xl text-transparent duration-400 bg-white motion-safe:animate-title font-display sm:text-6xl md:text-9xl whitespace-nowrap bg-clip-text"
 				>
 					<motion.span className="linear-wipe-fir lowercase">E</motion.span>
 					<motion.span>M</motion.span>
@@ -70,7 +70,7 @@ export default function Hero({ locale }: { locale: Locale }) {
 					<motion.span>A</motion.span>
 					<motion.span>Y</motion.span>
 				</motion.h1>
-				<div className="flex gap-3 md:mt-12 mb-0 text-center duration-700 animate-fade-in">
+				<div className="flex gap-3 md:mt-12 mb-0 text-center duration-700 motion-safe:animate-fade-in">
 					<motion.p style={reducedMotion ? {} : { y: y2 }} className="linear-wipe-sec text-sm md:text-xl font-bold">
 						{fa ? "طراحی." : "Design."}
 					</motion.p>
@@ -81,7 +81,7 @@ export default function Hero({ locale }: { locale: Locale }) {
 						{fa ? "خلق." : "Create."}
 					</motion.p>
 				</div>
-				<div className="mb-8 mt-4 text-center animate-fade-in">
+				<div className="mb-8 mt-4 text-center motion-safe:animate-fade-in">
 					<h2 className="text-sm text-zinc-400">{fa ? "ساده نگهش دار." : "Keep it simple."}</h2>
 				</div>
 				<div className="absolute bottom-8 motion-safe:animate-bounce">
