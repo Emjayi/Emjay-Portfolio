@@ -1,0 +1,11 @@
+/* One viewport-bound reveal instead of one remounting spring for every tile. */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .grid {
+      animation: toolkit-entry linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 78%;
+    }
+  }
+}
+@keyframes toolkit-entry { from { opacity: .62; } to { opacity: 1; } }

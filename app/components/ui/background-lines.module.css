@@ -14,7 +14,7 @@
 .root[data-effects-active="true"] .path {
     animation-play-state: running;
 }
-.root[data-effects-active="false"] :is(:global(.linear-wipe-fir), :global(.linear-wipe-sec), :global(.linear-wipe-thr), :global(.linear-wipe-for)) {
+.root[data-effects-active="false"] :is(:global(.linear-wipe-fir), :global(.linear-wipe-sec), :global(.linear-wipe-thr), :global(.linear-wipe-for), [data-hero-decor]) {
     animation-play-state: paused;
 }
 
@@ -42,6 +42,6 @@
 
 /* Hold the current visual frame during a swipe or wheel pass. */
 :global(html[data-page-scrolling]) .root[data-effects-active] .path,
-:global(html[data-page-scrolling]) .root :is(:global(.linear-wipe-fir), :global(.linear-wipe-sec), :global(.linear-wipe-thr), :global(.linear-wipe-for)) {
+:global(html[data-page-scrolling]) .root :is(:global(.linear-wipe-fir), :global(.linear-wipe-sec), :global(.linear-wipe-thr), :global(.linear-wipe-for), [data-hero-decor]) {
     animation-play-state: paused;
 }

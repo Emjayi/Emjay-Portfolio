@@ -4,7 +4,6 @@ import { useEffect, useState, type CSSProperties } from "react"
 import type { Locale } from "@/lib/locale"
 import styles from "./style.module.css"
 
-const SEEN_KEY = "emjayi-home-intro-v1"
 const MIN_REVEAL_MS = 340
 const MAX_REVEAL_MS = 560
 const EXIT_MS = 280
@@ -19,12 +18,6 @@ export default function Preloader({ locale }: { locale: Locale }) {
 		const preference = window.matchMedia("(prefers-reduced-motion: reduce)")
 		if (preference.matches || window.location.hash) return
 
-		try {
-			if (sessionStorage.getItem(SEEN_KEY)) return
-		} catch {
-			// A browser can disable session storage; the intro still self-dismisses.
-		}
-
 		const started = performance.now()
 		let active = true
 		let dismissed = false
@@ -32,14 +25,9 @@ export default function Preloader({ locale }: { locale: Locale }) {
 		let exitTimer = 0
 		setPhase("loading")
 
-		const markSeen = () => {
-			try { sessionStorage.setItem(SEEN_KEY, "1") } catch { /* Optional visit memory. */ }
-		}
-
 		const dismiss = () => {
 			if (!active || dismissed) return
 			dismissed = true
-			markSeen()
 			setPhase("exit")
 			exitTimer = window.setTimeout(() => setPhase("idle"), EXIT_MS + 20)
 		}
@@ -47,7 +35,6 @@ export default function Preloader({ locale }: { locale: Locale }) {
 		const onPreference = () => {
 			if (!preference.matches || !active) return
 			dismissed = true
-			markSeen()
 			setPhase("idle")
 		}
 

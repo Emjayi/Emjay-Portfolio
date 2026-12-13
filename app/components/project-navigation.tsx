@@ -19,12 +19,19 @@ export function ProjectNavigation({ children }: { children: ReactNode }) {
   const cleanup = useRef<(() => void) | null>(null)
   const [loading, setLoading] = useState(false)
 
-  useEffect(() => () => {
-    if (pending.current) {
-      window.clearTimeout(pending.current.timer)
-      window.clearTimeout(pending.current.indicator)
+  useEffect(() => {
+    const reset = () => {
+      if (pending.current) {
+        window.clearTimeout(pending.current.timer)
+        window.clearTimeout(pending.current.indicator)
+        pending.current = null
+      }
+      cleanup.current?.()
+      cleanup.current = null
     }
-    cleanup.current?.()
+    const restore = () => { reset(); setLoading(false) }
+    window.addEventListener("popstate", restore)
+    return () => { window.removeEventListener("popstate", restore); reset() }
   }, [])
 
   useLayoutEffect(() => {
@@ -72,8 +79,15 @@ export function ProjectNavigation({ children }: { children: ReactNode }) {
     const previousVisibility = target.style.visibility
     target.style.visibility = "hidden"
     let cancelled = false
+    let animation: Animation | undefined
+    let decodeTimer: number | undefined
+    let completeDecodeWait: (() => void) | undefined
     function finish() {
+      if (cancelled) return
       cancelled = true
+      animation?.cancel()
+      window.clearTimeout(decodeTimer)
+      completeDecodeWait?.()
       overlay.remove()
       target!.style.visibility = previousVisibility
       setLoading(false)
@@ -81,14 +95,16 @@ export function ProjectNavigation({ children }: { children: ReactNode }) {
     cleanup.current = finish
     const frame = requestAnimationFrame(() => {
       if (cancelled) return
-      const animation = overlay.animate([
+      animation = overlay.animate([
         { transform: initialTransform },
         { transform: "translate3d(0,0,0) scale(1)" },
       ], { duration: 420, easing: "cubic-bezier(.22, 1, .36, 1)", fill: "both" })
       const targetImage = target.querySelector("img")
       const decoded = targetImage?.decode().catch(() => {}) ?? Promise.resolve()
-      let decodeTimer: number
-      const decodeLimit = new Promise<void>(resolve => { decodeTimer = window.setTimeout(resolve, 650) })
+      const decodeLimit = new Promise<void>(resolve => {
+        completeDecodeWait = resolve
+        decodeTimer = window.setTimeout(resolve, 650)
+      })
       void Promise.all([animation.finished.catch(() => {}), Promise.race([decoded, decodeLimit])]).then(() => {
         window.clearTimeout(decodeTimer)
         if (!cancelled) finish()

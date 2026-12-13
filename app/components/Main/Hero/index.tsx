@@ -1,7 +1,7 @@
 "use client"
 
 import { useReducedMotion } from "framer-motion"
-import { useEffect, useState, type MouseEvent } from "react"
+import { useEffect, useRef, useState, type MouseEvent } from "react"
 import Particles from "../../particles"
 import Magnetic from "@/app/common/Magnetic"
 import { localPath, type Locale } from "@/lib/locale"
@@ -16,11 +16,30 @@ const navigation = [
 	{ en: "Contact", fa: "تماس", href: "#contacts" },
 ]
 
-export default function Hero({ locale }: { locale: Locale }) {
+export default function Hero({ locale, entry }: { locale: Locale; entry: "pending" | "first" | "return" }) {
 	const fa = locale === "fa"
 	const reducedMotion = useReducedMotion()
-	const [particlesReady, setParticlesReady] = useState(false)
-	useEffect(() => { setParticlesReady(true) }, [])
+	const heroRef = useRef<HTMLElement>(null)
+	const [decorReady, setDecorReady] = useState(false)
+	useEffect(() => {
+		const hero = heroRef.current
+		if (!hero || entry === "pending" || reducedMotion || decorReady) return
+		let timer = 0
+		const schedule = () => {
+			clearTimeout(timer)
+			timer = window.setTimeout(() => {
+				const rect = hero.getBoundingClientRect()
+				if (rect.bottom > 24 && rect.top < window.innerHeight - 24) setDecorReady(true)
+			}, entry === "return" ? 180 : 0)
+		}
+		if (typeof IntersectionObserver === "undefined") { schedule(); return () => clearTimeout(timer) }
+		const observer = new IntersectionObserver(([observation]) => {
+			if (observation.isIntersecting) schedule()
+			else clearTimeout(timer)
+		})
+		observer.observe(hero)
+		return () => { observer.disconnect(); clearTimeout(timer) }
+	}, [entry, reducedMotion, decorReady])
 
 	const scrollToAnchor = (event: MouseEvent<HTMLAnchorElement>) => {
 		if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey || reducedMotion) return
@@ -33,8 +52,8 @@ export default function Hero({ locale }: { locale: Locale }) {
 
 	const navClass = "cursor-pointer block text-sm p-2 text-zinc-400 hover:text-white transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-zinc-400 rounded-sm"
 	return (
-		<BackgroundLines className="motion-reduce:[&>svg]:hidden">
-			<section id="home" className={`relative flex flex-col items-center justify-center w-full h-[100svh] snap-start ${styles.scrollHero}`}>
+		<BackgroundLines showLines={decorReady && !reducedMotion} className="motion-reduce:[&>svg]:hidden">
+			<section ref={heroRef} id="home" data-home-entrance={entry === "first" ? "first" : undefined} className={`relative flex flex-col items-center justify-center w-full h-[100svh] snap-start ${styles.scrollHero}`}>
 				<nav aria-label={fa ? "منوی اصلی" : "Main navigation"} className={`pb-6 md:pb-0 md:my-16 ${styles.fade}`}>
 					<ul className="flex flex-wrap items-center justify-center gap-1 md:gap-6">
 						{navigation.map(item => (
@@ -48,8 +67,8 @@ export default function Hero({ locale }: { locale: Locale }) {
 						))}
 					</ul>
 				</nav>
-				<div className="hidden w-full motion-safe:animate-glow md:block motion-safe:animate-fade-left bg-gradient-to-r from-zinc-300/0 via-zinc-300/50 to-zinc-300/0" />
-				{particlesReady && !reducedMotion && <Particles
+				<div className={`hidden w-full md:block bg-gradient-to-r from-zinc-300/0 via-zinc-300/50 to-zinc-300/0 ${entry === "first" ? "motion-safe:animate-glow motion-safe:animate-fade-left" : ""}`} />
+				{decorReady && !reducedMotion && <Particles
 					className={`absolute inset-0 -z-10 h-full w-full ${styles.particleCanvas}`}
 					quantity={54}
 				/>}
@@ -78,7 +97,7 @@ export default function Hero({ locale }: { locale: Locale }) {
 				<div className={`mb-8 mt-4 text-center ${styles.subtle}`}>
 					<h2 className="text-sm text-zinc-400">{fa ? "ساده قشنگ تره" : "Keep it simple."}</h2>
 				</div>
-				<div className="absolute bottom-8 motion-safe:animate-bounce">
+				<div data-hero-decor className={`absolute bottom-8 ${decorReady ? "motion-safe:animate-bounce" : ""}`}>
 					<a
 						href="#skills"
 						onClick={scrollToAnchor}

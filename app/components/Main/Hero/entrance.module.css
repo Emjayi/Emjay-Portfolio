@@ -1,11 +1,11 @@
 @media (prefers-reduced-motion: no-preference) {
-    .fade {
+    .scrollHero[data-home-entrance="first"] .fade {
         animation: hero-fade .6s cubic-bezier(.2,.8,.2,1) both;
     }
-    .title {
+    .scrollHero[data-home-entrance="first"] .title {
         animation: hero-title .78s cubic-bezier(.17,.79,.24,1) both;
     }
-    .subtle {
+    .scrollHero[data-home-entrance="first"] .subtle {
         animation: hero-fade .65s .13s cubic-bezier(.2,.8,.2,1) both;
     }
 }
@@ -36,6 +36,11 @@
         .parallaxFar { --hero-exit-lift: -68px; }
 
         .title {
+            animation: hero-lift linear both;
+            animation-timeline: --portfolio-hero;
+            animation-range: exit 0% exit 100%;
+        }
+        .scrollHero[data-home-entrance="first"] .title {
             animation: hero-title .78s cubic-bezier(.17,.79,.24,1) both, hero-lift linear both;
             animation-timeline: auto, --portfolio-hero;
             animation-range: normal, exit 0% exit 100%;
