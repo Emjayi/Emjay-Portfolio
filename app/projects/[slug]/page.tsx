@@ -2,13 +2,19 @@ import type { Metadata } from "next"
 import Image from "next/image"
 import Link from "next/link"
 import { notFound } from "next/navigation"
-import { ArrowLeft, ArrowUpRight, ArrowRight, Github } from "lucide-react"
+import { ArrowLeft, ArrowUpRight, ArrowDown, ArrowRight, Github } from "lucide-react"
 import { workProjects } from "@/lib/solo-projects"
 import { caseStudies } from "@/lib/case-studies"
+import { caseStudiesFa, projectName, projectCategory } from "@/lib/case-studies-fa"
+import { localizedShot } from "@/lib/project-gallery-fa"
 import { projectGalleries } from "@/lib/project-gallery"
 import { siteOrigin } from "@/lib/site"
 import { generateMetadata as seo } from "@/lib/seo-utils"
-import { ThemeSwitcher } from "@/app/components/theme-switcher"
+import { getLocale } from "@/lib/locale-server"
+import { localPath } from "@/lib/locale"
+import { LanguageSwitcher } from "@/app/components/language-switcher"
+import { CaseStudyGallery } from "./project-gallery"
+import { CaseStudyHeroMotion, CaseStudyReveal } from "./project-motion"
 import type { CSSProperties } from "react"
 import styles from "./project.module.css"
 
@@ -18,86 +24,121 @@ export function generateStaticParams() { return workProjects.map(({ slug }) => (
 export function generateMetadata({ params }: Props): Metadata {
   const project = workProjects.find(p => p.slug === params.slug)
   if (!project) return {}
-  return seo({ title: project.title + " Case Study", description: caseStudies[project.slug]?.summary || project.description, canonical: "/projects/" + project.slug, ogImage: project.cover })
+  const locale = getLocale()
+  const fa = locale === "fa"
+  const title = projectName(project.slug, project.title, fa)
+  return seo({
+    locale, title: fa ? `مطالعهٔ موردی ${title}` : title + " Case Study",
+    description: (fa ? caseStudiesFa : caseStudies)[project.slug]?.summary || project.description,
+    canonical: "/projects/" + project.slug,
+    ogImage: project.slug === "sol-studio" ? undefined : project.cover,
+  })
 }
 
 export default function ProjectPage({ params }: Props) {
-  const index = workProjects.findIndex(p => p.slug === params.slug)
+  const index = workProjects.findIndex(project => project.slug === params.slug)
   if (index < 0) notFound()
+  const locale = getLocale()
+  const fa = locale === "fa"
+  const t = (en: string, persian: string) => fa ? persian : en
+  const path = (value: string) => localPath(value, locale)
+  const digits = new Intl.NumberFormat(fa ? "fa-IR" : "en", { minimumIntegerDigits: 2 })
   const project = workProjects[index]
-  const study = caseStudies[project.slug]
-  const shots = projectGalleries[project.slug] ?? []
-  const [hero, ...gallery] = shots
+  const study = (fa ? caseStudiesFa : caseStudies)[project.slug]
+  const title = projectName(project.slug, project.title, fa)
+  const category = projectCategory(project.category, fa)
+  const isPrivate = project.slug === "sol-studio"
+  const shots = isPrivate ? [] : (projectGalleries[project.slug] ?? []).map(shot => localizedShot(shot, fa))
   const next = workProjects[(index + 1) % workProjects.length]
   const summary = study?.summary ?? project.description
-  const isCollaboration = study?.status === "Collaboration"
-  const url = siteOrigin + "/projects/" + project.slug
+  const isCollaboration = caseStudies[project.slug]?.status === "Collaboration"
+  const url = siteOrigin + path("/projects/" + project.slug)
+  const sections = [
+    { id: "overview", name: t("Overview", "معرفی") },
+    ...(study?.highlights.length ? [{ id: "decisions", name: t("Design decisions", "تصمیم‌های طراحی") }] : []),
+    ...(shots.length ? [{ id: "gallery-title", name: t("Gallery", "گالری") }] : []),
+    { id: "technology", name: t("Technology", "فناوری") },
+  ]
   const schema = [
-    { "@context": "https://schema.org", "@type": "CreativeWork", name: project.title, description: summary, url, [isCollaboration ? "contributor" : "creator"]: { "@type": "Person", name: project.author, url: siteOrigin }, image: new URL(project.cover, siteOrigin).href, genre: project.category },
+    {
+      "@context": "https://schema.org", "@type": "CreativeWork", name: title, description: summary, url, inLanguage: locale,
+      [isCollaboration ? "contributor" : "creator"]: { "@type": "Person", name: project.author, url: siteOrigin },
+      ...(isPrivate ? {} : { image: new URL(shots[0]?.src ?? project.cover, siteOrigin).href }), genre: category,
+    },
     { "@context": "https://schema.org", "@type": "BreadcrumbList", itemListElement: [
-      { "@type": "ListItem", position: 1, name: "Home", item: siteOrigin },
-      { "@type": "ListItem", position: 2, name: "Projects", item: siteOrigin + "/projects" },
-      { "@type": "ListItem", position: 3, name: project.title, item: url },
+      { "@type": "ListItem", position: 1, name: t("Home", "خانه"), item: siteOrigin + path("/") },
+      { "@type": "ListItem", position: 2, name: t("Projects", "پروژه‌ها"), item: siteOrigin + path("/projects") },
+      { "@type": "ListItem", position: 3, name: title, item: url },
     ] },
   ]
   return (
-    <main className={styles.page}>
+    <main className={`${styles.page} ${styles.casePage}`} style={{ "--case-color": "color" in project ? project.color : "#442354" } as CSSProperties}>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(schema).replace(/</g, "\\u003c") }} />
       <div className={styles.container}>
-        <nav className={styles.nav} aria-label="Portfolio">
-          <Link href="/projects"><ArrowLeft size={16} /> All projects</Link>
-          <div><Link href="/tools">Tools</Link><ThemeSwitcher /></div>
+        <nav className={styles.nav} aria-label={t("Portfolio", "نمونه‌کارها")}>
+          <Link href={path("/projects")}>{fa ? <ArrowRight size={16} /> : <ArrowLeft size={16} />}{t("All projects", "همهٔ پروژه‌ها")}</Link>
+          <div><Link href={path("/tools")}>{t("Tools", "ابزارها")}</Link><LanguageSwitcher /></div>
         </nav>
-        <header className={styles.header}>
-          <p className={styles.kicker}>CASE STUDY <span /> {String(index + 1).padStart(2, "0")}</p>
-          <h1>{project.title}</h1>
-          <p className={styles.lede}>{summary}</p>
-          <div className={styles.actions}>
-            {project.link && <a href={project.link} target="_blank" rel="noopener noreferrer">Visit website <ArrowUpRight size={16} /></a>}
-            {project.git_link && <a href={project.git_link} target="_blank" rel="noopener noreferrer"><Github size={16} /> Source code</a>}
-            <a href="#overview">Explore the case study <ArrowRight size={15} /></a>
+        <header className={styles.caseHeader}>
+          <div className={styles.headerInner}>
+            <p className={styles.kicker}>{t("CASE STUDY", "مطالعهٔ موردی")} <span /> {digits.format(index + 1)}</p>
+            <h1>{title}</h1>
+            <p className={styles.lede}>{summary}</p>
+            <div className={styles.actions}>
+              {!isPrivate && project.link && <a href={project.link} target="_blank" rel="noopener noreferrer">{t("Visit website", "دیدن وب‌سایت")} <ArrowUpRight size={16} /></a>}
+              {!isPrivate && project.git_link && <a href={project.git_link} target="_blank" rel="noopener noreferrer"><Github size={16} /> {t("Source code", "کد منبع")}</a>}
+              <a href="#overview">{t("Explore the case study", "دیدن جزئیات پروژه")} <ArrowDown size={15} /></a>
+            </div>
           </div>
         </header>
-        {project.slug !== "sol-studio" && <figure className={styles.hero} style={{ viewTransitionName: `project-${project.slug}` } as CSSProperties} data-project-media={project.slug}>
-          <div style={{ backgroundColor: "color" in project ? project.color : undefined }}>
-            <Image src={hero?.src ?? project.cover} alt={hero?.alt ?? `${project.title} website`} width={hero?.width ?? 1440} height={hero?.height ?? 900} sizes="(max-width: 700px) 94vw, (max-width: 1300px) 95vw, 1200px" priority />
-          </div>
-          <figcaption>{hero?.caption ?? (project.slug === "guard-home" ? "Archived storefront capture" : "Project preview")}</figcaption>
+        {!isPrivate && <figure className={styles.hero} style={{ viewTransitionName: `project-${project.slug}` } as CSSProperties} data-project-media={project.slug}>
+          <CaseStudyHeroMotion><Image src={shots[0]?.src ?? project.cover} alt={shots[0]?.alt ?? title} width={shots[0]?.width ?? 1440} height={shots[0]?.height ?? 900} sizes="(max-width: 700px) 94vw, (max-width: 1300px) 95vw, 1200px" priority /></CaseStudyHeroMotion>
+          <figcaption>{shots[0]?.caption ?? (project.slug === "guard-home" ? t("Archived storefront capture", "تصویر آرشیوی فروشگاه") : t("Project preview", "پیش‌نمایش پروژه"))}</figcaption>
         </figure>}
         <dl className={styles.facts}>
-          <div><dt>{isCollaboration ? "Portfolio contributor" : "Credit"}</dt><dd>{project.author}</dd></div>
-          <div><dt>Category</dt><dd>{project.category}</dd></div>
-          <div><dt>Project type</dt><dd>{study?.status ?? "Web project"}</dd></div>
+          <div><dt>{isCollaboration ? t("Portfolio contributor", "همکار") : t("Credit", "سازنده")}</dt><dd>{fa && project.author === "Emjay Sepahi" ? "محمدجواد سپاهی" : project.author}</dd></div>
+          <div><dt>{t("Category", "دسته‌بندی")}</dt><dd>{category}</dd></div>
+          <div><dt>{t("Project type", "نوع پروژه")}</dt><dd>{study?.status ?? t("Web project", "پروژهٔ وب")}</dd></div>
         </dl>
-        <section className={styles.overview} id="overview">
-          <p className={styles.kicker}>01 / OVERVIEW</p>
-          <div className={styles.editorial}>
-            <div><h2>The challenge</h2><p>{study?.challenge ?? summary}</p></div>
-            <div><h2>The approach</h2><p>{study?.approach ?? project.body}</p></div>
+        <div className={styles.caseLayout}>
+          <aside className={styles.caseAside}>
+            <nav className={styles.caseRail} aria-label={t("In this case study", "بخش‌های مطالعهٔ موردی")}>
+              {sections.map((entry, order) => <a href={"#" + entry.id} key={entry.id}><span>{digits.format(order + 1)}</span>{entry.name}</a>)}
+            </nav>
+          </aside>
+          <div className={styles.caseBody}>
+            <section className={styles.overview} id="overview">
+              <CaseStudyReveal>
+                <p className={styles.kicker}>{t("01 / OVERVIEW", "۰۱ / معرفی")}</p>
+                <div className={styles.editorial}>
+                  <div><h2>{t("The challenge", "مسئله")}</h2><p>{study?.challenge ?? summary}</p></div>
+                  <div><h2>{t("The approach", "روش کار")}</h2><p>{study?.approach ?? project.body}</p></div>
+                </div>
+              </CaseStudyReveal>
+            </section>
+            {study && study.highlights.length > 0 && <section className={styles.section} id="decisions">
+              <CaseStudyReveal>
+                <p className={styles.kicker}>{t("02 / DESIGN DECISIONS", "۰۲ / تصمیم‌های طراحی")}</p>
+                <h2>{isCollaboration ? t("Project highlights", "نکته‌های پروژه") : t("What I built", "آنچه ساختم")}</h2>
+                <div className={styles.features}>{study.highlights.map(([name, detail], i) => <article key={name}><span>{digits.format(i + 1)}</span><h3>{name}</h3><p>{detail}</p></article>)}</div>
+              </CaseStudyReveal>
+            </section>}
+            {shots.length > 0 && <section className={styles.section} aria-labelledby="gallery-title">
+              <CaseStudyReveal>
+                <p className={styles.kicker}>{t("03 / SCREEN DETAILS", "۰۳ / جزئیات رابط")}</p>
+                <h2 id="gallery-title">{t("Inside the project", "از نزدیک")}</h2>
+              </CaseStudyReveal>
+              <CaseStudyGallery shots={shots} fa={fa} />
+            </section>}
+            <section className={styles.section} id="technology">
+              <CaseStudyReveal>
+                <h2>{t("Technology & focus", "فناوری و حوزهٔ کار")}</h2>
+                <ul className={styles.stack}>{(study?.stack ?? project.tags.split(",").map(tag => tag.trim())).map(tag => <li key={tag}><bdi>{tag}</bdi></li>)}</ul>
+              </CaseStudyReveal>
+            </section>
           </div>
-        </section>
-        {study && study.highlights.length > 0 && <section className={styles.section}>
-          <p className={styles.kicker}>02 / DESIGN DECISIONS</p>
-          <h2>{isCollaboration ? "Project highlights" : "What I built"}</h2>
-          <div className={styles.features}>{study.highlights.map(([name, detail], i) => <article key={name}><span>{String(i + 1).padStart(2, "0")}</span><h3>{name}</h3><p>{detail}</p></article>)}</div>
-        </section>}
-        {gallery.length > 0 && <section className={styles.section} aria-labelledby="gallery-title">
-          <p className={styles.kicker}>03 / SCREEN DETAILS</p>
-          <h2 id="gallery-title">Inside the project</h2>
-          <div className={styles.gallery}>
-            {gallery.map(shot => <figure key={shot.src} data-kind={shot.kind ?? "desktop"}>
-              <a href={shot.src} target="_blank" rel="noopener noreferrer" aria-label={`Open ${shot.caption} at full size`}>
-                <Image src={shot.src} alt={shot.alt} width={shot.width} height={shot.height} sizes="(max-width: 700px) 93vw, (max-width: 1300px) 46vw, 580px" />
-              </a>
-              <figcaption>{shot.caption}</figcaption>
-            </figure>)}
-          </div>
-        </section>}
-        <section className={styles.section}>
-          <h2>Technology &amp; focus</h2>
-          <ul className={styles.stack}>{(study?.stack ?? project.tags.split(",").map(tag => tag.trim())).map(tag => <li key={tag}>{tag}</li>)}</ul>
-        </section>
-        <Link href={`/projects/${next.slug}`} className={styles.next}><span>Next case study<strong>{next.title}</strong></span><ArrowUpRight size={30} /></Link>
+        </div>
+        <Link href={path(`/projects/${next.slug}`)} className={styles.next}><span>{t("Next case study", "مطالعهٔ موردی بعدی")}<strong>{projectName(next.slug, next.title, fa)}</strong></span><ArrowUpRight size={30} /></Link>
       </div>
     </main>
   )

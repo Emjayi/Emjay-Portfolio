@@ -1,13 +1,18 @@
 import "../global.css"
 import type React from "react"
 import LocalFont from "next/font/local"
-import type { Metadata } from "next"
+import type { Metadata, Viewport } from "next"
 import { Analytics } from "@vercel/analytics/react"
 import { SpeedInsights } from "@vercel/speed-insights/next"
 import { Suspense } from "react"
 import { ProjectNavigation } from "./components/project-navigation"
+import { LocaleProvider } from "./components/locale-provider"
+import { SiteMotion } from "./theme-provider"
+import { getLocale } from "@/lib/locale-server"
 
 import { siteOrigin, siteName, siteDescription } from "@/lib/site"
+
+export const viewport: Viewport = { themeColor: "#09090b", colorScheme: "dark" }
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteOrigin),
@@ -28,6 +33,14 @@ const inter = LocalFont({
   display: "swap",
 })
 
+const persian = LocalFont({
+  src: "../public/fonts/Vazirmatn-arabic.woff2",
+  variable: "--font-vazirmatn",
+  weight: "100 900",
+  display: "swap",
+  preload: false,
+})
+
 const calSans = LocalFont({
 	src: "../public/fonts/CalSans-SemiBold.ttf",
 	variable: "--font-calsans",
@@ -45,23 +58,22 @@ export default function RootLayout({
 }: {
 	children: React.ReactNode
 }) {
+	const locale = getLocale()
 	return (
 		<html
 			suppressHydrationWarning
-			lang="en"
-			className={`${[inter.variable, calSans.variable, telSans.variable].join(" ")} `}
+			lang={locale}
+			dir={locale === "fa" ? "rtl" : "ltr"}
+			className={`dark ${[inter.variable, calSans.variable, telSans.variable, persian.variable].join(" ")}`}
 		>
 			<head>
 				<link rel="icon" href="/favicon.ico" sizes="any" />
 				<link rel="apple-touch-icon" href="/logo.png" />
 				<link rel="manifest" href="/manifest.json" />
 			</head>
-			<body
-				className={`max-w-screen bg-white dark:bg-black ${process.env.NODE_ENV === "development" ? "debug-screens" : undefined
-					}`}
-			>
+			<body className="max-w-screen bg-black">
 				<Suspense>
-					<ProjectNavigation>{children}</ProjectNavigation>
+					<LocaleProvider locale={locale}><SiteMotion><ProjectNavigation>{children}</ProjectNavigation></SiteMotion></LocaleProvider>
 					<SpeedInsights />
 					<Analytics />
 				</Suspense>

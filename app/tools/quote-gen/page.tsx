@@ -1,5 +1,6 @@
 "use client";
 
+import { useToolLocale } from "../_components/tool-locale";
 import { useState } from "react";
 import { CopyButton } from "../_components/tool-fields";
 import styles from "../tools.module.css";
@@ -18,14 +19,17 @@ const quotes = [
   "A little patience goes a long way.",
 ];
 
+const quotesFa = ["دو بار اندازه بگیر، یک بار ببر.", "سفر هزار کیلومتری با یک قدم آغاز می‌شود.", "بهترین زمان کاشتن درخت بیست سال پیش بود؛ دومین زمانِ خوب همین حالاست.", "تا آفتاب هست، علف را خشک کن.", "سحرخیز باش تا کامروا شوی.", "دریای آرام، ملوان ماهر نمی‌سازد.", "رهرو آن است که آهسته و پیوسته رود.", "نیاز مادر اختراع است.", "کردار خوب از گفتار خوب بهتر است.", "اندکی صبر، راهی طولانی می‌گشاید."];
+
 export default function QuoteGenerator() {
+  const { t, fa } = useToolLocale();
   const [index, setIndex] = useState(0);
   return (
-    <section className={styles.toolForm} aria-label="Quote generator">
-      <blockquote className={styles.toolOutput} aria-live="polite"><p>“{quotes[index]}”</p></blockquote>
+    <section className={styles.toolForm} aria-label={t("Quote generator", "سازندهٔ نقل‌قول")}>
+      <blockquote className={styles.toolOutput} aria-live="polite"><p>{fa ? "«" : "“"}{(fa ? quotesFa : quotes)[index]}{fa ? "»" : "”"}</p></blockquote>
       <div className={styles.toolRow}>
-        <button className={styles.toolButton} type="button" onClick={() => setIndex(i => (i + 1 + Math.floor(Math.random() * (quotes.length - 1))) % quotes.length)}>New quote</button>
-        <CopyButton label="Copy quote" value={quotes[index]} />
+        <button className={styles.toolButton} type="button" onClick={() => setIndex(i => (i + 1 + Math.floor(Math.random() * (quotes.length - 1))) % quotes.length)}>{t("New quote", "نقل‌قول تازه")}</button>
+        <CopyButton label={t("Copy quote", "کپی نقل‌قول")} value={(fa ? quotesFa : quotes)[index]} />
       </div>
     </section>
   );

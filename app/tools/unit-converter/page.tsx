@@ -1,5 +1,6 @@
 "use client";
 
+import { useToolLocale } from "../_components/tool-locale";
 import { useState } from "react";
 import { CopyButton, Field, ToolInput, ToolSelect } from "../_components/tool-fields";
 import styles from "../tools.module.css";
@@ -13,7 +14,11 @@ const units: Record<string, Unit[]> = {
   Temperature: [["°C", "Celsius", 1], ["°F", "Fahrenheit", 5 / 9, -160 / 9], ["K", "Kelvin", 1, -273.15]],
 };
 
+const faGroups: Record<string, string> = { Length: "طول", Mass: "جرم", Volume: "حجم", Time: "زمان", Temperature: "دما" };
+const faUnits: Record<string, string> = { m: "متر", km: "کیلومتر", cm: "سانتی‌متر", mm: "میلی‌متر", in: "اینچ", ft: "فوت", mi: "مایل", kg: "کیلوگرم", g: "گرم", mg: "میلی‌گرم", lb: "پوند", oz: "اونس", L: "لیتر", mL: "میلی‌لیتر", gal: "گالن آمریکا", cup: "پیمانهٔ آمریکا", "fl oz": "اونس مایع آمریکا", s: "ثانیه", min: "دقیقه", h: "ساعت", d: "روز", "°C": "سلسیوس", "°F": "فارنهایت", K: "کلوین" };
+
 export default function UnitConverter() {
+  const { t } = useToolLocale();
   const [group, setGroup] = useState("Length");
   const [value, setValue] = useState("1000");
   const [from, setFrom] = useState("m");
@@ -28,28 +33,28 @@ export default function UnitConverter() {
   return (
     <div className={styles.toolGrid}>
       <div className={styles.toolForm}>
-        <Field label="Measurement">
+        <Field label={t("Measurement", "نوع اندازه‌گیری")}>
           <ToolSelect value={group} onChange={event => { const key = event.target.value; setGroup(key); setFrom(units[key][0][0]); setTo(units[key][1][0]); }}>
-            {Object.keys(units).map(key => <option key={key}>{key}</option>)}
+            {Object.keys(units).map(key => <option key={key} value={key}>{t(key, faGroups[key])}</option>)}
           </ToolSelect>
         </Field>
-        <Field label="Amount">
+        <Field label={t("Amount", "مقدار")}>
           <ToolInput type="number" step="any" value={value} onChange={event => setValue(event.target.value)} />
         </Field>
         <div className={styles.formSplit}>
-          <Field label="From">
-            <ToolSelect value={from} onChange={event => setFrom(event.target.value)}>{options.map(([id, name]) => <option key={id} value={id}>{name}</option>)}</ToolSelect>
+          <Field label={t("From", "از")}>
+            <ToolSelect value={from} onChange={event => setFrom(event.target.value)}>{options.map(([id, name]) => <option key={id} value={id}>{t(name, faUnits[id])}</option>)}</ToolSelect>
           </Field>
-          <Field label="To">
-            <ToolSelect value={to} onChange={event => setTo(event.target.value)}>{options.map(([id, name]) => <option key={id} value={id}>{name}</option>)}</ToolSelect>
+          <Field label={t("To", "به")}>
+            <ToolSelect value={to} onChange={event => setTo(event.target.value)}>{options.map(([id, name]) => <option key={id} value={id}>{t(name, faUnits[id])}</option>)}</ToolSelect>
           </Field>
         </div>
-        <div className={styles.toolRow}><button type="button" className={styles.toolButtonAlt} onClick={() => { setFrom(to); setTo(from); }}>Swap units</button></div>
+        <div className={styles.toolRow}><button type="button" className={styles.toolButtonAlt} onClick={() => { setFrom(to); setTo(from); }}>{t("Swap units", "جابه‌جایی واحدها")}</button></div>
       </div>
-      <section className={styles.toolOutput} aria-label="Conversion result">
-        <div className={styles.outputHead}><h2>Conversion result</h2></div>
-        <output aria-live="polite">{output || "Enter an amount."}</output>
-        <CopyButton label="Copy result" value={output} />
+      <section className={styles.toolOutput} aria-label={t("Conversion result", "نتیجهٔ تبدیل")}>
+        <div className={styles.outputHead}><h2>{t("Conversion result", "نتیجهٔ تبدیل")}</h2></div>
+        <output aria-live="polite">{output ? <bdi dir="ltr">{output}</bdi> : t("Enter an amount.", "مقداری وارد کنید.")}</output>
+        <CopyButton label={t("Copy result", "کپی نتیجه")} value={output} />
       </section>
     </div>
   );

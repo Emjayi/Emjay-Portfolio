@@ -1,28 +1,16 @@
 "use client";
-import React, { useEffect, useState } from "react";
+import React from "react";
 import { Card } from "../card";
 import Link from "next/link";
-import {
-	ArrowLeft,
-	ArrowUpIcon,
-	Github,
-	Instagram,
-	Linkedin,
-	PhoneCall,
-	Twitter,
-} from "lucide-react";
-import { TextGenerateEffect } from "@/app/components/ui/text-generator";
-import { AnimatedTooltip } from "@/app/components/tooltip";
+import { ArrowLeft, ArrowUpIcon, Github, Linkedin, PhoneCall } from "lucide-react";
 import { Link as ScrollLink } from "react-scroll";
 import { usePathname } from "next/navigation";
-import { tech } from "@/content/data";
-import MyCard from "../MyCard";
 import { useInView } from "framer-motion";
 import BackForFooter from "./back";
 import Script from "next/script";
-import { ThemeSwitcher } from "../theme-switcher";
-const description =
-	"I love design and computers. My journey started with WordPress web design, followed by acquiring proficiency in CSS and JavaScript. Currently, I am immersed in the dynamic realm of cutting-edge web development technologies, engaging in hands-on projects to continually enhance my skills.";
+import { useLocale } from "@/app/components/locale-provider";
+import { LanguageSwitcher } from "@/app/components/language-switcher";
+import { localPath, type Locale } from "@/lib/locale";
 
 const socials = [
 	{
@@ -30,90 +18,82 @@ const socials = [
 		href: "https://t.me/Emjayiii",
 		label: "",
 		handle: "Telegram",
+		handleFa: "تلگرام",
 	},
 	{
 		icon: <Linkedin size={20} />,
 		href: "https://www.linkedin.com/in/emjayi/",
 		label: "",
-		handle: "Linkedin",
+		handle: "LinkedIn",
+		handleFa: "لینکدین",
 	},
 	{
 		icon: <Github size={20} />,
 		href: "https://github.com/Emjayi/",
 		label: "",
-		handle: "Github",
+		handle: "GitHub",
+		handleFa: "گیت‌هاب",
 	},
 ];
 
 
-export default function Footer() {
+export default function Footer({ locale: requestedLocale }: { locale?: Locale } = {}) {
 	const pathName = usePathname();
-	const [render, setRender] = useState(false);
+	const contextLocale = useLocale();
+	const locale = requestedLocale ?? contextLocale;
+	const fa = locale === "fa";
+	const isHome = ["/", "/fa", "/fa/", "/en", "/en/"].includes(pathName);
 	const ref = React.useRef(null);
-	const inView = useInView(ref);
-
-	useEffect(() => {
-		if (inView) {
-			setRender(true);
-		}
-	}, [inView]);
+	const inView = useInView(ref, { margin: "15% 0px" });
 	return (
-		<div
+		<footer
+			id="contacts"
+			aria-label={fa ? "راه‌های تماس" : "Contact"}
 			ref={ref}
 			className="relative h-screen "
 			style={{ clipPath: "polygon(0% 0, 100% 0%, 100% 100%, 0 100%)" }}
 		>
-			<BackForFooter />
+			<h2 className="sr-only">{fa ? "تماس با من" : "Get in touch"}</h2>
+			{inView && <BackForFooter locale={locale} />}
 			<div className="relative h-[calc(100vh+100vh)] -top-[100vh]">
 				<div className="h-[800px] sticky top-[calc(100vh-95vh)]">
 					<div className=" bg-gradient-to-tl from-zinc-900/0 via-zinc-300/20 dark:via-zinc-900/80 to-zinc-900/50 dark:to-zinc-900/0 py-8 sm:px-12 h-full w-full flex flex-col justify-between items-center">
-						<Section1 />
-						{pathName === "/" && (
+						<Section1 locale={locale} isHome={isHome} />
+						{isHome && (
 							<ScrollLink
 								to="home"
 								smooth={true}
 								duration={1200}
-								className="absolute hidden lg:flex items-center gap-2 bottom-16 right-16 cursor-pointer text-xl duration-500 p-2 text-zinc-600 text-zinc-500 hover:text-zinc-300"
+								className="absolute hidden lg:flex items-center gap-2 bottom-16 end-16 cursor-pointer text-xl duration-500 p-2 text-zinc-600 text-zinc-500 hover:text-zinc-300"
 							>
 								<ArrowUpIcon width={22} height={22} />
-								<p>Back to top</p>
+								<p>{fa ? "بازگشت به بالا" : "Back to top"}</p>
 							</ScrollLink>
 						)}
-						{pathName !== "/" && (
+						{!isHome && (
 							<>
 								<Link
-									href="/"
-									className="absolute hidden lg:flex items-center gap-2 bottom-16 lg:right-16 cursor-pointer text-xl duration-500 p-2 text-zinc-600 text-zinc-500 hover:text-zinc-300"
+									href={localPath("/", locale)}
+									className="absolute hidden lg:flex items-center gap-2 bottom-16 lg:end-16 cursor-pointer text-xl duration-500 p-2 text-zinc-600 text-zinc-500 hover:text-zinc-300"
 								>
-									<ArrowLeft width={22} height={22} />
-									<p>back to home</p>
+									<ArrowLeft width={22} height={22} className="rtl:rotate-180" />
+									<p>{fa ? "بازگشت به صفحهٔ اصلی" : "Back to home"}</p>
 								</Link>
 							</>
 						)}
-						{/* <div className="absolute flex bottom-4 lg:right-16">
-							{(pathName !== "/tools") && <Link
-								href="/tools"
-								className="flex items-center gap-2 cursor-pointer text-xl duration-500 p-2 text-zinc-600 text-zinc-500 hover:text-zinc-300">
-								<p>Tools</p>
-							</Link>}
-							{(pathName !== "/blog") && <Link
-								href="/blog"
-								className="flex items-center gap-2 cursor-pointer text-xl duration-500 p-2 text-zinc-600 text-zinc-500 hover:text-zinc-300">
-								<p>Blog</p>
-							</Link>}
-						</div> */}
+
 					</div>
 				</div>
 			</div>
-		</div>
+		</footer>
 	);
 }
 
-const Section1 = () => {
-	const pathName = usePathname();
+const Section1 = ({ locale, isHome }: { locale: Locale; isHome: boolean }) => {
+	const fa = locale === "fa";
 	return (
 		<div className="flex flex-col sm:h-screen sm:justify-center justify-between items-center">
-			{pathName === "/" && (
+			{isHome && (
 				<ScrollLink
 					to="home"
 					smooth={true}
@@ -121,31 +101,31 @@ const Section1 = () => {
 					className="absolute flex gap-2 justify-center sm:hidden w-[100vw] text-center right-0 top-32"
 				>
 					<ArrowUpIcon width={22} height={22} />
-					<p>Back to top</p>
+					<p>{fa ? "بازگشت به بالا" : "Back to top"}</p>
 				</ScrollLink>
 			)}
-			{pathName !== "/" && (
+			{!isHome && (
 				<>
 					<Link
-						href="/"
+						href={localPath("/", locale)}
 						className="absolute flex gap-2 justify-center sm:hidden w-[100dvw] text-center right-0 top-32"
 					>
-						<ArrowLeft width={22} height={22} />
-						<p>back to home</p>
+						<ArrowLeft width={22} height={22} className="rtl:rotate-180" />
+						<p>{fa ? "بازگشت به صفحهٔ اصلی" : "Back to home"}</p>
 					</Link>
 				</>
 			)}
 			<h2 className="absolute block sm:hidden w-[100vw] text-center right-0 top-48">
-				Need a fullstack developer?
+				{fa ? "به توسعه‌دهندهٔ فول‌استک نیاز دارید؟" : "Need a full-stack developer?"}
 			</h2>
 			<p className="absolute block sm:hidden w-[100vw] text-zinc-400 text-sm text-center right-0 top-56">
-				Give me a call.
+				{fa ? "با من تماس بگیرید." : "Give me a call."}
 			</p>
-			<Nav />
+			<Nav locale={locale} />
 			<div className=" -mt-6 sm:absolute sm:bottom-8 w-full text-zinc-400  text-sm text-center mx-auto">
-				<ThemeSwitcher className="" />
+				{!isHome && <LanguageSwitcher />}
 				<p className="hidden sm:block">
-					All rights reserved <br className="hidden sm:block" /> <Link href={"/"} className="hover:text-zinc-100 hover:text-zinc-700">Emjay Sepahi</Link> ©2025
+					{fa ? "تمام حقوق محفوظ است." : "All rights reserved."} <br className="hidden sm:block" /> <Link href={localPath("/", locale)} className="hover:text-zinc-100">{fa ? "محمدجواد سپاهی" : "Emjay Sepahi"}</Link> <bdi dir="ltr">©{fa ? "۲۰۲۶" : "2026"}</bdi>
 				</p>
 			</div>
 		</div>
@@ -153,7 +133,8 @@ const Section1 = () => {
 };
 
 
-const Nav = () => {
+const Nav = ({ locale }: { locale: Locale }) => {
+	const fa = locale === "fa";
 	return (
 		<div className="flex shrink-0 gap-20 mt-32">
 			<Script
@@ -193,11 +174,11 @@ const Nav = () => {
 									<PhoneCall size={20} />
 								</span>{" "}
 								<div className="z-10 flex flex-col items-center">
-									<span className="lg:text-xl font-medium duration-150 xl:text-3xl dark:text-zinc-200 dark:group-hover:text-white font-sans">
-										Emjay Sepahi
+									<span className="lg:text-xl font-medium duration-150 xl:text-3xl dark:text-zinc-200 dark:group-hover:text-white">
+										{fa ? "محمدجواد سپاهی" : "Emjay Sepahi"}
 									</span>
 									<span className="mt-4 text-sm text-center duration-1000 dark:text-zinc-400 dark:group-hover:text-zinc-200">
-										Call me
+										{fa ? "تماس تلفنی" : "Call me"}
 									</span>
 								</div>
 							</Link>
@@ -220,7 +201,7 @@ const Nav = () => {
 									</span>
 									<div className="z-10 flex flex-col items-center">
 										<span className="lg:text-sm font-medium duration-150 mt-6 dark:text-zinc-200 dark:group-hover:text-white font-sans">
-											{s.handle}
+											{fa ? s.handleFa : s.handle}
 										</span>
 									</div>
 								</Link>
@@ -244,11 +225,11 @@ const Nav = () => {
 								<Linkedin size={20} />
 							</span>{" "}
 							<div className="z-10 flex flex-col items-center">
-								<span className="lg:text-xl font-medium duration-150 xl:text-3xl dark:text-zinc-200 dark:group-hover:text-white font-sans">
-									LinkedIn
+								<span className="lg:text-xl font-medium duration-150 xl:text-3xl dark:text-zinc-200 dark:group-hover:text-white">
+									{fa ? "لینکدین" : "LinkedIn"}
 								</span>
 								<span className="mt-4 text-sm text-center duration-1000 dark:text-zinc-400 dark:group-hover:text-zinc-200">
-									Let's talk
+									{fa ? "گفت‌وگو در لینکدین" : "Let’s talk"}
 								</span>
 							</div>
 						</Link>

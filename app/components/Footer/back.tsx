@@ -1,8 +1,7 @@
 "use client"
 
 import { useEffect, useRef } from "react"
-import { useTheme } from "next-themes"
-import { ThemeProvider } from "@/app/theme-provider"
+import type { Locale } from "@/lib/locale"
 
 // Color palette - one color for each letter
 const LETTER_COLORS = {
@@ -21,9 +20,7 @@ const LETTER_COLORS = {
 
 const HIT_COLOR = "#292F36"
 const BACKGROUND_COLOR = "#191919ff"
-const BACKGROUND_COLOR_DARK = "#191919ff"
 const DEFAULT_PADDLE_COLOR = "#ddd"
-const DEFAULT_PADDLE_COLOR_DARK = "#292F36"
 const LETTER_SPACING = 1
 const WORD_SPACING = 3
 
@@ -177,8 +174,41 @@ interface Paddle {
     color: string
 }
 
-export function BackForFooter() {
-    const { theme } = useTheme()
+// Sample joined Persian glyphs from a single RTL text run. Sampling individual
+// characters would break their shaping and dotted joins.
+function drawPersianPixels(width: number, height: number): Pixel[] {
+    const mask = document.createElement("canvas")
+    mask.width = 120
+    mask.height = 42
+    const context = mask.getContext("2d", { willReadFrequently: true })
+    if (!context) return []
+    const cssFont = getComputedStyle(document.documentElement).getPropertyValue("--font-vazirmatn").trim()
+    const font = cssFont || "Tahoma, Arial, sans-serif"
+    context.textAlign = "center"
+    context.textBaseline = "alphabetic"
+    context.direction = "rtl"
+    context.fillStyle = "#fff"
+    context.font = `700 21px ${font}`
+    context.fillText("تماس با من", 60, 19, 110)
+    context.font = `600 11px ${font}`
+    context.fillText("در ارتباط باشیم", 60, 36, 110)
+    const rgba = context.getImageData(0, 0, mask.width, mask.height).data
+    const colors = ["#8760ac", "#5a8396", "#6252a3", "#9d5492", "#58758d"]
+    const size = Math.min(width * 0.96 / mask.width, height * 0.72 / mask.height, 9)
+    const left = (width - size * mask.width) / 2
+    const top = (height - size * mask.height) / 2
+    const pixels: Pixel[] = []
+    for (let y = 0; y < mask.height; y++) {
+        for (let x = 0; x < mask.width; x++) {
+            if (rgba[(y * mask.width + x) * 4 + 3] < 126) continue
+            const band = Math.min(4, Math.floor(x / 24))
+            pixels.push({ x: left + x * size, y: top + y * size, size, hit: false, color: colors[band], letter: String(band) })
+        }
+    }
+    return pixels
+}
+
+export function BackForFooter({ locale }: { locale: Locale }) {
     const canvasRef = useRef<HTMLCanvasElement>(null)
     const pixelsRef = useRef<Pixel[]>([])
     const ballRef = useRef<Ball>({ x: 0, y: 0, dx: 0, dy: 0, radius: 0, color: LETTER_COLORS.C })
@@ -191,11 +221,17 @@ export function BackForFooter() {
         if (!canvas) return
 
         const ctx = canvas.getContext("2d")
-        if (!ctx) return
+        const letterLayer = document.createElement("canvas")
+        const letterContext = letterLayer.getContext("2d")
+        if (!ctx || !letterContext) return
+        let paintLetters = true
 
         const resizeCanvas = () => {
             canvas.width = window.innerWidth
             canvas.height = window.innerHeight
+            letterLayer.width = canvas.width
+            letterLayer.height = canvas.height
+            paintLetters = true
             scaleRef.current = Math.min(canvas.width / 1000, canvas.height / 1000)
             initializeGame()
         }
@@ -311,6 +347,8 @@ export function BackForFooter() {
                 }
                 startY += wordIndex === 0 ? largeTextHeight + spaceBetweenLines : 0
             })
+
+            if (locale === "fa") pixelsRef.current = drawPersianPixels(canvas.width, canvas.height)
 
             // Initialize ball position near the top right corner
             const ballStartX = canvas.width * 0.9
@@ -429,6 +467,7 @@ export function BackForFooter() {
                     ball.y - ball.radius < pixel.y + pixel.size
                 ) {
                     pixel.hit = true
+                    paintLetters = true
                     // Change ball color to match the hit pixel's color
                     ball.color = pixel.color
                     lastHitLetterRef.current = pixel.letter
@@ -447,13 +486,17 @@ export function BackForFooter() {
         const drawGame = () => {
             if (!ctx) return
 
-            ctx.fillStyle = BACKGROUND_COLOR
-            ctx.fillRect(0, 0, canvas.width, canvas.height)
-
-            pixelsRef.current.forEach((pixel) => {
-                ctx.fillStyle = pixel.hit ? HIT_COLOR : pixel.color
-                ctx.fillRect(pixel.x, pixel.y, pixel.size, pixel.size)
-            })
+            // The lettering remains live: repaint the cached layer only when the ball hits it.
+            if (paintLetters) {
+                letterContext.fillStyle = BACKGROUND_COLOR
+                letterContext.fillRect(0, 0, canvas.width, canvas.height)
+                pixelsRef.current.forEach((pixel) => {
+                    letterContext.fillStyle = pixel.hit ? HIT_COLOR : pixel.color
+                    letterContext.fillRect(pixel.x, pixel.y, pixel.size, pixel.size)
+                })
+                paintLetters = false
+            }
+            ctx.drawImage(letterLayer, 0, 0)
 
             // Use the ball's current color
             ctx.fillStyle = ballRef.current.color
@@ -468,30 +511,43 @@ export function BackForFooter() {
             })
         }
 
+        let frame = 0
+        let live = true
+        const media = window.matchMedia("(prefers-reduced-motion: reduce)")
+        const paint = () => {
+            resizeCanvas()
+            drawGame()
+        }
         const gameLoop = () => {
             updateGame()
             drawGame()
-            requestAnimationFrame(gameLoop)
+            frame = requestAnimationFrame(gameLoop)
         }
-
-        resizeCanvas()
-        window.addEventListener("resize", resizeCanvas)
-        gameLoop()
+        const syncMotion = () => {
+            cancelAnimationFrame(frame)
+            paint()
+            if (!media.matches && !document.hidden) frame = requestAnimationFrame(gameLoop)
+        }
+        syncMotion()
+        window.addEventListener("resize", paint)
+        media.addEventListener("change", syncMotion)
+        document.addEventListener("visibilitychange", syncMotion)
+        if (locale === "fa") document.fonts.ready.then(() => { if (live) paint() })
 
         return () => {
-            window.removeEventListener("resize", resizeCanvas)
+            live = false
+            cancelAnimationFrame(frame)
+            window.removeEventListener("resize", paint)
+            media.removeEventListener("change", syncMotion)
+            document.removeEventListener("visibilitychange", syncMotion)
         }
-    }, [])
+    }, [locale])
 
-    return (
-        <ThemeProvider attribute="class" defaultTheme="system">
-            <canvas
-                ref={canvasRef}
-                className="fixed top-0 left-0 w-full h-full"
-                aria-label="Contact Me: Fullscreen Pong game with pixel text"
-            />
-        </ThemeProvider>
-    )
+    return <canvas
+        ref={canvasRef}
+        className="fixed top-0 left-0 w-full h-full"
+        aria-hidden="true"
+    />
 }
 
 export default BackForFooter

@@ -1,5 +1,7 @@
 "use client"
 
+import { useLocale } from "@/app/components/locale-provider"
+
 import { useState } from "react"
 import Image from "next/image"
 import LocalFont from "next/font/local"
@@ -10,6 +12,11 @@ const pixelFont = LocalFont({ src: "../../../../public/fonts/VT323-latin.woff2",
 const retroFont = LocalFont({ src: "../../../../public/fonts/PressStart2P-latin.woff2", weight: "400", display: "swap" })
 
 // Types
+// A lightweight local pixel motif for cards that do not have a portrait.
+const pixelPortrait = "data:image/svg+xml," + encodeURIComponent(
+    '<svg xmlns="http://www.w3.org/2000/svg" width="300" height="400" viewBox="0 0 30 40" shape-rendering="crispEdges"><rect width="30" height="40" fill="#120f23"/><path d="M0 5H30M0 13H30M0 21H30M0 29H30M0 37H30M5 0V40M13 0V40M21 0V40M29 0V40" stroke="#291739" stroke-width=".2"/><path d="M11 8H19V10H21V18H20V22H18V25H22V27H25V31H27V36H3V31H5V27H8V25H12V22H10V18H9V10H11Z" fill="#261b40"/><path d="M11 9H19V11H21V16H19V14H16V15H12V16H10V11H11ZM4 34H26V35H4Z" fill="#8254b5"/><path d="M12 17H14V18H12ZM17 17H19V18H17Z" fill="#f3a5c9"/><path d="M3 4H4V5H3ZM25 10H26V11H25ZM7 23H8V24H7ZM23 24H24V25H23ZM26 6H28V6.5H26Z" fill="#eb9170"/></svg>',
+)
+
 interface Character {
     id: number
     name: string
@@ -35,8 +42,8 @@ const initialCharacterData: Character[] = [
         id: 1,
         name: "Naruto Uzumaki",
         anime: "Naruto",
-        image: "/placeholder.svg?height=400&width=300",
-        backgroundImage: "/placeholder.svg?height=600&width=400",
+        image: pixelPortrait,
+        backgroundImage: pixelPortrait,
         powerLevel: 5,
         stats: {
             strength: 85,
@@ -54,8 +61,8 @@ const initialCharacterData: Character[] = [
         id: 2,
         name: "Mikasa Ackerman",
         anime: "Attack on Titan",
-        image: "/placeholder.svg?height=400&width=300",
-        backgroundImage: "/placeholder.svg?height=600&width=400",
+        image: pixelPortrait,
+        backgroundImage: pixelPortrait,
         powerLevel: 4,
         stats: {
             strength: 90,
@@ -73,8 +80,8 @@ const initialCharacterData: Character[] = [
         id: 3,
         name: "Goku",
         anime: "Dragon Ball",
-        image: "/placeholder.svg?height=400&width=300",
-        backgroundImage: "/placeholder.svg?height=600&width=400",
+        image: pixelPortrait,
+        backgroundImage: pixelPortrait,
         powerLevel: 5,
         stats: {
             strength: 100,
@@ -92,8 +99,8 @@ const initialCharacterData: Character[] = [
         id: 4,
         name: "Levi Ackerman",
         anime: "Attack on Titan",
-        image: "/placeholder.svg?height=400&width=300",
-        backgroundImage: "/placeholder.svg?height=600&width=400",
+        image: pixelPortrait,
+        backgroundImage: pixelPortrait,
         powerLevel: 5,
         stats: {
             strength: 95,
@@ -111,8 +118,8 @@ const initialCharacterData: Character[] = [
         id: 5,
         name: "Asuka Langley Soryu",
         anime: "Neon Genesis Evangelion",
-        image: "/placeholder.svg?height=400&width=300",
-        backgroundImage: "/placeholder.svg?height=600&width=400",
+        image: pixelPortrait,
+        backgroundImage: pixelPortrait,
         powerLevel: 3,
         stats: {
             strength: 70,
@@ -130,8 +137,8 @@ const initialCharacterData: Character[] = [
         id: 6,
         name: "Spike Spiegel",
         anime: "Cowboy Bebop",
-        image: "/placeholder.svg?height=400&width=300",
-        backgroundImage: "/placeholder.svg?height=600&width=400",
+        image: pixelPortrait,
+        backgroundImage: pixelPortrait,
         powerLevel: 3,
         stats: {
             strength: 80,
@@ -149,8 +156,8 @@ const initialCharacterData: Character[] = [
         id: 7,
         name: "Sailor Moon",
         anime: "Sailor Moon",
-        image: "/placeholder.svg?height=400&width=300",
-        backgroundImage: "/placeholder.svg?height=600&width=400",
+        image: pixelPortrait,
+        backgroundImage: pixelPortrait,
         powerLevel: 4,
         stats: {
             strength: 60,
@@ -168,8 +175,8 @@ const initialCharacterData: Character[] = [
         id: 8,
         name: "Edward Elric",
         anime: "Fullmetal Alchemist",
-        image: "/placeholder.svg?height=400&width=300",
-        backgroundImage: "/placeholder.svg?height=600&width=400",
+        image: pixelPortrait,
+        backgroundImage: pixelPortrait,
         powerLevel: 4,
         stats: {
             strength: 75,
@@ -264,7 +271,10 @@ const RANDOM_QUOTES = [
 
 // Main App Component
 export default function RetroAnimeCards() {
-    const [isDarkMode, setIsDarkMode] = useState(true)
+  const locale = useLocale()
+  const tr = (en: string, fa: string) => locale === "fa" ? fa : en
+
+    const isDarkMode = true
     const [characters, setCharacters] = useState<Character[]>(initialCharacterData)
     const [selectedAnime, setSelectedAnime] = useState<string | null>(null)
     const [isModalOpen, setIsModalOpen] = useState(false)
@@ -274,8 +284,8 @@ export default function RetroAnimeCards() {
     const [newCharacter, setNewCharacter] = useState<Partial<Character>>({
         name: "",
         anime: "",
-        image: "/placeholder.svg?height=400&width=300",
-        backgroundImage: "/placeholder.svg?height=600&width=400",
+        image: pixelPortrait,
+        backgroundImage: pixelPortrait,
         powerLevel: 3,
         stats: {
             strength: 50,
@@ -363,8 +373,8 @@ export default function RetroAnimeCards() {
         setNewCharacter({
             name: `${firstName} ${lastName}`,
             anime,
-            image: "/placeholder.svg?height=400&width=300",
-            backgroundImage: "/placeholder.svg?height=600&width=400",
+            image: pixelPortrait,
+            backgroundImage: pixelPortrait,
             powerLevel: Math.floor(Math.random() * 5) + 1,
             stats: {
                 strength: Math.floor(Math.random() * 70) + 30,
@@ -395,8 +405,8 @@ export default function RetroAnimeCards() {
             setNewCharacter({
                 name: "",
                 anime: "",
-                image: "/placeholder.svg?height=400&width=300",
-                backgroundImage: "/placeholder.svg?height=600&width=400",
+                image: pixelPortrait,
+                backgroundImage: pixelPortrait,
                 powerLevel: 3,
                 stats: {
                     strength: 50,
@@ -446,7 +456,7 @@ export default function RetroAnimeCards() {
 
                         <div className="relative h-[250px] overflow-hidden">
                             <Image
-                                src={character.image || "/placeholder.svg"}
+                                src={character.image || pixelPortrait}
                                 alt={character.name}
                                 width={400}
                                 height={250}
@@ -459,13 +469,13 @@ export default function RetroAnimeCards() {
                             <div className="absolute bottom-0 left-0 w-full p-4">
                                 <h3
                                     className={`text-xl font-bold ${isDarkMode ? "text-pink-300" : "text-purple-700"} retro-text-shadow`}
-                                    style={{ fontFamily: pixelFont.style.fontFamily }}
+                                    style={{ fontFamily: locale === "fa" ? "var(--font-vazirmatn), sans-serif" : pixelFont.style.fontFamily }}
                                 >
                                     {character.name}
                                 </h3>
                                 <p
                                     className={`text-sm ${isDarkMode ? "text-blue-300" : "text-blue-600"} font-medium`}
-                                    style={{ fontFamily: pixelFont.style.fontFamily }}
+                                    style={{ fontFamily: locale === "fa" ? "var(--font-vazirmatn), sans-serif" : pixelFont.style.fontFamily }}
                                 >
                                     {character.anime}
                                 </p>
@@ -476,9 +486,9 @@ export default function RetroAnimeCards() {
                             <div className="flex items-center justify-between">
                                 <span
                                     className={`${isDarkMode ? "text-gray-300" : "text-gray-700"} text-sm`}
-                                    style={{ fontFamily: pixelFont.style.fontFamily }}
+                                    style={{ fontFamily: locale === "fa" ? "var(--font-vazirmatn), sans-serif" : pixelFont.style.fontFamily }}
                                 >
-                                    Power Level
+                                    {tr("Power Level", "سطح قدرت")}
                                 </span>
                                 <div className="flex">
                                     {Array.from({ length: 5 }).map((_, i) => (
@@ -502,13 +512,13 @@ export default function RetroAnimeCards() {
                                     <div className="flex justify-between text-xs">
                                         <span
                                             className={`${isDarkMode ? "text-gray-300" : "text-gray-700"} capitalize`}
-                                            style={{ fontFamily: pixelFont.style.fontFamily }}
+                                            style={{ fontFamily: locale === "fa" ? "var(--font-vazirmatn), sans-serif" : pixelFont.style.fontFamily }}
                                         >
                                             {stat}
                                         </span>
                                         <span
                                             className={`${isDarkMode ? "text-white" : "text-black"} font-medium`}
-                                            style={{ fontFamily: pixelFont.style.fontFamily }}
+                                            style={{ fontFamily: locale === "fa" ? "var(--font-vazirmatn), sans-serif" : pixelFont.style.fontFamily }}
                                         >
                                             {value}/100
                                         </span>
@@ -523,9 +533,9 @@ export default function RetroAnimeCards() {
                         <div
                             className={`absolute bottom-3 right-3 flex items-center text-xs ${isDarkMode ? "text-yellow-300" : "text-yellow-600"
                                 } blink`}
-                            style={{ fontFamily: pixelFont.style.fontFamily }}
+                            style={{ fontFamily: locale === "fa" ? "var(--font-vazirmatn), sans-serif" : pixelFont.style.fontFamily }}
                         >
-                            <span>PRESS TO FLIP</span>
+                            <span>{tr("PRESS TO FLIP", "برای برگرداندن کارت بزنید")}</span>
                         </div>
                     </div>
 
@@ -546,7 +556,7 @@ export default function RetroAnimeCards() {
                                         }`}
                                 >
                                     <Image
-                                        src={character.image || "/placeholder.svg"}
+                                        src={character.image || pixelPortrait}
                                         alt={character.name}
                                         width={64}
                                         height={64}
@@ -557,13 +567,13 @@ export default function RetroAnimeCards() {
                                     <h3
                                         className={`text-xl font-bold ${isDarkMode ? "text-pink-300" : "text-purple-700"
                                             } retro-text-shadow`}
-                                        style={{ fontFamily: pixelFont.style.fontFamily }}
+                                        style={{ fontFamily: locale === "fa" ? "var(--font-vazirmatn), sans-serif" : pixelFont.style.fontFamily }}
                                     >
                                         {character.name}
                                     </h3>
                                     <p
                                         className={`text-sm ${isDarkMode ? "text-blue-300" : "text-blue-600"} font-medium`}
-                                        style={{ fontFamily: pixelFont.style.fontFamily }}
+                                        style={{ fontFamily: locale === "fa" ? "var(--font-vazirmatn), sans-serif" : pixelFont.style.fontFamily }}
                                     >
                                         {character.anime}
                                     </p>
@@ -574,7 +584,7 @@ export default function RetroAnimeCards() {
                                 className={`flex-1 overflow-y-auto ${isDarkMode ? "text-gray-300" : "text-gray-700"
                                     } space-y-4 pr-2 custom-scrollbar`}
                             >
-                                <p className="text-sm leading-relaxed" style={{ fontFamily: pixelFont.style.fontFamily }}>
+                                <p className="text-sm leading-relaxed" style={{ fontFamily: locale === "fa" ? "var(--font-vazirmatn), sans-serif" : pixelFont.style.fontFamily }}>
                                     {character.description}
                                 </p>
 
@@ -582,13 +592,13 @@ export default function RetroAnimeCards() {
                                     <div>
                                         <h4
                                             className={`${isDarkMode ? "text-yellow-300" : "text-yellow-600"} font-medium mb-2`}
-                                            style={{ fontFamily: pixelFont.style.fontFamily }}
+                                            style={{ fontFamily: locale === "fa" ? "var(--font-vazirmatn), sans-serif" : pixelFont.style.fontFamily }}
                                         >
-                                            Special Abilities
+                                            {tr("Special Abilities", "توانایی‌های ویژه")}
                                         </h4>
                                         <ul className="list-disc list-inside space-y-1">
                                             {character.abilities.map((ability, index) => (
-                                                <li key={index} className="text-sm" style={{ fontFamily: pixelFont.style.fontFamily }}>
+                                                <li key={index} className="text-sm" style={{ fontFamily: locale === "fa" ? "var(--font-vazirmatn), sans-serif" : pixelFont.style.fontFamily }}>
                                                     {ability}
                                                 </li>
                                             ))}
@@ -600,7 +610,7 @@ export default function RetroAnimeCards() {
                             <div className={`mt-4 pt-4 border-t ${isDarkMode ? "border-gray-700" : "border-gray-300"}`}>
                                 <p
                                     className={`text-xs ${isDarkMode ? "text-green-300" : "text-green-600"} italic`}
-                                    style={{ fontFamily: pixelFont.style.fontFamily }}
+                                    style={{ fontFamily: locale === "fa" ? "var(--font-vazirmatn), sans-serif" : pixelFont.style.fontFamily }}
                                 >
                                     {character.quote}
                                 </p>
@@ -610,9 +620,9 @@ export default function RetroAnimeCards() {
                         <div
                             className={`absolute bottom-3 right-3 flex items-center text-xs ${isDarkMode ? "text-yellow-300" : "text-yellow-600"
                                 } blink`}
-                            style={{ fontFamily: pixelFont.style.fontFamily }}
+                            style={{ fontFamily: locale === "fa" ? "var(--font-vazirmatn), sans-serif" : pixelFont.style.fontFamily }}
                         >
-                            <span>PRESS TO FLIP BACK</span>
+                            <span>{tr("PRESS TO FLIP BACK", "برای دیدن روی کارت بزنید")}</span>
                         </div>
                     </div>
                 </motion.div>
@@ -641,9 +651,9 @@ export default function RetroAnimeCards() {
                         <h2
                             className={`text-2xl font-bold text-center ${isDarkMode ? "text-pink-300" : "text-purple-700"
                                 } retro-text-shadow`}
-                            style={{ fontFamily: retroFont.style.fontFamily }}
+                            style={{ fontFamily: locale === "fa" ? "var(--font-vazirmatn), sans-serif" : retroFont.style.fontFamily }}
                         >
-                            CREATE NEW CHARACTER
+                            {tr("CREATE NEW CHARACTER", "ساخت شخصیت تازه")}
                         </h2>
                     </div>
 
@@ -658,9 +668,9 @@ export default function RetroAnimeCards() {
                                     : "bg-gray-200 text-gray-600"
                                 }`}
                             onClick={() => setActiveTab("create")}
-                            style={{ fontFamily: pixelFont.style.fontFamily }}
+                            style={{ fontFamily: locale === "fa" ? "var(--font-vazirmatn), sans-serif" : pixelFont.style.fontFamily }}
                         >
-                            CREATE CHARACTER
+                            {tr("CREATE CHARACTER", "ساخت شخصیت")}
                         </button>
                         <button
                             className={`flex-1 py-2 px-4 ${activeTab === "preview"
@@ -672,9 +682,9 @@ export default function RetroAnimeCards() {
                                     : "bg-gray-200 text-gray-600"
                                 }`}
                             onClick={() => setActiveTab("preview")}
-                            style={{ fontFamily: pixelFont.style.fontFamily }}
+                            style={{ fontFamily: locale === "fa" ? "var(--font-vazirmatn), sans-serif" : pixelFont.style.fontFamily }}
                         >
-                            PREVIEW CARD
+                            {tr("PREVIEW CARD", "پیش‌نمایش کارت")}
                         </button>
                     </div>
 
@@ -685,9 +695,9 @@ export default function RetroAnimeCards() {
                                     <div className="flex justify-between">
                                         <h3
                                             className={`text-lg font-medium mb-2 ${isDarkMode ? "text-pink-300" : "text-purple-700"}`}
-                                            style={{ fontFamily: pixelFont.style.fontFamily }}
+                                            style={{ fontFamily: locale === "fa" ? "var(--font-vazirmatn), sans-serif" : pixelFont.style.fontFamily }}
                                         >
-                                            CHARACTER DETAILS
+                                            {tr("CHARACTER DETAILS", "جزئیات شخصیت")}
                                         </h3>
                                         <button
                                             onClick={generateRandomCharacter}
@@ -697,50 +707,50 @@ export default function RetroAnimeCards() {
                                                     : "bg-blue-200 text-blue-700 border-blue-500"
                                                 } 
                                 border-2`}
-                                            style={{ fontFamily: pixelFont.style.fontFamily }}
+                                            style={{ fontFamily: locale === "fa" ? "var(--font-vazirmatn), sans-serif" : pixelFont.style.fontFamily }}
                                         >
-                                            RANDOM
+                                            {tr("RANDOM", "تصادفی")}
                                         </button>
                                     </div>
 
                                     <div className="space-y-2">
                                         <label
                                             className={`text-sm font-medium ${isDarkMode ? "text-gray-300" : "text-gray-700"}`}
-                                            style={{ fontFamily: pixelFont.style.fontFamily }}
+                                            style={{ fontFamily: locale === "fa" ? "var(--font-vazirmatn), sans-serif" : pixelFont.style.fontFamily }}
                                         >
-                                            Name
+                                            {tr("Name", "نام")}
                                         </label>
                                         <input
                                             value={newCharacter.name}
                                             onChange={(e) => handleChange("name", e.target.value)}
-                                            placeholder="Character name"
+                                            placeholder={tr("Character name", "نام شخصیت")}
                                             className={`w-full px-3 py-2 ${isDarkMode ? "bg-gray-800 text-white border-gray-600" : "bg-white text-gray-900 border-gray-300"
                                                 } border-2`}
-                                            style={{ fontFamily: pixelFont.style.fontFamily }}
+                                            style={{ fontFamily: locale === "fa" ? "var(--font-vazirmatn), sans-serif" : pixelFont.style.fontFamily }}
                                         />
                                     </div>
 
                                     <div className="space-y-2">
                                         <label
                                             className={`text-sm font-medium ${isDarkMode ? "text-gray-300" : "text-gray-700"}`}
-                                            style={{ fontFamily: pixelFont.style.fontFamily }}
+                                            style={{ fontFamily: locale === "fa" ? "var(--font-vazirmatn), sans-serif" : pixelFont.style.fontFamily }}
                                         >
-                                            Anime Series
+                                            {tr("Anime Series", "مجموعهٔ انیمه")}
                                         </label>
                                         <input
                                             value={newCharacter.anime}
                                             onChange={(e) => handleChange("anime", e.target.value)}
-                                            placeholder="Anime series"
+                                            placeholder={tr("Anime series", "مجموعهٔ انیمه")}
                                             className={`w-full px-3 py-2 ${isDarkMode ? "bg-gray-800 text-white border-gray-600" : "bg-white text-gray-900 border-gray-300"
                                                 } border-2`}
-                                            style={{ fontFamily: pixelFont.style.fontFamily }}
+                                            style={{ fontFamily: locale === "fa" ? "var(--font-vazirmatn), sans-serif" : pixelFont.style.fontFamily }}
                                         />
                                     </div>
 
                                     <div className="space-y-2">
                                         <label
                                             className={`text-sm font-medium ${isDarkMode ? "text-gray-300" : "text-gray-700"}`}
-                                            style={{ fontFamily: pixelFont.style.fontFamily }}
+                                            style={{ fontFamily: locale === "fa" ? "var(--font-vazirmatn), sans-serif" : pixelFont.style.fontFamily }}
                                         >
                                             Power Level (1-5)
                                         </label>
@@ -767,34 +777,34 @@ export default function RetroAnimeCards() {
                                     <div className="space-y-2">
                                         <label
                                             className={`text-sm font-medium ${isDarkMode ? "text-gray-300" : "text-gray-700"}`}
-                                            style={{ fontFamily: pixelFont.style.fontFamily }}
+                                            style={{ fontFamily: locale === "fa" ? "var(--font-vazirmatn), sans-serif" : pixelFont.style.fontFamily }}
                                         >
-                                            Description
+                                            {tr("Description", "توضیحات")}
                                         </label>
                                         <textarea
                                             value={newCharacter.description}
                                             onChange={(e) => handleChange("description", e.target.value)}
-                                            placeholder="Character description"
+                                            placeholder={tr("Character description", "توضیح شخصیت")}
                                             className={`w-full px-3 py-2 min-h-[100px] ${isDarkMode ? "bg-gray-800 text-white border-gray-600" : "bg-white text-gray-900 border-gray-300"
                                                 } border-2`}
-                                            style={{ fontFamily: pixelFont.style.fontFamily }}
+                                            style={{ fontFamily: locale === "fa" ? "var(--font-vazirmatn), sans-serif" : pixelFont.style.fontFamily }}
                                         />
                                     </div>
 
                                     <div className="space-y-2">
                                         <label
                                             className={`text-sm font-medium ${isDarkMode ? "text-gray-300" : "text-gray-700"}`}
-                                            style={{ fontFamily: pixelFont.style.fontFamily }}
+                                            style={{ fontFamily: locale === "fa" ? "var(--font-vazirmatn), sans-serif" : pixelFont.style.fontFamily }}
                                         >
-                                            Quote
+                                            {tr("Quote", "نقل‌قول")}
                                         </label>
                                         <textarea
                                             value={newCharacter.quote}
                                             onChange={(e) => handleChange("quote", e.target.value)}
-                                            placeholder="Character's memorable quote"
+                                            placeholder={tr("Character's memorable quote", "نقل‌قول به‌یادماندنی شخصیت")}
                                             className={`w-full px-3 py-2 min-h-[60px] ${isDarkMode ? "bg-gray-800 text-white border-gray-600" : "bg-white text-gray-900 border-gray-300"
                                                 } border-2`}
-                                            style={{ fontFamily: pixelFont.style.fontFamily }}
+                                            style={{ fontFamily: locale === "fa" ? "var(--font-vazirmatn), sans-serif" : pixelFont.style.fontFamily }}
                                         />
                                     </div>
                                 </div>
@@ -802,9 +812,9 @@ export default function RetroAnimeCards() {
                                 <div className="space-y-4">
                                     <h3
                                         className={`text-lg font-medium mb-2 ${isDarkMode ? "text-pink-300" : "text-purple-700"}`}
-                                        style={{ fontFamily: pixelFont.style.fontFamily }}
+                                        style={{ fontFamily: locale === "fa" ? "var(--font-vazirmatn), sans-serif" : pixelFont.style.fontFamily }}
                                     >
-                                        CHARACTER STATS
+                                        {tr("CHARACTER STATS", "شاخص‌های شخصیت")}
                                     </h3>
 
                                     {Object.entries(newCharacter.stats || {}).map(([stat, value]) => (
@@ -812,13 +822,13 @@ export default function RetroAnimeCards() {
                                             <div className="flex justify-between">
                                                 <label
                                                     className={`text-sm font-medium capitalize ${isDarkMode ? "text-gray-300" : "text-gray-700"}`}
-                                                    style={{ fontFamily: pixelFont.style.fontFamily }}
+                                                    style={{ fontFamily: locale === "fa" ? "var(--font-vazirmatn), sans-serif" : pixelFont.style.fontFamily }}
                                                 >
                                                     {stat}
                                                 </label>
                                                 <span
                                                     className={`text-sm ${isDarkMode ? "text-gray-400" : "text-gray-500"}`}
-                                                    style={{ fontFamily: pixelFont.style.fontFamily }}
+                                                    style={{ fontFamily: locale === "fa" ? "var(--font-vazirmatn), sans-serif" : pixelFont.style.fontFamily }}
                                                 >
                                                     {value}/100
                                                 </span>
@@ -842,9 +852,9 @@ export default function RetroAnimeCards() {
                                         <div className="flex justify-between items-center">
                                             <label
                                                 className={`text-sm font-medium ${isDarkMode ? "text-gray-300" : "text-gray-700"}`}
-                                                style={{ fontFamily: pixelFont.style.fontFamily }}
+                                                style={{ fontFamily: locale === "fa" ? "var(--font-vazirmatn), sans-serif" : pixelFont.style.fontFamily }}
                                             >
-                                                Special Abilities
+                                                {tr("Special Abilities", "توانایی‌های ویژه")}
                                             </label>
                                             <button
                                                 onClick={addAbility}
@@ -854,9 +864,9 @@ export default function RetroAnimeCards() {
                                                         : "bg-green-200 text-green-700 border-green-500"
                                                     } 
                                   border-2`}
-                                                style={{ fontFamily: pixelFont.style.fontFamily }}
+                                                style={{ fontFamily: locale === "fa" ? "var(--font-vazirmatn), sans-serif" : pixelFont.style.fontFamily }}
                                             >
-                                                ADD ABILITY
+                                                {tr("ADD ABILITY", "افزودن توانایی")}
                                             </button>
                                         </div>
 
@@ -865,12 +875,12 @@ export default function RetroAnimeCards() {
                                                 <input
                                                     value={ability}
                                                     onChange={(e) => handleAbilityChange(index, e.target.value)}
-                                                    placeholder={`Ability ${index + 1}`}
+                                                    placeholder={tr(`Ability ${index + 1}`, `توانایی ${index + 1}`)}
                                                     className={`flex-1 px-3 py-2 ${isDarkMode
                                                         ? "bg-gray-800 text-white border-gray-600"
                                                         : "bg-white text-gray-900 border-gray-300"
                                                         } border-2`}
-                                                    style={{ fontFamily: pixelFont.style.fontFamily }}
+                                                    style={{ fontFamily: locale === "fa" ? "var(--font-vazirmatn), sans-serif" : pixelFont.style.fontFamily }}
                                                 />
                                                 <button
                                                     onClick={() => removeAbility(index)}
@@ -901,9 +911,9 @@ export default function RetroAnimeCards() {
                             onClick={() => setIsModalOpen(false)}
                             className={`px-4 py-2 ${isDarkMode ? "bg-gray-700 text-gray-300 border-gray-500" : "bg-gray-300 text-gray-700 border-gray-400"
                                 } border-2`}
-                            style={{ fontFamily: pixelFont.style.fontFamily }}
+                            style={{ fontFamily: locale === "fa" ? "var(--font-vazirmatn), sans-serif" : pixelFont.style.fontFamily }}
                         >
-                            CANCEL
+                            {tr("CANCEL", "انصراف")}
                         </button>
                         <button
                             onClick={addCharacter}
@@ -914,9 +924,9 @@ export default function RetroAnimeCards() {
                                     : "bg-purple-200 text-purple-700 border-purple-500"
                                 : "bg-gray-700 text-gray-400 border-gray-600 opacity-50 cursor-not-allowed"
                                 } border-2`}
-                            style={{ fontFamily: pixelFont.style.fontFamily }}
+                            style={{ fontFamily: locale === "fa" ? "var(--font-vazirmatn), sans-serif" : pixelFont.style.fontFamily }}
                         >
-                            ADD CHARACTER
+                            {tr("ADD CHARACTER", "افزودن شخصیت")}
                         </button>
                     </div>
                 </div>
@@ -929,24 +939,15 @@ export default function RetroAnimeCards() {
         <div
             className={`min-h-screen ${isDarkMode ? "bg-gray-950" : "bg-gray-200"} retro-grid transition-colors duration-300`}
         >
-            {/* Theme toggle */}
-            <button
-                onClick={() => setIsDarkMode(!isDarkMode)}
-                className={`fixed top-4 right-4 z-50 p-2 ${isDarkMode ? "bg-yellow-400 text-black" : "bg-indigo-900 text-white"
-                    } border-2 border-gray-600`}
-                aria-label="Toggle theme"
-            >
-                {isDarkMode ? "LIGHT" : "DARK"}
-            </button>
 
             <div className="max-w-7xl mx-auto px-4 py-12">
-                <h1
+                <h2
                     className={`text-4xl md:text-6xl font-bold text-center mb-8 ${isDarkMode ? "text-pink-300" : "text-purple-700"
                         } retro-text-shadow`}
-                    style={{ fontFamily: retroFont.style.fontFamily }}
+                    style={{ fontFamily: locale === "fa" ? "var(--font-vazirmatn), sans-serif" : retroFont.style.fontFamily }}
                 >
-                    RETRO ANIME CARDS
-                </h1>
+                    {tr("RETRO ANIME CARDS", "کارت‌های رتروی انیمه")}
+                </h2>
 
                 <div className="space-y-8">
                     <div className="flex flex-wrap justify-center gap-3 mb-8">
@@ -960,9 +961,9 @@ export default function RetroAnimeCards() {
                                     ? "bg-gray-800 text-gray-300 border-gray-600"
                                     : "bg-gray-300 text-gray-700 border-gray-400"
                                 } border-2`}
-                            style={{ fontFamily: pixelFont.style.fontFamily }}
+                            style={{ fontFamily: locale === "fa" ? "var(--font-vazirmatn), sans-serif" : pixelFont.style.fontFamily }}
                         >
-                            ALL
+                            {tr("ALL", "همه")}
                         </button>
                         {animeList.map((anime) => (
                             <button
@@ -976,7 +977,7 @@ export default function RetroAnimeCards() {
                                         ? "bg-gray-800 text-gray-300 border-gray-600"
                                         : "bg-gray-300 text-gray-700 border-gray-400"
                                     } border-2`}
-                                style={{ fontFamily: pixelFont.style.fontFamily }}
+                                style={{ fontFamily: locale === "fa" ? "var(--font-vazirmatn), sans-serif" : pixelFont.style.fontFamily }}
                             >
                                 {anime}
                             </button>
@@ -995,7 +996,7 @@ export default function RetroAnimeCards() {
                     onClick={() => setIsModalOpen(true)}
                     className={`fixed bottom-6 right-6 z-50 w-14 h-14 flex items-center justify-center ${isDarkMode ? "bg-pink-900 text-pink-300 border-pink-500" : "bg-purple-200 text-purple-700 border-purple-500"
                         } border-4 retro-shadow`}
-                    style={{ fontFamily: retroFont.style.fontFamily }}
+                    style={{ fontFamily: locale === "fa" ? "var(--font-vazirmatn), sans-serif" : retroFont.style.fontFamily }}
                 >
                     +
                 </button>

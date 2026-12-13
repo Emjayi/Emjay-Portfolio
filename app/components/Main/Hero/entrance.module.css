@@ -1,0 +1,27 @@
+@media (prefers-reduced-motion: no-preference) {
+    .fade {
+        animation: hero-fade .6s cubic-bezier(.2,.8,.2,1) both;
+    }
+    .title {
+        animation: hero-title .78s cubic-bezier(.17,.79,.24,1) both;
+    }
+    .subtle {
+        animation: hero-fade .65s .13s cubic-bezier(.2,.8,.2,1) both;
+    }
+}
+
+@keyframes hero-fade {
+    from { opacity: .46; }
+    to { opacity: 1; }
+}
+
+@keyframes hero-title {
+    from { opacity: .3; clip-path: inset(14% 0 42%); }
+    to { opacity: 1; clip-path: inset(0); }
+}
+
+.particleCanvas {
+    /* Keep this decorative raster to one viewport and out of hit testing. */
+    pointer-events: none;
+    contain: strict;
+}

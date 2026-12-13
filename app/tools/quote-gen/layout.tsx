@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 import { toolMetadata } from "../_components/tool-metadata";
 
-export const metadata = toolMetadata("quote-gen");
+export function generateMetadata() { return toolMetadata("quote-gen"); }
 
 export default function Layout({ children }: { children: ReactNode }) {
   return children;

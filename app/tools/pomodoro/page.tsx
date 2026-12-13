@@ -1,9 +1,11 @@
 "use client";
 
+import { useToolLocale } from "../_components/tool-locale";
 import { useState, useEffect } from "react";
 import { Button } from "@/app/components/ui/button";
 
 const PomodoroTimer = () => {
+  const { t } = useToolLocale();
 	const [time, setTime] = useState<number>(1500); // 25 minutes
 	const [isActive, setIsActive] = useState<boolean>(false);
 
@@ -34,11 +36,11 @@ const PomodoroTimer = () => {
 
 	return (
 		<div className="p-6 text-center">
-			<div className="text-6xl mb-4">{formatTime(time)}</div>
-			<Button onClick={() => setIsActive(!isActive)} className="mr-2">
-				{isActive ? "Pause" : "Start"}
+			<div className="text-6xl mb-4"><bdi dir="ltr">{formatTime(time)}</bdi></div>
+			<Button onClick={() => setIsActive(!isActive)} className="me-2">
+				{isActive ? t("Pause", "مکث") : t("Start", "شروع")}
 			</Button>
-			<Button onClick={resetTimer}>Reset</Button>
+			<Button onClick={resetTimer}>{t("Reset", "بازنشانی")}</Button>
 		</div>
 	);
 };

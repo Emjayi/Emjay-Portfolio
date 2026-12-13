@@ -258,3 +258,29 @@
         scrollbar-width: none;
       }
     }
+
+/* The portfolio ships in a single dark color scheme. */
+html { color-scheme: dark; }
+html[lang="fa"] body {
+  --font-calsans: var(--font-vazirmatn);
+  --font-inter: var(--font-vazirmatn);
+  font-family: var(--font-vazirmatn), system-ui, sans-serif;
+}
+.portfolio-language-switch {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: .45rem;
+  min-height: 44px;
+  padding-inline: .8rem;
+  border: 1px solid rgb(255 255 255 / 14%);
+  border-radius: 999px;
+  color: #f2eefb;
+  background: #1b1922;
+  font-size: .85rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.portfolio-language-switch:hover { background: #262230; }
+.portfolio-language-switch:focus-visible { outline: 2px solid #c4acff; outline-offset: 3px; }
+.portfolio-language-switch [lang="fa"] { font-family: var(--font-vazirmatn), sans-serif; }

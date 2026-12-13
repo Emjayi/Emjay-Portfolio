@@ -1,5 +1,14 @@
 /** @type {import('next').NextConfig} */
 const nextConfig = {
+  // Both editorial collections are used by standalone server builds, including Persian deep links.
+  experimental: {
+    outputFileTracingIncludes: {
+      "/blog": ["./app/_posts/**/*.md", "./app/_posts-fa/**/*.md"],
+      "/blog/*": ["./app/_posts/**/*.md", "./app/_posts-fa/**/*.md"],
+      "/fa/blog": ["./app/_posts/**/*.md", "./app/_posts-fa/**/*.md"],
+      "/fa/blog/*": ["./app/_posts/**/*.md", "./app/_posts-fa/**/*.md"],
+    },
+  },
 	eslint: {
 		ignoreDuringBuilds: true,
 	},

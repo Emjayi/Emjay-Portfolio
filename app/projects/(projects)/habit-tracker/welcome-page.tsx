@@ -1,5 +1,7 @@
 "use client";
 
+import { useLocale } from "@/app/components/locale-provider"
+
 import { useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { Check, ChevronLeft, ChevronRight, X } from "lucide-react";
@@ -11,33 +13,36 @@ interface WelcomePageProps {
 }
 
 export default function WelcomePage({ onComplete }: WelcomePageProps) {
+  const locale = useLocale()
+  const tr = (en: string, fa: string) => locale === "fa" ? fa : en
+
 	const [currentStep, setCurrentStep] = useState(0);
 	const [userName, setUserName] = useState("");
 	const [isExiting, setIsExiting] = useState(false);
 
 	const steps = [
 		{
-			title: "Welcome to Habit Tracker",
+			title: tr("Welcome to Habit Tracker", "به پیگیری عادت‌ها خوش آمدید"),
 			description:
-				"Track your daily habits and build consistency with our simple, beautiful tracker.",
+				tr("Track your daily habits and build consistency with our simple, beautiful tracker.", "عادت‌های روزانه را دنبال کنید و تداوم بسازید."),
 			image: "welcome",
 		},
 		{
-			title: "Track Your Habits",
+			title: tr("Track Your Habits", "عادت‌ها را دنبال کنید"),
 			description:
-				"Toggle habits complete, see your progress, and build streaks day by day.",
+				tr("Toggle habits complete, see your progress, and build streaks day by day.", "عادت‌های انجام‌شده را علامت بزنید و پیشرفت روزانه را ببینید."),
 			image: "habits",
 		},
 		{
-			title: "View Your Progress",
+			title: tr("View Your Progress", "پیشرفت‌تان را ببینید"),
 			description:
-				"See detailed statistics and track your improvement over time.",
+				tr("See detailed statistics and track your improvement over time.", "آمار دقیق را ببینید و بهبودتان را در طول زمان دنبال کنید."),
 			image: "stats",
 		},
 		{
-			title: "Personalize Your Experience",
+			title: tr("Personalize Your Experience", "تجربه را شخصی کنید"),
 			description:
-				"Enter your name to personalize your habit tracking journey.",
+				tr("Enter your name to personalize your habit tracking journey.", "برای شخصی‌سازی تجربه، نام‌تان را وارد کنید."),
 			image: "personalize",
 			isNameInput: true,
 		},
@@ -87,7 +92,7 @@ export default function WelcomePage({ onComplete }: WelcomePageProps) {
 					initial={{ opacity: 0 }}
 					animate={{ opacity: 1 }}
 					exit={{ opacity: 0 }}
-					className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-sm"
+					className="fixed inset-0 z-50 flex items-center justify-center bg-black/75"
 				>
 					<motion.div
 						initial={{ scale: 0.9, opacity: 0 }}
@@ -142,14 +147,15 @@ export default function WelcomePage({ onComplete }: WelcomePageProps) {
 										htmlFor="userName"
 										className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2"
 									>
-										Your Name (Optional)
+										{tr("Your Name (Optional)", "نام شما (اختیاری)")}
 									</label>
 									<input
 										type="text"
 										id="userName"
 										value={userName}
+                                        dir="auto"
 										onChange={(e) => setUserName(e.target.value)}
-										placeholder="Enter your name"
+										placeholder={tr("Enter your name", "نام خود را وارد کنید")}
 										className="w-full p-3 rounded-lg border border-gray-200 dark:border-gray-700 focus:outline-none focus:ring-2 focus:ring-blue-500 bg-white dark:bg-gray-700 text-gray-900 dark:text-white"
 									/>
 								</div>
@@ -167,8 +173,8 @@ export default function WelcomePage({ onComplete }: WelcomePageProps) {
 											: "text-gray-600 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700",
 									)}
 								>
-									<ChevronLeft size={20} />
-									<span className="ml-1">Back</span>
+									<ChevronLeft size={20} className="rtl:rotate-180" />
+									<span className="ms-1">{tr("Back", "بازگشت")}</span>
 								</button>
 
 								<button
@@ -177,13 +183,13 @@ export default function WelcomePage({ onComplete }: WelcomePageProps) {
 								>
 									{currentStep === steps.length - 1 ? (
 										<>
-											<span>Get Started</span>
-											<Check size={18} className="ml-1" />
+											<span>{tr("Get Started", "شروع")}</span>
+											<Check size={18} className="ms-1" />
 										</>
 									) : (
 										<>
-											<span>Next</span>
-											<ChevronRight size={20} className="ml-1" />
+											<span>{tr("Next", "بعدی")}</span>
+											<ChevronRight size={20} className="ms-1 rtl:rotate-180" />
 										</>
 									)}
 								</button>

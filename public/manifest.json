@@ -4,7 +4,7 @@
     "description": "Full-stack developer and designer specializing in modern web applications, interactive experiences, and creative digital solutions.",
     "start_url": "/",
     "display": "standalone",
-    "background_color": "#ffffff",
+    "background_color": "#000000",
     "theme_color": "#000000",
     "icons": [
         {
