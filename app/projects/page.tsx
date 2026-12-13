@@ -16,7 +16,7 @@ export function generateMetadata() {
   return seo({
     locale, title: locale === "fa" ? "پروژه‌ها و مطالعات موردی" : "Projects & Case Studies",
     description: locale === "fa"
-      ? "گزیدهٔ پروژه‌های طراحی محصول و توسعهٔ فول‌استک امجی سپاهی، از سامانه‌های مدیریت کسب‌وکار و فروشگاه اینترنتی تا سه‌بعدی تعاملی و ابزارهای مرورگر."
+      ? "گزیدهٔ پروژه‌های طراحی محصول و توسعهٔ فول‌استک محمدجواد سپاهی، از سامانه‌های مدیریت کسب‌وکار و فروشگاه اینترنتی تا سه‌بعدی تعاملی و ابزارهای مرورگر."
       : "Selected full-stack and product design work by Emjay Sepahi, including SaaS, e-commerce, real-time 3D and independent browser experiments.",
     canonical: "/projects",
   })

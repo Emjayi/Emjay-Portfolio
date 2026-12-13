@@ -64,7 +64,7 @@ export default function ProjectPage({ params }: Props) {
   const schema = [
     {
       "@context": "https://schema.org", "@type": "CreativeWork", name: title, description: summary, url, inLanguage: locale,
-      [isCollaboration ? "contributor" : "creator"]: { "@type": "Person", name: project.author, url: siteOrigin },
+      [isCollaboration ? "contributor" : "creator"]: { "@type": "Person", name: fa && project.author === "Emjay Sepahi" ? "محمدجواد سپاهی" : project.author, url: siteOrigin },
       ...(isPrivate ? {} : { image: new URL(shots[0]?.src ?? project.cover, siteOrigin).href }), genre: category,
     },
     { "@context": "https://schema.org", "@type": "BreadcrumbList", itemListElement: [
