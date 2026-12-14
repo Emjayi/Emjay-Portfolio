@@ -25,8 +25,8 @@ const clips: Clip[] = [
   {
     slug: "torghabe-bazar", portrait: true,
     description: {
-      en: "Scroll the storefront. The phone preview closes in on the floating cart bar.",
-      fa: "مرور ویترین؛ در نسخهٔ موبایل، نمای نزدیک نوار سبد خرید را هم می‌بینید.",
+      en: "Scroll the storefront in its native dark theme. The phone preview closes in on the floating cart bar.",
+      fa: "مرور ویترین در حالت تیره؛ در نسخهٔ موبایل، نمای نزدیک نوار سبد خرید را هم می‌بینید.",
     },
   },
   {
@@ -39,8 +39,8 @@ const clips: Clip[] = [
   {
     slug: "kerpino-mvp", portrait: true,
     description: {
-      en: "Scroll from the Kerpino landing hero into the room planner’s feature overview.",
-      fa: "مرور صفحهٔ اصلی کرپینو، از بخش اول تا معرفی امکانات طراحی اتاق.",
+      en: "Scroll through Kerpino’s dark landing page into the room planner’s feature overview.",
+      fa: "مرور نسخهٔ تیرهٔ صفحهٔ اصلی کرپینو، از بخش اول تا معرفی امکانات طراحی اتاق.",
     },
   },
   {
@@ -60,15 +60,15 @@ const clips: Clip[] = [
   {
     slug: "rayler", portrait: true,
     description: {
-      en: "Scroll from Rayler’s public landing hero into its product introduction.",
-      fa: "مرور صفحهٔ عمومی ریلر، از بخش اول تا معرفی محصول.",
+      en: "Scroll from Rayler’s dark public landing page into its product introduction.",
+      fa: "مرور نسخهٔ تیرهٔ صفحهٔ عمومی ریلر، از بخش اول تا معرفی محصول.",
     },
   },
   {
     slug: "smart-cafe-menu", portrait: true,
     description: {
-      en: "Scroll the café menu from the featured items into the product grid.",
-      fa: "مرور منوی کافی‌شاپ، از آیتم‌های ویژه تا شبکهٔ محصولات.",
+      en: "Scroll the café menu in its native dark theme, from the featured items into the product grid.",
+      fa: "مرور منوی کافی‌شاپ در حالت تیره، از آیتم‌های ویژه تا شبکهٔ محصولات.",
     },
   },
   {
@@ -80,8 +80,8 @@ const clips: Clip[] = [
     description: { en: "Animated close-ups of the photography homepage and its work gallery.", fa: "نماهای متحرک صفحهٔ اول عکاسی و گالری نمونه‌کارها." },
   },
   {
-    slug: "morph-architects", kind: "screenshots",
-    description: { en: "Animated screenshots from the entrance, work gallery, and Café Morph project.", fa: "تصاویر متحرک ورودی سایت، گالری آثار و صفحهٔ پروژهٔ کافه مورف." },
+    slug: "morph-architects", portrait: true,
+    description: { en: "Scroll through the Café Morph project in the architecture site’s native dark theme.", fa: "مرور پروژهٔ کافه مورف در حالت تیرهٔ سایت معماری مورف." },
   },
   {
     slug: "pooladsazeh", kind: "screenshots",
@@ -103,9 +103,12 @@ const scrollCuts = new Set([
   "petros", "rayler", "smart-cafe-menu", "my-portfolio",
 ])
 
+const darkCuts = new Set(["torghabe-bazar", "kerpino-mvp", "rayler", "smart-cafe-menu", "morph-architects"])
+
 const asset = (slug: string): MotionAsset => {
   const folder = `/video/projects/${slug}`
-  const version = scrollCuts.has(slug.replace(/-mobile$/, "")) ? "?cut=scroll" : ""
+  const project = slug.replace(/-mobile$/, "")
+  const version = darkCuts.has(project) ? "?cut=dark" : scrollCuts.has(project) ? "?cut=scroll" : ""
   return {
     src: `${folder}.mp4${version}`,
     webm: `${folder}.webm${version}`,
