@@ -1,0 +1,131 @@
+.page {padding-bottom:6rem}
+.container {max-width:1240px;margin:auto}
+.intro {text-align:center;padding:clamp(38px,6vh,90px) 0 clamp(32px,5vh,80px)}
+.intro h1,.heading h2,.copy h3 {line-height:1.28;font-weight:700}
+.intro h1 {font-size:clamp(2.4rem,7.4vw,7.5rem)}
+.intro h1 span {color:var(--gold);margin-inline-start:.03em}
+.page:lang(en) :is(h1,h2,h3) {font-family:var(--font-calsans),sans-serif;font-weight:400;letter-spacing:-.008em;word-spacing:.04em}
+.intro div,.intro a,.toolbar,.filters,.views,.copy,.heading,.heading a,.experiments a,.private {
+  display:flex;
+  align-items:center;
+}
+.intro div {justify-content:center;gap:18px;color:var(--dim);font-size:clamp(.875rem,1.2vw,1.05rem);margin-top:12px}
+.intro div > span {border-inline-end:1px solid #ffffff3b;padding-inline-end:18px}
+.intro a,.heading a {gap:6px;min-height:44px}
+.intro svg,.heading svg {color:var(--gold)}
+.toolbar,.copy,.heading,.experiments a {justify-content:space-between}
+.toolbar {margin-bottom:24px;flex-wrap:wrap;gap:12px}
+.toolbar button {font-size:.92rem;color:var(--dim);min-height:44px;border-radius:99px}
+.toolbar button:hover,.experiments a:hover {color:white;background:#ffffff14}
+.filters {gap:4px}
+.filters button {padding:0 20px;font-weight:500}
+.filters button[aria-pressed=true] {background:var(--paper);color:var(--ink)}
+.views {border:1px solid #ffffff30;background:#0d0d13dd;border-radius:99px;padding:3px}
+.views button {display:grid;place-items:center;width:44px;min-height:38px}
+.views button[aria-pressed=true] {background:#ffffff20;color:var(--gold)}
+.grid {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:56px clamp(22px,2.6vw,42px)}
+.card {display:block;border-radius:18px}
+.stage {
+  --tone:#665c94;
+  position:relative;
+  display:grid;
+  place-items:end center;
+  aspect-ratio:1.65;
+  border-radius:20px;
+  overflow:hidden;
+  isolation:isolate;
+  background:
+    radial-gradient(ellipse at 68% 115%,#050508a6,transparent 70%),
+    linear-gradient(138deg,color-mix(in srgb,var(--tone) 65%,white),var(--tone) 43%,color-mix(in srgb,var(--tone) 40%,black));
+  box-shadow:inset 0 0 0 1px #ffffff26;
+}
+.stage[data-slug=rayler] {--tone:#6842ab}
+.stage[data-slug=petros] {--tone:#b62626}
+.stage[data-slug=kerpino-mvp] {--tone:#315b7b}
+.stage[data-slug=baroque],.stage[data-slug=smart-cafe-menu] {--tone:#946344}
+.stage[data-slug=my-portfolio] {--tone:#6a5235}
+.stage[data-slug=torghabe-bazar],.stage[data-slug=chapsense] {--tone:#186459}
+.stage[data-slug=takfazkala] {--tone:#963334}
+.stage[data-slug=guard-home],.stage[data-slug=pooladsazeh] {--tone:#17548d}
+.stage[data-slug=alirezas-portfolio],.stage[data-slug=morph-architects] {--tone:#51525c}
+.stage[data-slug=sol-studio] {
+  --tone:#272532;
+  background:repeating-radial-gradient(ellipse at 25% 145%,#ffffff10 0 1px, transparent 2px 12px),linear-gradient(125deg,#101018,var(--tone));
+  place-items:center;
+}
+.private {gap:10px;font-size:.95rem;color:var(--dim)}
+.preview {
+  position:relative;
+  width:85%;
+  aspect-ratio:1.6;
+  overflow:hidden;
+  border-radius:10px 10px 0 0;
+  box-shadow:0 24px 60px #08061099,0 0 0 1px #ffffff2b;
+  background:var(--ink);
+  transform-origin:50% 100%;
+}
+.preview img {object-fit:cover;object-position:top}
+.copy {gap:10px;margin-top:22px}
+.copy>div {display:flex;align-items:baseline;gap:6px 16px;flex-wrap:wrap}
+.copy h3 {font-size:clamp(1.35rem,2.2vw,2rem)}
+.copy span,.experiments small {font-size:.84rem;color:var(--dim);font-weight:400}
+.arrow,.experiments svg {flex:none}
+.card p {font-size:.97rem;line-height:1.65;color:var(--dim);max-width:62ch;margin-top:10px;text-wrap:pretty}
+.page:lang(fa) .card p {line-height:1.95}
+.card:hover .arrow,.intro a:hover,.heading a:hover,.experiments a:hover svg {color:var(--gold)}
+.list .card {display:grid;grid-template-columns:100px 1fr;align-items:center;gap:24px;padding:16px 0;border-radius:0;border-bottom:1px solid #ffffff29}
+.list .stage {border-radius:8px}
+.list .preview {width:100%;border-radius:0}
+.list .private span,.list p {display:none}
+.list .copy {margin:0}
+.list .copy>div {display:grid;grid-template-columns:1fr 1fr;align-items:center;width:100%}
+.list h3 {font-size:1.35rem}
+.lab {margin-top:clamp(72px,10vw,140px)}
+.heading {gap:18px;flex-wrap:wrap;margin-bottom:24px}
+.heading h2 {font-size:clamp(1.7rem,4vw,3.8rem);scroll-margin-top:2rem}
+.heading a {font-size:.92rem}
+.experiments {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 3vw}
+.experiments a {border-top:1px solid #ffffff29;padding:22px 4px;gap:12px;font-size:1.1rem;font-weight:600}
+.experiments small {display:block;margin-top:5px}
+@media(max-width:720px) {
+  .intro {padding:36px 0}
+  .intro h1 {font-size:11.5vw}
+  .intro div {margin-top:6px;gap:12px;font-size:13px}
+  .intro div > span {padding-inline-end:12px}
+  .grid,.experiments {grid-template-columns:1fr;row-gap:36px}
+  .experiments {row-gap:0}
+  .toolbar {gap:8px;margin-bottom:18px}
+  .filters {gap:0}
+  .filters button {font-size:13px;padding:0 9px;min-height:38px}
+  .views button {min-height:32px;width:32px}
+  .stage {border-radius:14px}
+  .copy {margin-top:16px}
+  .card p {font-size:.9rem;margin-top:6px}
+  .list .card {grid-template-columns:66px 1fr;gap:14px}
+  .list .copy>div {grid-template-columns:1fr;gap:4px}
+  .list h3 {font-size:1.1rem}
+  .list .copy span {font-size:.75rem}
+  .heading {gap:4px}
+}
+@media(max-width:405px) {
+  .toolbar {display:grid;grid-template-columns:1fr auto}
+  .filters button {font-size:12px;padding:0 6px}
+  .filters {justify-content:space-between}
+}
+@media(max-width:355px) {
+  .toolbar {display:flex}
+  .filters {width:100%}
+  .views {margin-inline-start:auto}
+}
+@media(prefers-reduced-motion:no-preference) {
+  .toolbar button,.experiments a {transition:background-color .2s,color .2s}
+  .arrow,.preview {transition:transform .65s var(--ease),color .2s}
+  .intro h1 {animation:title-in .68s var(--ease)}
+  .grid article,.list article {animation:card-in .45s var(--ease)}
+  @media(hover:hover) {
+    .grid .card:is(:hover,:focus-visible) .preview {transform:perspective(900px) translateY(-4%) rotateX(5deg) scale(1.045)}
+    .card:hover .arrow {transform:translate(3px,-3px)}
+  }
+}
+@keyframes title-in {from {transform:perspective(900px) rotateX(-20deg) translateY(14px);opacity:.4}}
+@keyframes card-in {from {transform:translateY(12px);opacity:.6}}

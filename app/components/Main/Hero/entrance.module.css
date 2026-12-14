@@ -1,59 +1,172 @@
-@media (prefers-reduced-motion: no-preference) {
-    .scrollHero[data-home-entrance="first"] .fade {
-        animation: hero-fade .6s cubic-bezier(.2,.8,.2,1) both;
-    }
-    .scrollHero[data-home-entrance="first"] .title {
-        animation: hero-title .78s cubic-bezier(.17,.79,.24,1) both;
-    }
-    .scrollHero[data-home-entrance="first"] .subtle {
-        animation: hero-fade .65s .13s cubic-bezier(.2,.8,.2,1) both;
-    }
+.scene {
+  --gold: #ffba26;
+  --left: #ff720d;
+  --right: #8062ff;
+  --ink: #050508;
+  --paper: #faf9ff;
+  --dim: #c1becb;
+  --ease: cubic-bezier(.18,.8,.24,1);
+  position:relative;
+  isolation:isolate;
+  background:var(--ink);
+  color:var(--paper);
+}
+.interior {
+  padding:clamp(20px,4vh,58px) 5vw 0;
+  background:linear-gradient(#05050835,#05050869 30vh,#050508d4 80vh);
+  min-height:100svh;
+}
+.hero {
+  min-height:max(100svh, 580px);
+  display:grid;
+  grid-template-rows:auto 1fr auto;
+  padding:clamp(20px,4vh,58px) 5vw;
+  view-timeline-name:--hero;
+}
+.scene[data-mix="1"] {--left:#15d9bf;--right:#196cff}
+.scene[data-mix="1"] .west {--flash:#bffaff;--cold:#3283ff}
+.scene[data-mix="2"] .east {--flash:#fff4ab;--cold:#f86c24}
+.scene[data-mix="3"] {--left:#8b69ff;--right:#f28aff}
+.scene[data-mix="3"] .west {--flash:#b8d7ff;--cold:#aa66ff}
+.scene[data-mix="3"] .east {--flash:#ffcae5;--cold:#526bff}
+.shuffle {display:grid;place-items:center;min-height:40px;width:36px;color:var(--dim);margin-inline-end:-12px}
+.shuffle:hover {color:var(--gold)}
+@media(max-width:900px) {
+  .interior .actions {gap:12px}
+  .shuffle {margin-inline-end:-4px}
+}
+@media(max-width:400px) {
+  .interior .actions {gap:8px}
+  .interior .brand {font-size:13px}
+  .interior .brand span {display:none}
+  .interior .contact {padding:0 10px}
+}
+.scene[data-mix="2"] {--left:#eb277b;--right:#ff6429}
+
+.field {
+  position:fixed;
+  contain:strict;
+  overflow:clip;
+  inset:0;
+  pointer-events:none;
+  z-index:-1;
+  background:
+    radial-gradient(ellipse 32% 40% at 0% 50%,color-mix(in srgb,var(--left) 18%,transparent),transparent),
+    radial-gradient(ellipse 34% 50% at 100% 45%,color-mix(in srgb,var(--right) 25%,transparent),transparent),
+    radial-gradient(ellipse 50% 50% at 50% 44%,#15131f66,transparent);
+}
+.west,.east {position:absolute;inset:0 auto 0 0;width:66%;height:100%}
+.west {--hot:var(--left);--flash:#ffe1a0;--cold:#fe3850}
+.east {left:auto;right:0;transform:rotate(180deg);--hot:var(--right);--flash:#a0dbff;--cold:#d558ff}
+.ribbon {position:absolute;inset:0;width:100%;height:100%;transform-origin:0 50%;contain:strict;overflow:clip}
+.field::after {
+  content:"";
+  position:absolute;
+  inset:0;
+  background:radial-gradient(ellipse 38% 36% at 50% 50%,var(--ink) 20%,#050508ce 53%,transparent),
+    linear-gradient(var(--ink),#050508c9 8%,transparent 23%,transparent 77%,#050508c9 92%,var(--ink));
 }
 
-@keyframes hero-fade {
-    from { opacity: .46; }
-    to { opacity: 1; }
+.header,.base,.actions,.brand,.contact,.header nav,.work,.social,.remix {
+  display:flex;
+  align-items:center;
 }
-
-@keyframes hero-title {
-    from { opacity: .3; clip-path: inset(14% 0 42%); }
-    to { opacity: 1; clip-path: inset(0); }
+.header,.base {justify-content:space-between}
+.header {font-size:14px;position:relative}
+.brand {gap:12px;font-weight:600;font-size:16px}
+.brand span {font-size:27px;color:var(--gold);line-height:1}
+.header nav {position:absolute;left:50%;transform:translateX(-50%);gap:clamp(24px,3vw,54px);color:var(--dim)}
+.header nav a,.social a {display:grid;place-items:center;min-height:44px}
+.actions {gap:1.75rem}
+.actions .language {border:none;background:none;padding:0;color:var(--dim)}
+.contact,.work {border-radius:99px;gap:12px;justify-content:center;font-weight:500}
+.contact {padding:0 20px;min-height:44px;border:1px solid #ffffff42}
+.center {align-self:center;text-align:center;padding:32px 0 0}
+.center h1 {
+  display:flex;
+  justify-content:center;
+  font-size:min(15.7vw,28svh,292px);
+  line-height:1.1;
+  perspective:900px;
 }
-
-.particleCanvas {
-    /* Keep this decorative raster to one viewport and out of hit testing. */
-    pointer-events: none;
-    contain: strict;
+.center h1 span {
+  color:transparent;
+  background:linear-gradient(170deg,white 26%,#edeef6 58%,#aaa8bb 91%);
+  background-clip:text;
 }
-
-/* These position changes are driven by this section, not document scroll.
-   Browsers without view timelines keep the existing static layout and entrance. */
-@supports (animation-timeline: view()) and (animation-range: exit 0% exit 100%) {
-    @media (prefers-reduced-motion: no-preference) {
-        .scrollHero { view-timeline-name: --portfolio-hero; }
-        .title, .parallax { --hero-exit-lift: -44px; }
-        .parallaxClose { --hero-exit-lift: -22px; }
-        .parallaxFar { --hero-exit-lift: -68px; }
-
-        .title {
-            animation: hero-lift linear both;
-            animation-timeline: --portfolio-hero;
-            animation-range: exit 0% exit 100%;
-        }
-        .scrollHero[data-home-entrance="first"] .title {
-            animation: hero-title .78s cubic-bezier(.17,.79,.24,1) both, hero-lift linear both;
-            animation-timeline: auto, --portfolio-hero;
-            animation-range: normal, exit 0% exit 100%;
-        }
-        .parallax, .parallaxClose, .parallaxFar {
-            animation: hero-lift linear both;
-            animation-timeline: --portfolio-hero;
-            animation-range: exit 0% exit 100%;
-        }
-    }
+.center h1 span:first-child {background-image:linear-gradient(156deg,#fff1ad 8%,var(--gold) 46%,#ff7b00 87%)}
+.center p {
+  margin:clamp(12px,2vh,32px) 0 clamp(30px,5vh,64px);
+  font-size:clamp(16px,1.55vw,26px);
+  color:#d5d4de;
+  text-wrap:balance;
 }
-
-@keyframes hero-lift {
-    from { translate: 0 0; }
-    to { translate: 0 var(--hero-exit-lift); }
+.center p:lang(en) {letter-spacing:-.025em}
+.work {
+  width:fit-content;
+  margin:auto;
+  color:var(--ink);
+  background:var(--paper);
+  padding:0 25px;
+  min-height:50px;
+  font-size:14px;
+  font-weight:600;
 }
+.base {color:var(--dim)}
+.social {gap:8px;margin-inline-start:-10px}
+.social a {width:40px}
+.remix {gap:10px;font-size:14px;min-height:44px}
+.remix span {width:28px;height:14px;border-radius:20px;background:linear-gradient(110deg,var(--left),var(--right))}
+.scene :is(a,button):focus-visible {outline:2px solid var(--gold);outline-offset:4px}
+.header nav [aria-current] {color:var(--gold)}
+.header a:hover,.social a:hover,.remix:hover {color:white}
+.contact:hover {border-color:var(--gold)}
+.work:hover {background:var(--gold)}
+
+@media(max-width:800px){
+  .header {display:grid;grid-template-columns:1fr auto;row-gap:12px}
+  .header nav {position:static;transform:none;grid-row:2;grid-column:1/-1;justify-self:center;gap:32px}
+  .actions {gap:16px}
+  .actions .language svg {display:none}
+  .contact {padding:0 12px;gap:4px;min-height:38px;font-size:13px}
+  .brand {font-size:14px;gap:8px}
+  .brand span {font-size:22px}
+  .center {padding:0 0 28px}
+  .center h1 {font-size:21.5vw}
+  .center p {margin:14px 0 32px}
+  .west,.east {width:115%;height:70%}
+  .west {top:38%}
+  .east {top:-8%}
+  .field::after {background:linear-gradient(var(--ink) 4%,#050508bd 15%,transparent 28%,#050508ed 42%,#050508e6 58%,transparent 78%,var(--ink) 96%)}
+  .social {gap:0}
+}
+@media(max-width:370px){
+  .brand span,.contact svg {display:none}
+  .actions {gap:10px}
+}
+@media(max-height:550px) and (orientation:landscape){
+  .hero {min-height:460px;padding-block:12px}
+  .center {padding:0}
+  .center h1 {font-size:18vh}
+  .center p {margin:12px 0 20px}
+}
+@media(prefers-reduced-motion:no-preference){
+  .hero a,.remix,.hero svg {transition:color .25s,background-color .25s,border-color .25s,transform .45s var(--ease)}
+  .contact:hover svg {transform:translate(2px,-2px)}
+  .work:hover svg {transform:translateY(3px)}
+  .social a:hover {transform:translateY(-3px)}
+  .remix:hover svg {transform:rotate(-18deg)}
+  .hero[data-entry="first"] h1 span {animation:turn .84s var(--ease) backwards}
+  .hero h1 span:nth-child(2) {animation-delay:60ms}
+  .hero h1 span:nth-child(3) {animation-delay:120ms}
+  .hero h1 span:nth-child(4) {animation-delay:180ms}
+  .hero h1 span:nth-child(5) {animation-delay:240ms}
+  .ribbon {will-change:transform}
+  .field {animation:reveal .8s var(--ease)}
+  @supports (animation-timeline:view()) {
+    .center {animation:recede linear both;animation-timeline:--hero;animation-range:exit 0% exit 90%}
+  }
+}
+@keyframes reveal {from{opacity:.12;transform:scale(1.09)}}
+@keyframes turn {from{opacity:.1;transform:translateY(15%) rotateX(-68deg)}}
+@keyframes recede {to{transform:perspective(950px) rotateX(21deg) translateZ(-160px);opacity:.2}}

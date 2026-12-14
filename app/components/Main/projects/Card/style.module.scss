@@ -1,135 +1,24 @@
 .cardContainer {
-  height: 450px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
   position: sticky;
-  margin-top: 25px;
-  top: 0;
-
-  .card {
-    display: flex;
-    flex-direction: column;
-    position: relative;
-    height: 100%;
-    width: 90%;
-    border-radius: 25px;
-    padding: 0 20px;
-    transform-origin: top;
-
-    h2 {
-      text-align: center;
-      margin: 0;
-      font-size: 24px;
-      font-weight: bold;
-    }
-
-    .body {
-      display: flex;
-      height: 100%;
-      margin-top: 20px;
-      gap: 50px;
-
-      .description {
-        height: 60%;
-        display: flex;
-        flex-direction: column;
-        justify-content: center;
-        width: 40%;
-        @media screen and (max-width: 768px) {
-          display: none;
-        }
-        position: relative;
-        top: 10%;
-
-        p {
-          font-size: 16px;
-
-          &::first-letter {
-            font-size: 28px;
-            font-family: 'Title';
-          }
-        }
-
-        span {
-          display: flex;
-          align-items: center;
-          gap: 5px;
-
-          a {
-            font-size: 12px;
-            text-decoration: underline;
-            cursor: pointer;
-          }
-        }
-      }
-
-      .imageContainer {
-        position: relative;
-        width: 60%;
-        @media screen and (max-width: 768px) {
-          width: 100%;
-        }
-        height: 90%;
-        border-radius: 25px;
-        overflow: hidden;
-
-        .inner {
-          width: 100%;
-          height: 100%;
-        }
-
-        img {
-          object-fit: cover;
-        }
-      }
-    }
-  }
+  margin-top: 2rem;
+  .card > div {padding:clamp(1rem,3vw,2.5rem);background:#141416;border-color:#ffffff20}
+  h3 {display:flex;align-items:center;gap:1rem;font-size:clamp(1.4rem,3vw,2.25rem);font-weight:600}
+  small {font:14px monospace;color:#aaa}
+  h3 span {margin-inline-start:auto;color:#ffca28;font-weight:400}
 }
-
-@media screen and (max-width: 768px) {
-  .cardContainer {
-    height: 50vh;
-
-    .card {
-      padding: 0;
-
-      .body {
-        .description {
-          display: none;
-        }
-
-        .imageContainer {
-          width: 100%;
-        }
-      }
-    }
-  }
+.body {display:grid;grid-template-columns: 2fr 3fr;gap:4%;align-items:center;margin-top:1.5rem}
+.description p {line-height:1.8;text-wrap:pretty}
+.imageContainer {position:relative;overflow:hidden;border-radius:14px;aspect-ratio:16/10;width:100%}
+.inner {height:100%;img {object-fit:cover;object-position:top}}
+@media(max-width:800px),(max-height:650px),(prefers-reduced-motion:reduce){
+  .cardContainer {position:relative;top:auto!important}
 }
-:global([dir="rtl"]) .cardContainer .description p::first-letter {
-  font: inherit;
+@media(max-width:800px){
+  .body {grid-template-columns:100%;gap:1rem;margin-top:1rem}
+  .imageContainer {grid-row:1}
+  .description p {font-size:.92rem}
 }
-
-.description p[lang="fa"] {
-  text-transform: none;
-  letter-spacing: normal;
-
-  &::first-letter { font: inherit; text-transform: none; }
-}
-
-/* The stack still moves with native sticky positioning. A tiny desktop image
-   reveal replaces the old per-card JS layout reads while scrolling. */
-@supports (animation-timeline: view()) {
-  @media (min-width: 900px) and (hover: hover) and (prefers-reduced-motion: no-preference) {
-    .cardContainer .inner {
-      animation: card-arrive linear both;
-      animation-timeline: view();
-      animation-range: entry 0% entry 90%;
-    }
-  }
-}
-
-@keyframes card-arrive {
-  from { transform: scale(1.10); }
-  to { transform: scale(1); }
+@media(prefers-reduced-motion:no-preference){
+  .cardContainer h3 span {transition:transform .35s ease}
+  .cardContainer:is(:hover,:focus-within) h3 span {transform:translate(3px,-3px)}
 }

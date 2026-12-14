@@ -35,7 +35,7 @@ export default function HomeTools({ locale }: { locale: Locale }) {
   const fa = locale === "fa"
   const rows = [items.slice(0, 5), items.slice(5, 10), items.slice(10, 15), items.slice(15)]
   return (
-    <section aria-labelledby="home-tools-title" className="flex flex-col md:-my-10 mt-20 w-full gap-6 justify-center items-center">
+    <section aria-labelledby="home-tools-title" className="flex flex-col  w-full gap-6 justify-center items-center">
       <h2 id="home-tools-title" className="text-3xl">{fa ? "ابزارهای تحت وب" : "Browser tools"}</h2>
       <div className="hidden md:flex flex-col w-full gap-4 justify-center items-center">
         {rows.map(row => (

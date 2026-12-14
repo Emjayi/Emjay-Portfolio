@@ -1,0 +1,19 @@
+@media(prefers-reduced-motion:no-preference){
+  @supports(animation-timeline:view()){
+    .portfolio [data-project-media] {
+      animation:preview-depth linear both;
+      animation-timeline:view();
+      animation-range:entry 0% entry 85%;
+    }
+  }
+}
+@media(hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference){
+  a[data-depth-card] {transition:transform .45s cubic-bezier(.2,.8,.2,1),border-color .25s}
+  a[data-depth-card]:is(:hover,:focus-visible) {
+    transform:perspective(950px) translateY(-5px) rotateX(3deg) rotateY(-2deg);
+    border-color:#ad9be888;
+  }
+}
+@keyframes preview-depth {from{transform:perspective(950px) rotateX(9deg) scale(.96)}}
+html.lenis.lenis-smooth {scroll-behavior:auto !important}
+html.lenis,html.lenis body {height:auto}

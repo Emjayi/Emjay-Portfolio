@@ -1,4 +1,6 @@
+import { PortfolioScene } from "./components/Main/Hero"
 import "../global.css"
+import "./depth.css"
 import type React from "react"
 import LocalFont from "next/font/local"
 import type { Metadata, Viewport } from "next"
@@ -73,7 +75,7 @@ export default function RootLayout({
 			</head>
 			<body className="max-w-screen bg-black">
 				<Suspense>
-					<LocaleProvider locale={locale}><SiteMotion><ProjectNavigation>{children}</ProjectNavigation></SiteMotion></LocaleProvider>
+					<LocaleProvider locale={locale}><SiteMotion><PortfolioScene><ProjectNavigation>{children}</ProjectNavigation></PortfolioScene></SiteMotion></LocaleProvider>
 					<SpeedInsights />
 					<Analytics />
 				</Suspense>

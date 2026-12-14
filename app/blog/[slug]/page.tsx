@@ -30,9 +30,10 @@ export default function Page({ params }: PageProps) {
   return (
     <main className={`${styles.rail} pb-20`}>
       <article>
+        <div className={styles.articleLead}>
         <header className={styles.hero}><div>
           <p className={styles.kicker}>{post.category}</p>
-          <h1 className={`${styles.title} ${styles.gradient}`}>{post.title}</h1>
+          <h1 className={styles.title}>{post.title}</h1>
           <p className={styles.deck}>{post.description}</p>
           <div className="mt-5 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-zinc-400">
             <span>{post.author}</span><span aria-hidden="true">·</span><time dateTime={post.date}>{date}</time>
@@ -44,9 +45,10 @@ export default function Page({ params }: PageProps) {
         <div className={`${styles.media} ${styles.panel} ${styles.articleMedia}`}>
           <Image src={post.image} fill sizes="(max-width: 1280px) 100vw, 1280px" alt="" priority className="object-cover" />
         </div>
-        <div className="grid min-w-0 gap-6 lg:grid-cols-[minmax(0,1fr)_17rem]">
+        </div>
+        <div className={styles.reading}>
           <div className={`${styles.panel} ${styles.articlePanel}`}>
-            <div className="prose prose-invert max-w-none break-words prose-a:text-violet-300 prose-p:leading-loose">
+            <div className="prose prose-invert max-w-none break-words prose-a:text-amber-300 prose-p:leading-loose">
               <ReactMarkdown components={{
                 h1: ({ children }) => <h2>{children}</h2>,
                 pre: ({ children }) => <pre dir="ltr" className="max-w-full overflow-x-auto text-left">{children}</pre>,

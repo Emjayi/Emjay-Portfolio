@@ -1,5 +1,6 @@
 "use client"
 
+import { SectionLink } from "@/app/theme-provider"
 import { other_projects } from "@/content/data"
 import { ArrowDown, ArrowLeft, ArrowUpRight, Github } from "lucide-react"
 import Link from "next/link"
@@ -7,7 +8,7 @@ import type { ReactNode } from "react"
 import { usePathname } from "next/navigation"
 import { useLocale } from "@/app/components/locale-provider"
 import { barePath, localPath } from "@/lib/locale"
-import { LanguageSwitcher } from "@/app/components/language-switcher"
+import { PortfolioPage } from "@/app/components/Main/Hero"
 import styles from "./experiments.module.css"
 
 const names: Record<string, [string, string]> = {
@@ -28,28 +29,16 @@ export default function Layout({ children }: { children: ReactNode }) {
   const source = other_projects.find(({ link }) => link === path)?.git_link
 
   return (
-    <div className={styles.shell}>
-      <div className={styles.wrap}>
-        <header className={styles.header}>
-          <Link href={localPath("/", locale)} className={styles.brand} prefetch={false}
-            aria-label={fa ? "محمدجواد سپاهی، صفحهٔ اصلی" : "Emjay Sepahi homepage"} dir="ltr">
-            <span className={styles.brandDot} aria-hidden="true" />
-            <span>EMJAY</span>
-          </Link>
-          <nav className={styles.links} aria-label={fa ? "ناوبری" : "Site navigation"}>
-            <Link href={localPath("/projects", locale)} prefetch={false}>
-              <ArrowLeft size={15} className={styles.back} aria-hidden="true" />
-              {fa ? "پروژه‌ها" : "Projects"}
-            </Link>
-            <Link href={localPath("/tools", locale)} prefetch={false}>{fa ? "ابزارها" : "Tools"}</Link>
-            <LanguageSwitcher />
-          </nav>
-        </header>
+    <PortfolioPage locale={locale} section="projects">
+      <main className={styles.wrap}>
+        <Link href={localPath("/projects", locale)} className={styles.returnLink} prefetch={false}>
+          <ArrowLeft size={16} className={styles.back} aria-hidden />{fa ? "همهٔ پروژه‌ها" : "All projects"}
+        </Link>
         <section className={styles.intro} aria-labelledby="experiment-title">
           <div className={styles.kicker}><span />{fa ? "آزمایشگاه تعاملی" : "INTERACTIVE LAB"}</div>
           <h1 id="experiment-title">{title ?? (fa ? "آزمایش‌ها" : "Experiments")}</h1>
           <div className={styles.actions}>
-            <a href="#experiment-preview"><ArrowDown size={16} aria-hidden="true" />{fa ? "امتحان کنید" : "Try it"}</a>
+            <SectionLink href="#experiment-preview"><ArrowDown size={16} aria-hidden="true" />{fa ? "امتحان کنید" : "Try it"}</SectionLink>
             {source && <a href={source} target="_blank" rel="noopener noreferrer">
               <Github size={16} aria-hidden="true" />{fa ? "کد منبع" : "Source code"}<ArrowUpRight size={14} aria-hidden="true" />
             </a>}
@@ -66,7 +55,7 @@ export default function Layout({ children }: { children: ReactNode }) {
             {fa ? "همهٔ پروژه‌ها" : "All projects"}<ArrowUpRight size={15} aria-hidden="true" />
           </Link>
         </footer>
-      </div>
-    </div>
+      </main>
+    </PortfolioPage>
   )
 }

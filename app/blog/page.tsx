@@ -5,7 +5,7 @@ import { generateMetadata as seo } from "@/lib/seo-utils"
 import { getAllPosts } from "@/lib/blog-utils"
 import { getLocale } from "@/lib/locale-server"
 import { localPath } from "@/lib/locale"
-import BlogHeader from "@/app/components/blog/BlogHeader"
+import { PortfolioPage } from "@/app/components/Main/Hero"
 import { BlogClient } from "./BlogClient"
 import styles from "./blog.module.css"
 
@@ -30,33 +30,30 @@ export default function Page() {
     category: post.category,
     element: <Link href={localPath(`/blog/${post.slug}`, locale)} prefetch={false} className={styles.card}>
       <div className={styles.media}>
-        <Image src={post.image} fill sizes="(max-width: 767px) calc(100vw - 40px), (max-width: 1280px) 50vw, 600px" alt="" />
+        <Image src={post.image} fill sizes="(max-width: 767px) 90vw, (max-width: 1280px) 50vw, 650px" alt="" />
       </div>
       <div className={styles.cardContent}>
         <div className="mb-3 flex flex-wrap items-center justify-between gap-2 text-xs text-zinc-400">
-          <span className="text-violet-300">{post.category}</span>
+          <span className="text-amber-300">{post.category}</span>
           <time dateTime={post.date}>{dates.format(new Date(post.date))}</time>
         </div>
         <div className="flex items-start justify-between gap-3">
           <h2 className={styles.cardTitle}>{post.title}</h2><ArrowUpRight size={17} aria-hidden="true" className="mt-1 shrink-0 text-zinc-400" />
         </div>
         <p className="mt-3 leading-relaxed text-zinc-300">{post.description}</p>
+        <span className={styles.read}>{fa ? "خواندن مقاله" : "Read article"} <ArrowUpRight size={16} aria-hidden /></span>
       </div>
     </Link>,
   }))
   return (
-    <div className={styles.shell}>
-      <BlogHeader locale={locale} />
+    <PortfolioPage locale={locale} section="blog">
       <main className={styles.rail}>
-        <header className={styles.hero}><div>
-          <p className={styles.kicker}>{fa ? "یادداشت‌ها و آموزش‌ها" : "Notes & tutorials"}</p>
-          <h1 className={`${styles.title} ${styles.gradient}`}>{fa ? "وبلاگ" : "Blog"}</h1>
-          <p className={styles.deck}>
-            {fa ? "درباره چیزهایی که می‌سازم و یاد می‌گیرم: توسعه وب، رابط کاربری و طراحی." : "What I’m making and learning in web development, interface engineering, and design."}
-          </p>
-        </div></header>
+        <header className={styles.intro}>
+          <h1>{fa ? "وبلاگ" : "Blog"}<span>.</span></h1>
+          <p>{fa ? "یادداشت‌ها و آموزش‌هایی درباره طراحی رابط و توسعه وب" : "Notes and tutorials on interface design and web development."}</p>
+        </header>
         <BlogClient cards={cards} categories={categories} locale={locale} />
       </main>
-    </div>
+    </PortfolioPage>
   )
 }

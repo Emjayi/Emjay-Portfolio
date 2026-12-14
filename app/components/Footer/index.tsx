@@ -11,14 +11,7 @@ import { useLocale } from "@/app/components/locale-provider";
 import { LanguageSwitcher } from "@/app/components/language-switcher";
 import { localPath, type Locale } from "@/lib/locale";
 
-// Only an explicit anchor click eases. History restoration must jump directly
-// to the position the browser saved for that page.
-function scrollToHome(event: React.MouseEvent<HTMLAnchorElement>) {
-  if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey ||
-      matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-  event.preventDefault();
-  window.scrollTo({ top: 0, behavior: "smooth" });
-}
+import { useSectionScroll } from "@/app/theme-provider";
 
 const socials = [
 	{
@@ -47,6 +40,7 @@ const socials = [
 
 export default function Footer({ locale: requestedLocale }: { locale?: Locale } = {}) {
 	const pathName = usePathname();
+	const scrollToHome = useSectionScroll();
 	const contextLocale = useLocale();
 	const locale = requestedLocale ?? contextLocale;
 	const fa = locale === "fa";
@@ -96,6 +90,7 @@ export default function Footer({ locale: requestedLocale }: { locale?: Locale } 
 }
 
 const Section1 = ({ locale, isHome }: { locale: Locale; isHome: boolean }) => {
+	const scrollToHome = useSectionScroll();
 	const fa = locale === "fa";
 	const copyrightYear = new Intl.DateTimeFormat(fa ? "fa-IR-u-ca-persian-nu-arabext" : "en-US", {
 		year: "numeric", timeZone: "Asia/Tehran",

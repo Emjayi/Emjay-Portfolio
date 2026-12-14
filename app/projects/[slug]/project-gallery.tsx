@@ -72,7 +72,7 @@ export function CaseStudyGallery({ shots, fa }: { shots: ProjectShot[]; fa: bool
         </div>
       </div>
       {shots.length > 1 && <div className={styles.galleryDots} aria-label={fa ? "انتخاب تصویر" : "Choose screenshot"}>
-        {shots.map((shot, i) => <button type="button" key={shot.src} aria-pressed={i === active} aria-label={fa ? `نمایش تصویر ${digits.format(i + 1)}` : `Show screenshot ${i + 1}`} onClick={() => swiper?.slideTo(i)}><span /></button>)}
+        {shots.map((shot, i) => <button type="button" key={shot.src} aria-pressed={i === active} aria-label={fa ? `نمایش تصویر ${digits.format(i + 1)}` : `Show screenshot ${i + 1}`} onClick={() => swiper?.slideTo(i)}><Image src={shot.src} alt="" fill sizes="100px" loading="lazy" /></button>)}
       </div>}
     </div>
   )

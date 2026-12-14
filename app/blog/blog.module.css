@@ -1,24 +1,3 @@
-.shell {
-  min-height: 100svh;
-  color: #f4f4f5;
-  background:
-    radial-gradient(ellipse 52rem 20rem at 50% 4rem, #25144353, transparent 76%),
-    radial-gradient(ellipse 44rem 17rem at 100% 11rem, #401d2c31, transparent 72%),
-    #080809;
-}
-
-.headbar { border-bottom: 1px solid #ffffff13; }
-.rail { width: min(100% - 2.5rem, 76rem); margin-inline: auto; }
-.hero {
-  position: relative; overflow: clip;
-  padding-block: clamp(3rem, 8vw, 7rem);
-  border-bottom: 1px solid #ffffff16;
-}
-.hero::before {
-  content: ""; height: 1px; position: absolute; z-index: 0;
-  inset-inline: 0; inset-block-end: 0;
-  background: linear-gradient(90deg, transparent, #9d68ff66 46%, #ea7d3760 66%, transparent);
-}
 .kicker {
   display: inline-flex; align-items: center; gap: .55rem;
   color: #d3b6ff; font-size: .78rem; font-weight: 650;
@@ -32,11 +11,6 @@
   line-height: 1.03; letter-spacing: -.038em;
 }
 [dir="rtl"] .title { letter-spacing: normal; line-height: 1.21; }
-.gradient {
-  color: #f4efff;
-  background-image: linear-gradient(110deg, #fff 20%, #f0daff 58%, #b37cf3 100%);
-  -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent;
-}
 .deck { margin-block-start: 1.25rem; max-width: 48ch; font-size: clamp(1.02rem,2vw,1.24rem); line-height: 1.75; color: #c4c0cb; }
 .gallery {
   display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.25rem;
@@ -83,4 +57,51 @@
 @media (max-width: 47rem) {
   .gallery { grid-template-columns: 1fr; gap: .9rem; }
   .articleMedia { aspect-ratio: 2.3; }
+}
+.rail {width:min(100%,76rem);margin:auto}
+.intro {padding:clamp(36px,6vh,80px) 0 14px;text-align:center}
+.intro h1 {font-size:clamp(3rem,7.4vw,7.5rem);line-height:1.24;font-weight:700}
+.intro h1 span,.kicker,.read,.back:hover {color:var(--gold)}
+.intro p {margin:14px auto 0;color:#d6d3dd;text-wrap:balance;font-size:clamp(1rem,1.42vw,1.18rem)}
+.intro:lang(en) h1 {font-family:var(--font-calsans);font-weight:400}
+.chip {background:#0b0b11ce;border-color:#ffffff1a}
+.chip[aria-pressed=true] {background:white;color:#09090d;border-color:white}
+.gallery {gap:24px;grid-template-columns:repeat(3,minmax(0,1fr))}
+.gallery .panel {background:#101017}
+.gallery .media {aspect-ratio:1.72}
+.gallery .panel:first-child {grid-column:1/-1}
+.gallery .panel:first-child .card {display:grid;grid-template-columns:1.15fr 1fr;align-items:center}
+.gallery .panel:first-child .media {aspect-ratio:auto;min-height:320px;height:100%}
+.gallery .panel:first-child .cardContent {padding:clamp(24px,4vw,56px)}
+.gallery .panel:first-child .cardTitle {font-size:clamp(1.7rem,2.9vw,2.7rem)}
+.cardTitle {font-size:1.45rem}
+.cardTitle:lang(fa),.title:lang(fa) {font-family:inherit;font-weight:700;line-height:1.35}
+.read,.back {display:inline-flex;align-items:center;gap:9px;font-size:.88rem;margin-top:24px}
+.back {min-height:44px;color:var(--dim)}
+.cardTitle+svg {display:none}
+.articleLead {display:grid;grid-template-columns:1fr .95fr;align-items:center;gap:6%;margin:36px 0 64px}
+.hero {border:0;padding:0}
+.hero::before {display:none}
+.title {font-size:clamp(2rem,4.35vw,4.6rem);line-height:1.12;letter-spacing:-.01em}
+.kicker::before {background:var(--gold)}
+.articleMedia {aspect-ratio:1.42;width:100%;margin:0}
+.reading {display:grid;grid-template-columns:minmax(0,1fr) 17rem;gap:6%;align-items:start}
+.articlePanel {background:#0e0e15ef;padding:clamp(20px,4vw,62px)}
+.articlePanel :global(.prose) {font-size:clamp(1rem,1.35vw,1.15rem);max-width:68ch;margin:auto}
+@media(max-width:960px) {
+  .gallery {grid-template-columns:repeat(2,minmax(0,1fr))}
+  .reading,.articleLead {grid-template-columns:1fr;gap:32px}
+  .articleMedia {aspect-ratio:2}
+  .articleLead {margin:20px 0 32px}
+}
+@media(max-width:740px) {
+  .gallery,.gallery .panel:first-child .card {grid-template-columns:1fr}
+  .gallery .panel:first-child .media {aspect-ratio:1.72;min-height:0}
+  .gallery .panel:first-child .cardContent {padding:18px}
+  .chip {padding:8px 12px;font-size:.82rem}
+}
+@media(prefers-reduced-motion:no-preference) {
+  .intro,.articleLead,.gallery .panel {animation:blog-entry .55s var(--ease) backwards}
+  .media img {transition:transform .7s var(--ease)}
+  .card:hover img {transform:scale(1.045)}
 }

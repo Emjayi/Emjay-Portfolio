@@ -25,27 +25,13 @@ export function ToolsCatalog() {
     <>
       <section className={styles.hero} aria-labelledby="tools-title">
         <div className={styles.heroCopy}>
-          <span className={styles.eyebrow}><span className={styles.dot} /> {t("The toolbox", "جعبه‌ابزار")}</span>
-          <h1 id="tools-title">{t("Small tools.", "ابزارهای کوچک.")}<br /> <em>{t("Less friction.", "کارهای ساده‌تر.")}</em></h1>
-          <p>{t("Search for a developer utility, design helper, or everyday tool. Free to use, no sign-up.", "ابزارهای توسعه، طراحی و کارهای روزمره را پیدا کنید. همه رایگان و بدون ثبت‌نام‌اند.")}</p>
-        </div>
-        <div className={styles.heroArt} aria-hidden="true">
-          <div className={styles.artLabels}><span>{t("EMJAY / LAB", "امجِی / آزمایشگاه")}</span><span dir="ltr">01 — {String(toolList.length).padStart(2, "0")}</span></div>
-          <svg className={styles.artGlyph} width="360" height="190" viewBox="0 0 360 190" fill="none" aria-hidden="true">
-            <path d="M27 145h306M27 95h306M27 45h306M60 18v152m60-152v152m60-152v152m60-152v152m60-152v152" stroke="currentColor" opacity=".15"/>
-            <rect x="112" y="28" width="136" height="136" rx="36" fill="currentColor" opacity=".065" />
-            <rect x="112" y="28" width="136" height="136" rx="36" stroke="currentColor" opacity=".38" strokeDasharray="3 5"/>
-            <path d="M149 74h62m-62 22h62m-62 22h38" stroke="currentColor" strokeWidth="10" strokeLinecap="round" />
-            <circle cx="211" cy="118" r="5" fill="#ef6c3d"/>
-            <circle cx="60" cy="45" r="4" fill="currentColor" opacity=".5"/>
-            <circle cx="300" cy="145" r="4" fill="currentColor" opacity=".5"/>
-          </svg>
-          <div className={styles.artLabels}><span>{t("QUICK UTILITIES", "ابزارهای سریع")}</span><span>{t("NO ACCOUNT NEEDED", "بدون نیاز به حساب")}</span></div>
+          <h1 id="tools-title">{t("Browser tools", "ابزارهای تحت وب")}<span>.</span></h1>
+          <p>{t("Free tools for design, development and everyday tasks. No sign-up.", "ابزارهای رایگان برای طراحی، توسعه و کارهای روزمره، بدون ثبت‌نام.")}</p>
         </div>
       </section>
       <section className={styles.directory} aria-labelledby="directory-title">
         <div className={styles.directoryHead}>
-          <h2 id="directory-title">{t("Browse tools", "مرور ابزارها")}</h2>
+          <h2 className={styles.visuallyHidden} id="directory-title">{t("Browse tools", "مرور ابزارها")}</h2>
           <div className={styles.search}>
             <Search size={17} aria-hidden />
             <label htmlFor="tool-search" className={styles.visuallyHidden}>{t("Search tools", "جست‌وجوی ابزارها")}</label>
@@ -66,7 +52,7 @@ export function ToolsCatalog() {
         {matching.length ? (
           <div className={styles.grid}>
             {matching.map(tool => (
-              <Link key={tool.id} prefetch={false} href={localPath(`/tools/${tool.id}`, locale)} className={styles.card}>
+              <Link key={tool.id} prefetch={false} href={localPath(`/tools/${tool.id}`, locale)} data-depth-card="" data-group={tool.group} className={styles.card}>
                 <div className={styles.cardTop}>
                   <span className={styles.cardIcon}><tool.icon size={21} strokeWidth={1.7} aria-hidden /></span>
                   {tool.featured ? <span className={styles.featured}>{t("New", "جدید")}</span> : null}
