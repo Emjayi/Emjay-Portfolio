@@ -1,4 +1,5 @@
 import { NextResponse, type NextRequest } from "next/server"
+import { heroEntryHeader } from "./lib/hero-mix"
 import { barePath, countryLocale, isCrawler, isLocale, isLocalizedPath, localPath, localeHeader, preferenceCookie } from "./lib/locale"
 
 function redirectNoCache(destination: URL) {
@@ -35,6 +36,7 @@ export function middleware(request: NextRequest) {
   }
   const headers = new Headers(request.headers)
   headers.set(localeHeader, persian ? "fa" : "en")
+  headers.set(heroEntryHeader, internal === "/" ? "1" : "0")
   return NextResponse.next({ request: { headers } })
 }
 

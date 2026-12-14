@@ -1,70 +1,22 @@
 "use client"
 
-import { createContext, useCallback, useContext, useEffect, useRef, useState, type ReactNode } from "react"
+import { createContext, useCallback, useContext, useState, type ReactNode } from "react"
 import { ArrowDown, ArrowUpRight, Github, Instagram, Linkedin, Shuffle } from "lucide-react"
 import Link from "next/link"
-import { usePathname } from "next/navigation"
 import { localPath, type Locale } from "@/lib/locale"
 import { LanguageSwitcher } from "../../language-switcher"
 import { useSectionScroll } from "@/app/theme-provider"
 import { LightField } from "./LightField"
 import styles from "./entrance.module.css"
 
-const storageKey = "emjay-light-mix"
-const mixCount = 4
+import { heroMixCount } from "@/lib/hero-mix"
 const Remix = createContext<() => void>(() => {})
 
-export function PortfolioScene({ children }: { children: ReactNode }) {
-  const [mix, setMix] = useState(0)
-  const pathname = usePathname()
-  const currentMix = useRef(0)
-  const loaded = useRef(false)
-  const visitedHome = useRef(false)
-
-  const applyMix = useCallback((next: number) => {
-    currentMix.current = next
-    setMix(next)
-    try {
-      sessionStorage.setItem(storageKey, String(next))
-    } catch {
-      // Remix still works when storage is unavailable.
-    }
-  }, [])
-
-  useEffect(() => {
-    let previous: number | null = null
-    if (!loaded.current) {
-      loaded.current = true
-      try {
-        const saved = sessionStorage.getItem(storageKey)
-        const value = saved === null ? Number.NaN : Number(saved)
-        if (Number.isInteger(value) && value >= 0 && value < mixCount) {
-          previous = value
-          currentMix.current = value
-        }
-      } catch {
-        // Use the default palette until the first homepage visit.
-      }
-    } else {
-      previous = currentMix.current
-    }
-
-    if (!visitedHome.current && (pathname === "/" || pathname === "/fa")) {
-      visitedHome.current = true
-      const navigation = performance.getEntriesByType("navigation")[0] as PerformanceNavigationTiming | undefined
-      if (navigation?.type !== "back_forward") {
-        // Sample the existing designs, excluding the last one so a fresh visit visibly changes.
-        const pick = Math.floor(Math.random() * (previous === null ? mixCount : mixCount - 1))
-        applyMix(previous !== null && pick >= previous ? pick + 1 : pick)
-        return
-      }
-    }
-    setMix(currentMix.current)
-  }, [applyMix, pathname])
-
+export function PortfolioScene({ children, initialMix }: { children: ReactNode; initialMix: number }) {
+  const [mix, setMix] = useState(initialMix)
   const remix = useCallback(() => {
-    applyMix((currentMix.current + 1) % mixCount)
-  }, [applyMix])
+    setMix((current) => (current + 1) % heroMixCount)
+  }, [])
   return (
     <Remix.Provider value={remix}>
       <div className={styles.scene} data-mix={mix}>

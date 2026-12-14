@@ -4,6 +4,8 @@ import "./depth.css"
 import type React from "react"
 import LocalFont from "next/font/local"
 import type { Metadata, Viewport } from "next"
+import { headers } from "next/headers"
+import { heroEntryHeader, heroMixCount } from "@/lib/hero-mix"
 import { Analytics } from "@vercel/analytics/react"
 import { SpeedInsights } from "@vercel/speed-insights/next"
 import { Suspense } from "react"
@@ -61,6 +63,8 @@ export default function RootLayout({
 	children: React.ReactNode
 }) {
 	const locale = getLocale()
+	// The chosen design is rendered in the HTML and reused verbatim during hydration.
+	const initialMix = headers().get(heroEntryHeader) === "1" ? Math.floor(Math.random() * heroMixCount) : 0
 	return (
 		<html
 			suppressHydrationWarning
@@ -75,7 +79,7 @@ export default function RootLayout({
 			</head>
 			<body className="max-w-screen bg-black">
 				<Suspense>
-					<LocaleProvider locale={locale}><SiteMotion><PortfolioScene><ProjectNavigation>{children}</ProjectNavigation></PortfolioScene></SiteMotion></LocaleProvider>
+					<LocaleProvider locale={locale}><SiteMotion><PortfolioScene initialMix={initialMix}><ProjectNavigation>{children}</ProjectNavigation></PortfolioScene></SiteMotion></LocaleProvider>
 					<SpeedInsights />
 					<Analytics />
 				</Suspense>
