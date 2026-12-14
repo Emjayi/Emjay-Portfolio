@@ -53,8 +53,8 @@ const clips: Clip[] = [
   {
     slug: "petros", portrait: true,
     description: {
-      en: "A slower pass through Petros’s About page shows the 3D models in motion. The shop is not shown.",
-      fa: "مرور آرام‌تر صفحهٔ دربارهٔ پطروس و حرکت مدل‌های سه‌بعدی؛ فروشگاه نمایش داده نمی‌شود.",
+      en: "An unhurried ten-second pass through Petros’s About page shows the 3D models in motion. The shop is not shown.",
+      fa: "مرور آرام ده‌ثانیه‌ای صفحهٔ دربارهٔ پطروس و حرکت مدل‌های سه‌بعدی؛ فروشگاه نمایش داده نمی‌شود.",
     },
   },
   {
@@ -76,24 +76,24 @@ const clips: Clip[] = [
     description: { en: "Scroll the dark portfolio homepage from the hero into the project index.", fa: "مرور صفحهٔ اول تیره، از بخش معرفی تا فهرست پروژه‌ها." },
   },
   {
-    slug: "alirezas-portfolio", kind: "screenshots",
-    description: { en: "Animated close-ups of the photography homepage and its work gallery.", fa: "نماهای متحرک صفحهٔ اول عکاسی و گالری نمونه‌کارها." },
+    slug: "alirezas-portfolio", portrait: true, kind: "screenshots",
+    description: { en: "Photography from the homepage and public work gallery, with live menu browsing in the phone version.", fa: "نمای صفحهٔ اصلی عکاسی و گالری نمونه‌کارها؛ در نسخهٔ موبایل، منو را هم می‌بینید." },
   },
   {
     slug: "morph-architects", portrait: true,
-    description: { en: "Scroll through the Café Morph project in the architecture site’s native dark theme.", fa: "مرور پروژهٔ کافه مورف در حالت تیرهٔ سایت معماری مورف." },
+    description: { en: "Open the thumbnail rail and select a Café Morph photo in the site’s native dark theme.", fa: "باز کردن نوار بندانگشتی‌ها و انتخاب یکی از عکس‌های کافه مورف در حالت تیرهٔ سایت." },
   },
   {
-    slug: "pooladsazeh", kind: "screenshots",
-    description: { en: "A detail push into the captured company homepage, not a live interaction.", fa: "نمای نزدیک از تصویر ثبت‌شدهٔ صفحهٔ اول شرکت، نه تعامل زنده." },
+    slug: "pooladsazeh", portrait: true,
+    description: { en: "Enter Poolad’s site through its animated entrance and open its actual navigation menu.", fa: "ورود به سایت پولاد از ورودی متحرک و باز کردن منوی خود سایت." },
   },
   {
-    slug: "takfazkala", kind: "screenshots",
-    description: { en: "A detail push into the specialist product grid, based on a real capture.", fa: "نمای نزدیک از شبکهٔ محصولات تخصصی، بر پایهٔ تصویر واقعی فروشگاه." },
+    slug: "takfazkala", portrait: true, kind: "screenshots",
+    description: { en: "A close-up of the specialist product grid on desktop, with real storefront scrolling in the phone version.", fa: "نمای نزدیک محصولات تخصصی در دسکتاپ و مرور واقعی فروشگاه در نسخهٔ موبایل." },
   },
   {
-    slug: "guard-home", kind: "archive",
-    description: { en: "An animated archival storefront capture. It does not show the current catalog or checkout.", fa: "تصویر متحرک آرشیوی ویترین؛ کاتالوگ و خرید فعلی را نشان نمی‌دهد." },
+    slug: "guard-home", portrait: true, kind: "archive",
+    description: { en: "The desktop preview shows the archived storefront. The phone preview shows the live dark category navigation.", fa: "نسخهٔ دسکتاپ ویترین آرشیوی را نشان می‌دهد و نسخهٔ موبایل مرور دسته‌بندی‌ها را در حالت تیره." },
   },
 ]
 
@@ -108,11 +108,16 @@ const darkCuts = new Set(["torghabe-bazar", "kerpino-mvp", "rayler", "smart-cafe
 const asset = (slug: string): MotionAsset => {
   const folder = `/video/projects/${slug}`
   const project = slug.replace(/-mobile$/, "")
-  const version = darkCuts.has(project) ? "?cut=dark" : scrollCuts.has(project) ? "?cut=scroll" : ""
+  const interaction = project === "pooladsazeh" || project === "morph-architects"
+  const newPortrait = (project === "alirezas-portfolio" || project === "takfazkala" || project === "guard-home") && slug.endsWith("-mobile")
+  const version = project === "petros" ? "?cut=slow" :
+    interaction || newPortrait ? "?cut=native" :
+    darkCuts.has(project) ? "?cut=dark" : scrollCuts.has(project) ? "?cut=scroll" : ""
+  const posterVersion = project === "petros" ? "?cut=scroll" : version
   return {
     src: `${folder}.mp4${version}`,
     webm: `${folder}.webm${version}`,
-    poster: `${folder}.webp${version}`,
+    poster: `${folder}.webp${posterVersion}`,
   }
 }
 
