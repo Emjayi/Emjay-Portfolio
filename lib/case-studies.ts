@@ -61,7 +61,7 @@ export const caseStudies: Record<string, CaseStudy> = {
     challenge: "The common workaround of sending print files through a personal messenger makes it difficult to organize jobs and keep files out of personal chat history.",
     approach: "I separated the mobile submission experience from operator review and printing. Customers do not need an account to start a job; operators have their own sign-in and Windows software.",
     highlights: [["Customer submission", "A mobile web experience gives customers a direct entry point."], ["Operator desktop app", "The Windows download is separate from the customer’s web experience."], ["Setup and sign-in", "Public setup guides explain how to get started without exposing any real orders."]],
-    stack: ["Next.js", "TypeScript", "Supabase", "Electron", "React"], status: "Product",
+    stack: ["Next.js", "TypeScript", "Neon PostgreSQL", "Vercel Blob", "Electron", "React"], status: "Product",
   },
   "smart-cafe-menu": {
     summary: "A mobile-first café menu that makes it quick to browse categories, open item details and find café information.",

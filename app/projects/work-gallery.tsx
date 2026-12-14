@@ -2,7 +2,7 @@
 
 import { useState } from "react"
 import Image from "next/image"
-import { ArrowUpRight, LayoutGrid, List, Lock } from "lucide-react"
+import { ArrowUpRight, LayoutGrid, List, Lock, Play } from "lucide-react"
 import { ProjectLink } from "@/app/components/project-navigation"
 import styles from "./work.module.css"
 
@@ -14,6 +14,7 @@ type Work = {
   group: string
   summary: string
   cover: string | null
+  hasPreview: boolean
 }
 
 const filters = [
@@ -89,6 +90,9 @@ export function WorkGallery({ projects, fa }: { projects: Work[]; fa: boolean })
                 <div>
                   <h3 id={project.slug + "-title"}>{project.title}</h3>
                   <span>{project.category}</span>
+                  {project.hasPreview && <span className={styles.motionBadge}>
+                    <Play size={11} fill="currentColor" aria-hidden /> {fa ? "ویدیو" : "Video preview"}
+                  </span>}
                 </div>
                 <ArrowUpRight className={styles.arrow} aria-hidden />
               </div>

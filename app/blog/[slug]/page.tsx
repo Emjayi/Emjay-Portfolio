@@ -3,6 +3,8 @@ import { notFound } from "next/navigation"
 import ReactMarkdown from "react-markdown"
 import BlogSidebar from "@/app/components/blog/BlogSidebar"
 import { getPostBySlug } from "@/lib/blog-utils"
+import { localPath } from "@/lib/locale"
+import { siteOrigin } from "@/lib/site"
 import { getLocale } from "@/lib/locale-server"
 import { generateMetadata as seo } from "@/lib/seo-utils"
 import styles from "../blog.module.css"
@@ -27,8 +29,29 @@ export default function Page({ params }: PageProps) {
   if (!post) notFound()
   const date = new Intl.DateTimeFormat(fa ? "fa-IR" : "en-US", { dateStyle: "long", timeZone: "UTC" }).format(new Date(post.date))
 
+  const articleUrl = new URL(localPath("/blog/" + post.slug, locale), siteOrigin).href
+  const articleData = {
+    "@context": "https://schema.org",
+    "@type": "BlogPosting",
+    headline: post.title,
+    description: post.description,
+    datePublished: post.date,
+    image: [new URL(post.image, siteOrigin).href],
+    author: {
+      "@type": "Person",
+      name: post.author,
+      url: new URL(localPath("/", locale), siteOrigin).href,
+    },
+    inLanguage: locale === "fa" ? "fa-IR" : "en-US",
+    mainEntityOfPage: { "@type": "WebPage", "@id": articleUrl },
+    url: articleUrl,
+    articleSection: post.category,
+    keywords: post.tags,
+  }
+
   return (
     <main className={`${styles.rail} pb-20`}>
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(articleData).replace(/</g, "\\u003c") }} />
       <article>
         <div className={styles.articleLead}>
         <header className={styles.hero}><div>
