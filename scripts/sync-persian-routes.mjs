@@ -21,7 +21,7 @@ async function walk(dir) {
     else if (entry.isFile() && special.test(entry.name)) files.push(item)
   }
 }
-for (const name of ["projects", "blog", "tools"]) await walk(path.join(app, name))
+for (const name of ["projects", "blog", "tools", "about"]) await walk(path.join(app, name))
 
 const planned = []
 for (const source of files) {
