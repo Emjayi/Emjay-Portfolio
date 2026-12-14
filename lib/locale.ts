@@ -19,7 +19,7 @@ export function localPath(path: string, locale: Locale) {
 }
 
 export function isLocalizedPath(path: string) {
-  return path === "/" || /^\/(?:projects|tools|blog)(?:\/|$)/.test(path)
+  return path === "/" || /^\/(?:projects|tools|blog|about)(?:\/|$)/.test(path)
 }
 
 export function countryLocale(country: string | null): Locale {

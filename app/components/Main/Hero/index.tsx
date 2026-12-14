@@ -43,7 +43,7 @@ export function PortfolioScene({ children }: { children: ReactNode }) {
   )
 }
 
-type Section = "projects" | "tools" | "blog"
+type Section = "projects" | "tools" | "blog" | "about"
 
 export function PortfolioPage({
   locale,
@@ -88,6 +88,7 @@ function PortfolioHeader({ locale, section }: { locale: Locale; section?: Sectio
         <Link href={localPath("/blog", locale)} aria-current={section === "blog" ? "location" : undefined}>
           {fa ? "وبلاگ" : "Blog"}
         </Link>
+        {section === "about" && <Link href={localPath("/about", locale)} aria-current="page">{fa ? "دربارهٔ من" : "About"}</Link>}
       </nav>
       <div className={styles.actions}>
         {section && (
@@ -132,9 +133,14 @@ export default function Hero({ locale, entry }: { locale: Locale; entry: "pendin
           <span>Y</span>
         </h1>
         <p>{fa ? "توسعه‌دهنده فول‌استک و طراح محصول" : "Full-stack developer & product designer"}</p>
-        <a href="#projects" className={styles.work} onClick={jump}>
-          {fa ? "مشاهده پروژه‌ها" : "Explore work"} <ArrowDown size={17} aria-hidden />
-        </a>
+        <div className={styles.heroCtas}>
+          <a href="#projects" className={styles.work} onClick={jump}>
+            {fa ? "مشاهده پروژه‌ها" : "Explore work"} <ArrowDown size={17} aria-hidden />
+          </a>
+          <Link href={localPath("/about", locale)} className={styles.about} prefetch={false}>
+            {fa ? "دربارهٔ من و رزومه" : "About & CV"} <ArrowUpRight size={17} aria-hidden />
+          </Link>
+        </div>
       </div>
 
       <div className={styles.base}>

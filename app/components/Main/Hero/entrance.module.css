@@ -104,6 +104,11 @@
   font-size:14px;
   font-weight:600;
 }
+.heroCtas {display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:10px}
+.heroCtas .work {margin:0}
+.about {min-height:50px;display:inline-flex;align-items:center;justify-content:center;gap:9px;padding:0 20px;border:1px solid #ffffff50;border-radius:99px;background:#0b0b13c7;color:var(--paper);font-size:14px;font-weight:600}
+.about:hover {border-color:var(--gold);color:var(--gold)}
+@media(max-width:370px){.heroCtas .work,.heroCtas .about{padding-inline:15px;min-height:46px;gap:7px}}
 .base {color:var(--dim)}
 .social {gap:8px;margin-inline-start:-10px}
 .social a {width:40px}

@@ -1,0 +1,64 @@
+.page{--gold:#ffdf80;--muted:#b3b0bd;--line:#ffffff22;--panel:#111118;width:min(100% - 3.25rem,69rem);margin-inline:auto;color:#f5f3f8;padding-block:clamp(2rem,7vw,6rem) 2rem}
+.page a:focus-visible{outline:2px solid var(--gold);outline-offset:5px}
+.hero{display:grid;grid-template-columns:1.04fr .96fr;align-items:center;gap:clamp(2.5rem,7vw,7.5rem);min-height: min(41rem,75svh);padding-bottom:clamp(3rem,8vw,8rem)}
+.intro{min-width:0}
+.kicker{display:flex;align-items:center;gap:.65rem;color:var(--gold);font-size:.77rem;font-weight:650;margin-bottom:.9rem}
+.kicker:lang(en){text-transform:uppercase;letter-spacing:.14em}
+.kicker:before{content:"";width:.44rem;height:.44rem;border-radius:50%;background:var(--gold);flex:none}
+.hero h1{font-size:clamp(3rem,7vw,6.45rem);line-height:.98;font-weight:650;letter-spacing:-.07em;text-wrap:balance;margin:0 0 1.15rem}
+.hero h1:lang(fa){font-size:clamp(2.55rem,5.1vw,5.2rem);line-height:1.36;letter-spacing:normal}
+.hero h1 span{color:var(--gold)}
+.hero h2{color:#e2dce7;font-size:clamp(1.05rem,2.1vw,1.52rem);font-weight:550;line-height:1.5;margin:0 0 .8rem}
+.lead,.card p,.cv p:not(.kicker){color:var(--muted);max-width:51ch;line-height:1.8}
+.actions{display:flex;gap:.75rem;align-items:center;flex-wrap:wrap;margin-top:1.75rem}
+.primary,.secondary{display:inline-flex;align-items:center;justify-content:center;gap:.7rem;border-radius:100px;padding:.65rem 1.05rem;min-height:46px;font-size:.88rem;font-weight:650;text-decoration:none}
+.primary{color:#120e07;background:var(--gold);border:1px solid var(--gold)}
+.secondary{background:#ffffff07;border:1px solid var(--line);color:#f5f3f8}
+.primary:hover{background:#ffeca9}.secondary:hover{border-color:var(--gold);color:var(--gold)}
+.photo{position:relative;margin:0;border-radius:1.6rem;border:1px solid var(--line);padding:.55rem;background:linear-gradient(145deg,#191821,#101015 70%);isolation:isolate}
+.photoFrame{aspect-ratio:4/4.55;border-radius:1.25rem;overflow:hidden;position:relative;background:radial-gradient(ellipse at 38% 36%,#2c2833,#110f17 82%);clip-path:inset(0 round 1.25rem)}
+.photoLayer{position:absolute;inset:-9% 0}
+.photoLayer img{object-fit:cover;object-position:center 42%}
+.photoFrame:after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(0deg,#07070c25,transparent 58%)}
+.photo figcaption{font-size:.73rem;color:var(--muted);display:flex;align-items:center;justify-content:space-between;padding:.72rem .6rem .24rem}
+.photo figcaption span{width:.36rem;height:.36rem;border-radius:50%;background:var(--gold)}
+@supports(animation-timeline:view()){
+ @media(prefers-reduced-motion:no-preference) and (hover:hover) and (pointer:fine) and (min-width:761px){
+  .photoFrame{view-timeline-name:--about-portrait;view-timeline-axis:block}
+  .photoLayer{animation:drift linear both;animation-timeline:--about-portrait;animation-range:cover 0% cover 100%}
+ }
+}
+@keyframes drift{from{transform:translateY(-5%)}to{transform:translateY(5%)}}
+.section{padding-block:clamp(2rem,4vw,4rem);border-top:1px solid var(--line)}
+.section h2,.cv h2{font-size:clamp(1.55rem,3.8vw,3rem);line-height:1.2;font-weight:650;margin:0 0 1.55rem;letter-spacing:-.035em;text-wrap:balance}
+.section h2:lang(fa),.cv h2:lang(fa){letter-spacing:normal;line-height:1.4}
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.8rem}
+.card{border-radius:1.15rem;border:1px solid var(--line);background:var(--panel);padding:clamp(1rem,2.5vw,1.7rem)}
+.card svg{color:var(--gold);margin-bottom:1.2rem}
+.card h3{margin:0 0 .5rem;font-size:1.05rem}
+.card p,.cv p:not(.kicker){margin:0;font-size:.92rem}
+.projectList{display:grid;gap:.65rem}
+.project{display:flex;align-items:center;justify-content:space-between;gap:1rem;padding:1rem 1.2rem;min-height:64px;border:1px solid var(--line);border-radius:1rem;background:#ffffff04}
+.project:hover{border-color:var(--gold)}
+.project strong,.project small{display:block}
+.project small{color:var(--muted);margin-top:.25rem;line-height:1.65}
+.project svg{flex:none;color:var(--gold)}
+.cv{scroll-margin-top:2rem;margin-top:1rem;display:grid;grid-template-columns:1fr auto;align-items:center;gap:1.5rem;border:1px solid var(--line);border-radius:1.3rem;background:radial-gradient(ellipse at 84% 110%,#b2633224,transparent 64%),var(--panel);padding:clamp(1.2rem,4vw,2.3rem)}
+.cv h2{margin-bottom:.55rem}
+.downloads{display:flex;flex-wrap:wrap;gap:.55rem}
+.downloads small{font-size:.64rem;border:1px solid #ffffff27;border-radius:4px;padding:.1rem .24rem;color:var(--muted);margin-inline-start:.3rem}
+.footer{display:flex;justify-content:space-between;align-items:center;gap:1.2rem;flex-wrap:wrap;padding-top:2.4rem;color:var(--muted);font-size:.8rem}
+.footer div,.footer a{display:flex;align-items:center;gap:1rem}
+.footer a{min-height:44px;gap:.3rem}
+.footer a:hover{color:var(--gold)}
+@media(max-width:900px){.hero{gap:2rem}.cv{grid-template-columns:1fr}}
+@media(max-width:760px){.page{width:calc(100% - 2rem)}.hero{grid-template-columns:1fr;min-height:0;gap:1.8rem}.photo{max-width:27rem;width:100%;margin-inline:auto}.photoFrame{aspect-ratio:1/1}.grid{grid-template-columns:1fr}.card svg{margin-bottom:.65rem}}
+/* The original profile photo is small. Keep the face at portrait-card scale. */
+.photoFrame{display:grid;place-items:center;aspect-ratio:4/4.15;background:
+  radial-gradient(ellipse at 50% 50%,#9f65394a 0%,transparent 60%),
+  linear-gradient(132deg,#24212b,#101017 75%)}
+.photoFrame::before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(90deg,transparent 0 39px,#ffffff0d 40px),repeating-linear-gradient(0deg,transparent 0 39px,#ffffff0d 40px);opacity:.48;mask-image:radial-gradient(ellipse,#000 20%,transparent 85%);pointer-events:none}
+.photoFrame::after{background:none;inset:14%;border:1px solid #fff2;border-radius:50%}
+.photoLayer{position:relative;inset:auto;width:min(51%,170px);aspect-ratio:1;border:1px solid #fff5;border-radius:1rem;overflow:hidden;box-shadow:0 12px 48px #0008;z-index:1}
+.photoLayer img{object-position:center}
+@media(max-width:760px){.photoFrame{aspect-ratio:5/4}.photoLayer{width:min(45%,144px)}}

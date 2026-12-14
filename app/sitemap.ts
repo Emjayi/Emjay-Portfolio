@@ -7,7 +7,7 @@ import { toolList } from "@/app/tools/_components/tools-data"
 
 export default function sitemap(): MetadataRoute.Sitemap {
   const paths = [
-    "/", "/projects", "/tools", "/blog",
+    "/", "/projects", "/tools", "/blog", "/about",
     ...workProjects.map(project => "/projects/" + project.slug),
     ...experiments.map(experiment => experiment.link),
     ...toolList.map(tool => "/tools/" + tool.id),
