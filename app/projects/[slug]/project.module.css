@@ -56,7 +56,7 @@
 .monitor::before {content:"";display:block;width:30px;height:18px;margin-left:6px;background:radial-gradient(circle,#aaa 2px,transparent 2.5px) 0 center / 10px 100%}
 .heroFrame {overflow:hidden;aspect-ratio:1.6}
 .heroParallax,.monitor img {height:100%;width:100%;object-fit:cover;object-position:top}
-.phone {position:absolute;width:20%;bottom:7%;right:5%;background:#141419;border:clamp(3px,.35vw,6px) solid #17171a;border-radius:15% / 8%;overflow:hidden;box-shadow:0 10px 26px #050508a6,0 0 0 1px #ffffff75;rotate:4deg}
+.phone {position:absolute;width:20%;bottom:7%;right:5%;background:#141419;border:clamp(3px,.35vw,6px) solid #17171a;border-radius:15% / 8%;overflow:hidden;box-shadow:0 10px 26px #050508a6,0 0 0 1px #ffffff75;rotate:4deg;pointer-events:none}
 .phone img {display:block;width:100%;height:auto}
 .sealed {justify-items:center;gap:12px;background:repeating-radial-gradient(ellipse at 20% 140%,#ffffff15 0 1px,transparent 1px 14px),#15151d}
 .sealed span {font:clamp(4rem,9vw,9rem) var(--font-calsans)}
@@ -116,32 +116,10 @@
 @keyframes phone-in {from {transform:translateY(25%) rotate(-12deg);opacity:0}}
 @keyframes copy-in {from {transform:translateY(14px);opacity:.6}}
 
-.clip {margin-top:clamp(18px,3vw,34px);max-width:900px}
-.clipFrame {position:relative;background:#121118;overflow:hidden;border-radius:clamp(12px,2vw,20px);border:1px solid var(--rule)}
-.clipFrame video {display:block;width:100%;height:100%;object-fit:contain}
-.clipFrame video:focus-visible {outline:2px solid var(--accent);outline-offset:-3px}
-.clipPlay {position:absolute;inset-inline-start:clamp(8px,2vw,20px);inset-block-end:clamp(8px,2vw,20px);display:inline-flex;align-items:center;gap:9px;min-height:44px;padding:0 13px;border-radius:99px;border:1px solid #ffffff50;color:#fff;background:#15141cf5;font-size:.88rem;font-weight:650;box-shadow:0 4px 16px #0005}
-.clipPlay:hover,.clipPlay:focus-visible {color:#15141c;background:var(--accent);outline-offset:3px}
-.clipPlay small {font-size:.75rem;font-weight:500;opacity:.86}
-.clip figcaption {color:var(--muted);font-size:.92rem;line-height:1.65;padding-top:12px}
-@media(prefers-reduced-motion:reduce) { .clip * {animation:none;transition:none} }
-
-.caseDetail {display:grid;grid-template-columns: minmax(0,.8fr) minmax(0,1.2fr);gap:1rem}
-.contextBlocks,.decisionList,.evidence {border:1px solid #ffffff24;border-radius:20px;background:#14141bd4}
-.contextBlocks {display:grid;gap:1.45rem;padding:clamp(1.05rem,3vw,1.9rem)}
-.caseDetail h3 {font-size:clamp(1rem,1.3vw,1.125rem);line-height:1.4;margin:0 0 .45rem;font-weight:650;color:#f5f2f7}
-.caseDetail p,.journalLink small {color:#bdbbc8;line-height:1.76;margin:0}
-.decisionList {padding:clamp(1.05rem,3vw,1.9rem);list-style:none;margin:0;display:grid;gap:1.15rem}
-.decisionList li {display:grid;grid-template-columns: auto 1fr;gap:.8rem;align-items:start}
-.decisionList li + li {padding-top:1.15rem;border-top:1px solid #ffffff21}
-.decisionList li > span {color:#ffdf80;background:#ffdf8014;border:1px solid #ffdf8032;border-radius:9px;min-width:2.1rem;text-align:center;padding:.3rem;font-size:.81rem}
-.evidence {grid-column:1/-1;background:linear-gradient(100deg,#ffdf8009,#15151bd6);padding:.95rem clamp(1.05rem,3vw,1.9rem);border-inline-start:2px solid #ffdf8060}
-.evidence h3 {font-size:.92rem;color:#ffe4a0}
-.evidence p {font-size:.91rem}
-.journalLink {border-top:1px solid #ffffff22;padding:1.5rem 0 2.5rem}
-.journalLink>p {font-size:.75rem;color:#ffdf80;font-weight:650;margin-bottom:.6rem}
-.journalLink a {display:flex;align-items:center;justify-content:space-between;gap:1rem;padding:1rem 1.15rem;border:1px solid #ffffff23;border-radius:16px;background:#fff07f06}
-.journalLink a:hover {border-color:#ffdf80}
-.journalLink small {display:block;margin-top:.24rem}
-.journalLink svg {flex:none;color:#ffdf80}
-@media(max-width:730px){.caseDetail{grid-template-columns:1fr}}
+.heroShot {position:relative;overflow:hidden;aspect-ratio:1.6}
+@media(max-width:700px) {
+  .hero[data-portrait=true] {aspect-ratio:auto;padding:16px 0}
+  .hero[data-portrait=true] .monitor {width:min(72%, 310px);border-radius:16px}
+  .hero[data-portrait=true] .monitor::before,.hero[data-portrait=true] .phone {display:none}
+  .hero[data-portrait=true] .heroShot {aspect-ratio:1/2}
+}

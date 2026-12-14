@@ -3,7 +3,7 @@ import type { Metadata } from "next"
 import Image from "next/image"
 import Link from "next/link"
 import { notFound } from "next/navigation"
-import { ArrowLeft, ArrowUpRight, ArrowDown, ArrowRight, Github, Play } from "lucide-react"
+import { ArrowLeft, ArrowUpRight, ArrowDown, ArrowRight, Github } from "lucide-react"
 import { workProjects } from "@/lib/solo-projects"
 import { caseStudies } from "@/lib/case-studies"
 import { caseDetails } from "@/lib/case-details"
@@ -18,7 +18,7 @@ import { getLocale } from "@/lib/locale-server"
 import { localPath } from "@/lib/locale"
 import { PortfolioPage } from "@/app/components/Main/Hero"
 import { CaseStudyGallery } from "./project-gallery"
-import { ProjectPreviewPlayer } from "./project-preview"
+import { ProjectMotionPreview, ProjectMotionPoster } from "@/app/components/project-motion-preview"
 import { CaseStudyHeroMotion } from "./project-motion"
 import { projectDateLabel } from "./project-date"
 import type { CSSProperties } from "react"
@@ -66,7 +66,7 @@ export default function ProjectPage({ params }: Props) {
   const title = projectName(project.slug, project.title, fa)
   const category = projectCategory(project.category, fa)
   const hideExternalLinks = project.slug === "sol-studio"
-  const preview = hideExternalLinks ? undefined : projectPreview(project.slug)
+  const preview = projectPreview(project.slug)
   const shots = (projectGalleries[project.slug] ?? []).map((shot) => localizedShot(shot, fa))
   const mobile = shots.find((shot) => shot.kind === "mobile")
   const next = workProjects[(index + 1) % workProjects.length]
@@ -74,7 +74,6 @@ export default function ProjectPage({ params }: Props) {
   const isCollaboration = caseStudies[project.slug]?.status === "Collaboration"
   const url = siteOrigin + path("/projects/" + project.slug)
   const sections = [
-    ...(preview ? [{ id: "motion-preview", name: t("Video", "ویدیو") }] : []),
     { id: "overview", name: t("Overview", "معرفی") },
     ...(study?.highlights.length ? [{ id: "decisions", name: t("Design decisions", "تصمیم‌های طراحی") }] : []),
     ...(detail ? [{ id: "implementation", name: t("Implementation", "جزئیات اجرا") }] : []),
@@ -143,21 +142,23 @@ export default function ProjectPage({ params }: Props) {
                     <Github size={16} /> {t("Source code", "کد منبع")}
                   </a>
                 )}
-                {preview && <SectionLink href="#motion-preview">
-                  <Play size={15} aria-hidden /> {t("Watch preview", "پیش‌نمایش ویدیویی")}
-                </SectionLink>}
                 <SectionLink href="#overview">
                   {t("Read case study", "شرح پروژه")} <ArrowDown size={15} />
                 </SectionLink>
               </div>
             </div>
-            <figure className={styles.hero}>
+            <figure className={styles.hero} data-portrait={Boolean(preview?.mobile)} id="motion-preview">
                 <div
                   className={styles.monitor}
                   style={{ viewTransitionName: `project-${project.slug}` } as CSSProperties}
                   data-project-media={project.slug}
                 >
-                  <CaseStudyHeroMotion>
+                  {preview ? (
+                    <div className={styles.heroShot}>
+                      <ProjectMotionPoster clip={preview} alt={shots[0]?.alt ?? title} eager />
+                      <ProjectMotionPreview clip={preview} hero fa={fa} />
+                    </div>
+                  ) : <CaseStudyHeroMotion>
                     <Image
                       src={shots[0]?.src ?? project.cover}
                       alt={shots[0]?.alt ?? title}
@@ -166,7 +167,7 @@ export default function ProjectPage({ params }: Props) {
                       sizes="(max-width: 900px) 90vw, (max-width: 1400px) 49vw, 660px"
                       priority
                     />
-                  </CaseStudyHeroMotion>
+                  </CaseStudyHeroMotion>}
                 </div>
                 {mobile && (
                   <div className={styles.phone}>
@@ -180,7 +181,7 @@ export default function ProjectPage({ params }: Props) {
                   </div>
                 )}
                 <figcaption className="sr-only">
-                  {shots[0]?.caption ??
+                  {preview?.description[locale] ?? shots[0]?.caption ??
                     (project.slug === "guard-home"
                       ? t("Archived storefront capture", "تصویر آرشیوی فروشگاه")
                       : t("Project preview", "پیش‌نمایش پروژه"))}
@@ -194,13 +195,6 @@ export default function ProjectPage({ params }: Props) {
               </SectionLink>
             ))}
           </nav>
-          {preview && (
-            <section className={styles.section} id="motion-preview" aria-labelledby="preview-title">
-              <h2 id="preview-title">{preview.kind === "archive" ? t("Archive in motion", "آرشیو در حرکت") : preview.kind === "screenshots" ? t("Screens in motion", "صفحه‌ها در حرکت") : t("See it in motion", "پروژه در حال اجرا")}</h2>
-              <ProjectPreviewPlayer key={project.slug} clip={preview} fa={fa}
-                label={t(`${title} video preview`, `پیش‌نمایش ویدیویی ${title}`)} />
-            </section>
-          )}
           <section className={styles.overview} id="overview">
             <div>
               <h2>{t("Project overview", "معرفی پروژه")}</h2>

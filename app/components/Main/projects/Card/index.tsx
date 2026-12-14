@@ -4,6 +4,8 @@ import type React from "react"
 import { localPath, type Locale } from "@/lib/locale"
 
 import styles from "./style.module.scss"
+import { ProjectMotionPoster, ProjectMotionPreview } from "@/app/components/project-motion-preview"
+import { projectPreview } from "@/lib/project-previews"
 import { memo } from "react"
 import { ProjectLink } from "@/app/components/project-navigation"
 import { projectSlug, projectCover } from "@/lib/solo-projects"
@@ -15,6 +17,7 @@ type ProjectCardProps = { title: string; projectTitle: string; description: stri
 
 const Card = memo(({ title, projectTitle, description, src, link, git_link, color, i, locale }: ProjectCardProps) => {
 	const fa = locale === "fa"
+	const clip = projectPreview(projectSlug(title))
 	const handleButtonClick = (e: React.MouseEvent, url: string) => {
 		e.preventDefault()
 		e.stopPropagation()
@@ -60,7 +63,10 @@ const Card = memo(({ title, projectTitle, description, src, link, git_link, colo
 
 						<div className={styles.imageContainer} data-project-media={projectSlug(title)} style={{ viewTransitionName: `project-${projectSlug(title)}` } as React.CSSProperties}>
 							<div className={`${styles.inner} object-contain`}>
-								<Image fill src={projectCover(src)} sizes="(max-width: 768px) 100vw, 50vw" alt={fa ? `نمای وب‌سایت ${projectTitle}` : `${projectTitle} website preview`} />
+								{clip ? <>
+									<ProjectMotionPoster clip={clip} alt="" />
+									<ProjectMotionPreview clip={clip} />
+								</> : <Image fill src={projectCover(src)} sizes="(max-width: 768px) 100vw, 50vw" alt={fa ? `نمای وب‌سایت ${projectTitle}` : `${projectTitle} website preview`} />}
 							</div>
 						</div>
 					</div>
