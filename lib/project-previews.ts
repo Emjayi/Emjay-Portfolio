@@ -25,55 +25,55 @@ const clips: Clip[] = [
   {
     slug: "torghabe-bazar", portrait: true,
     description: {
-      en: "The storefront in motion: browse the catalog and take a closer look at a product.",
-      fa: "نمای واقعی فروشگاه: مرور محصولات و دیدن جزئیات یک کالا از نزدیک.",
+      en: "Scroll the storefront. The phone preview closes in on the floating cart bar.",
+      fa: "مرور ویترین؛ در نسخهٔ موبایل، نمای نزدیک نوار سبد خرید را هم می‌بینید.",
     },
   },
   {
     slug: "chapsense", portrait: true,
     description: {
-      en: "From the print-order homepage to the guide explaining what happens after the QR scan.",
-      fa: "از صفحهٔ سفارش چاپ تا راهنمای مراحل بعد از اسکن کد QR.",
+      en: "Scroll through the print-order homepage to see how it introduces the QR workflow.",
+      fa: "مرور صفحهٔ سفارش چاپ و معرفی مراحل ثبت سفارش با کد QR.",
     },
   },
   {
     slug: "kerpino-mvp", portrait: true,
     description: {
-      en: "A quick look at Kerpino’s landing page and the room planner setup.",
-      fa: "نمایی کوتاه از صفحهٔ اصلی کرپینو و تنظیمات اولیهٔ طراحی اتاق.",
+      en: "Scroll from the Kerpino landing hero into the room planner’s feature overview.",
+      fa: "مرور صفحهٔ اصلی کرپینو، از بخش اول تا معرفی امکانات طراحی اتاق.",
     },
   },
   {
     slug: "baroque", portrait: true,
     description: {
-      en: "Scroll through the architecture portfolio and zoom into the construction gallery.",
-      fa: "مرور نمونه‌کارهای معماری و نمای نزدیک از گالری پروژه‌های در حال ساخت.",
+      en: "Follow Baroque’s horizontal project gallery, with a closer look at the architecture cards on desktop.",
+      fa: "مرور گالری افقی پروژه‌های باروک؛ در نسخهٔ دسکتاپ کارت‌های معماری از نزدیک دیده می‌شوند.",
     },
   },
   {
     slug: "petros", portrait: true,
     description: {
-      en: "A short look at Petros’s 3D visuals in motion; the shop is not shown.",
-      fa: "نمایی کوتاه از عناصر سه‌بعدی پطروس در حال حرکت؛ صفحهٔ فروشگاه نمایش داده نمی‌شود.",
+      en: "A slower pass through Petros’s About page shows the 3D models in motion. The shop is not shown.",
+      fa: "مرور آرام‌تر صفحهٔ دربارهٔ پطروس و حرکت مدل‌های سه‌بعدی؛ فروشگاه نمایش داده نمی‌شود.",
     },
   },
   {
     slug: "rayler", portrait: true,
     description: {
-      en: "Scroll through Rayler’s public landing page and its product sections.",
-      fa: "مرور صفحهٔ عمومی ریلر و بخش‌های معرفی محصول.",
+      en: "Scroll from Rayler’s public landing hero into its product introduction.",
+      fa: "مرور صفحهٔ عمومی ریلر، از بخش اول تا معرفی محصول.",
     },
   },
   {
     slug: "smart-cafe-menu", portrait: true,
     description: {
-      en: "Browse the café menu and take a closer look at its category tiles.",
-      fa: "مرور منوی کافی‌شاپ و دیدن دسته‌بندی‌ها از نزدیک.",
+      en: "Scroll the café menu from the featured items into the product grid.",
+      fa: "مرور منوی کافی‌شاپ، از آیتم‌های ویژه تا شبکهٔ محصولات.",
     },
   },
   {
-    slug: "my-portfolio", portrait: true, kind: "screenshots",
-    description: { en: "Animated captures of the current dark homepage, About page, and toolbox.", fa: "تصاویر متحرک صفحهٔ اول تیره، صفحهٔ دربارهٔ من و جعبه‌ابزار." },
+    slug: "my-portfolio", portrait: true,
+    description: { en: "Scroll the dark portfolio homepage from the hero into the project index.", fa: "مرور صفحهٔ اول تیره، از بخش معرفی تا فهرست پروژه‌ها." },
   },
   {
     slug: "alirezas-portfolio", kind: "screenshots",
@@ -97,11 +97,21 @@ const clips: Clip[] = [
   },
 ]
 
-const asset = (slug: string): MotionAsset => ({
-  src: `/video/projects/${slug}.mp4`,
-  webm: `/video/projects/${slug}.webm`,
-  poster: `/video/projects/${slug}.webp`,
-})
+// Change the URL of recut media so a previously cached preview cannot linger after release.
+const scrollCuts = new Set([
+  "torghabe-bazar", "chapsense", "kerpino-mvp", "baroque",
+  "petros", "rayler", "smart-cafe-menu", "my-portfolio",
+])
+
+const asset = (slug: string): MotionAsset => {
+  const folder = `/video/projects/${slug}`
+  const version = scrollCuts.has(slug.replace(/-mobile$/, "")) ? "?cut=scroll" : ""
+  return {
+    src: `${folder}.mp4${version}`,
+    webm: `${folder}.webm${version}`,
+    poster: `${folder}.webp${version}`,
+  }
+}
 
 const previews = new Map<string, ProjectPreview>(
   clips.map(({ slug, portrait, ...clip }) => [
