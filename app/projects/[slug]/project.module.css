@@ -123,3 +123,47 @@
   .hero[data-portrait=true] .monitor::before,.hero[data-portrait=true] .phone {display:none}
   .hero[data-portrait=true] .heroShot {aspect-ratio:1/2}
 }
+
+/* Case-study story: a brief, a decision trail, and a real frame from the gallery. */
+.storyEyebrow {margin-block-end:12px;color:var(--accent);font-size:.78rem;font-weight:650;letter-spacing:.08em;text-transform:uppercase}
+.page:lang(fa) .storyEyebrow {letter-spacing:normal}
+.storyBoard {margin-block-start:clamp(22px,4vw,40px);overflow:hidden;border:1px solid var(--rule);border-radius:clamp(18px,3vw,32px);background:radial-gradient(ellipse at 100% 0%,color-mix(in srgb,var(--glow) 19%,transparent),transparent 55%),#101016}
+.storyBrief {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));border-block-end:1px solid var(--rule)}
+.storyBrief > div,.storyChoices,.storyFigure,.storyNote {padding:clamp(18px,3vw,38px)}
+.storyBrief > div + div {border-inline-start:1px solid var(--rule)}
+.storyBrief h3,.storyNote h3 {font-size:1rem}
+.storyBrief h3 {display:flex;align-items:center;gap:9px}
+.storyBrief svg,.storyNote > svg {flex:none;color:var(--accent)}
+.storyBoard p {color:var(--muted);line-height:1.75;text-wrap:pretty}
+.storyBrief p,.storyNote p {margin-block-start:7px;font-size:.94rem}
+.storyBody[data-has-shot=true] {display:grid;grid-template-columns:minmax(0,1.13fr) minmax(0,1fr);align-items:center}
+.storyChoices .storyLabel {color:var(--muted);font-size:.98rem;margin-block-end:20px}
+.storyTimeline {display:grid;list-style:none}
+.storyTimeline li {display:grid;grid-template-columns:2.2rem minmax(0,1fr);gap:clamp(10px,2vw,18px);position:relative;padding-block-end:22px}
+.storyTimeline li:last-child {padding-block-end:0}
+.storyTimeline li:not(:last-child)::after {content:"";position:absolute;inset-inline-start:1.1rem;inset-block:2.2rem 0;border-inline-start:1px solid var(--rule)}
+.storyStep {display:grid;place-items:center;border:1px solid #ffba2654;border-radius:50%;height:2.2rem;background:#ffba2612;color:var(--accent);font-size:.73rem;font-variant-numeric:tabular-nums}
+.storyTimeline h4 {margin-block:3px 5px;font-size:clamp(1.03rem,1.5vw,1.32rem);line-height:1.38;font-weight:680;text-wrap:balance}
+.storyTimeline p {font-size:.93rem;max-width:54ch}
+.storyFigure {align-self:stretch;display:flex;flex-direction:column;justify-content:center;align-items:flex-start;min-width:0;border-inline-start:1px solid var(--rule);background:#ffffff03}
+.storyVisual {display:grid;place-items:center;width:100%;padding:clamp(7px,1.1vw,13px);border:1px solid var(--rule);border-radius:16px;background:#09090d}
+.storyVisual img {display:block;width:100%;height:auto;border-radius:9px}
+.storyFigure[data-portrait=true] .storyVisual img {width:min(100%,220px);max-height:310px;object-fit:contain}
+.storyFigure figcaption {margin-block:10px 3px;color:var(--muted);font-size:.83rem;line-height:1.5;text-wrap:pretty}
+.storyFigure a {display:inline-flex;align-items:center;gap:7px;min-height:44px;color:var(--accent);font-size:.83rem;text-underline-offset:.22em}
+.storyFigure a:hover,.storyFigure a:focus-visible {text-decoration:underline}
+.storyNote {display:flex;align-items:flex-start;gap:13px;border-block-start:1px solid var(--rule);background:#ffffff04}
+.storyNote h3 {margin-block-start:2px}
+.stack li {display:inline-flex;align-items:center;gap:10px;padding:8px 13px 8px 10px;padding-inline:10px 13px;min-height:48px;border-radius:13px}
+.stack li svg {inline-size:22px;block-size:22px;flex:none}
+.stack li bdi {font-size:.88rem}
+@media(max-width:760px) {
+  .storyBody[data-has-shot=true] {grid-template-columns:minmax(0,1fr)}
+  .storyFigure {border-inline-start:0;border-block-start:1px solid var(--rule)}
+}
+@media(max-width:490px) {
+  .storyBrief {grid-template-columns:minmax(0,1fr)}
+  .storyBrief > div + div {border-inline-start:0;border-block-start:1px solid var(--rule)}
+  .stack {gap:7px}
+  .stack li {padding-inline:8px 10px}
+}
