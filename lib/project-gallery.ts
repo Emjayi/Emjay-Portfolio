@@ -68,17 +68,25 @@ export const projectGalleries: Record<string, ProjectShot[]> = {
       "kind": "desktop"
     },
     {
+      "src": "/images/case-studies/my-portfolio/about-desktop.webp",
+      "caption": "The current About page with a portrait and a résumé download section.",
+      "alt": "Dark portfolio About page with Emjay’s portrait.",
+      "width": 1360,
+      "height": 850,
+      "kind": "desktop"
+    },
+    {
       "src": "/images/case-studies/my-portfolio/projects-desktop.webp",
-      "caption": "Case-study cards in the portfolio’s solo projects section.",
-      "alt": "Case-study cards in the portfolio’s solo projects section.",
+      "caption": "Archived: Case-study cards before the dark portfolio redesign.",
+      "alt": "Archived: Case-study cards before the dark portfolio redesign.",
       "width": 1360,
       "height": 850,
       "kind": "desktop"
     },
     {
       "src": "/images/case-studies/my-portfolio/case-study-mobile.webp",
-      "caption": "The Baroque case study in the portfolio’s mobile layout.",
-      "alt": "The Baroque case study in the portfolio’s mobile layout.",
+      "caption": "Archived: The Baroque case study in the earlier mobile layout.",
+      "alt": "Archived: The Baroque case study in the earlier mobile layout.",
       "width": 416,
       "height": 824,
       "kind": "mobile"

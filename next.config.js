@@ -7,6 +7,8 @@ const nextConfig = {
       "/blog/*": ["./app/_posts/**/*.md", "./app/_posts-fa/**/*.md"],
       "/fa/blog": ["./app/_posts/**/*.md", "./app/_posts-fa/**/*.md"],
       "/fa/blog/*": ["./app/_posts/**/*.md", "./app/_posts-fa/**/*.md"],
+      "/projects/*": ["./app/_posts/**/*.md", "./app/_posts-fa/**/*.md"],
+      "/fa/projects/*": ["./app/_posts/**/*.md", "./app/_posts-fa/**/*.md"],
     },
   },
 	eslint: {

@@ -2,6 +2,7 @@ import { SectionLink } from "@/app/theme-provider"
 import Link from "next/link"
 import { ArrowDown, ArrowUpRight } from "lucide-react"
 import { workProjects, experiments } from "@/lib/solo-projects"
+import { projectPreview } from "@/lib/project-previews"
 import { caseStudies } from "@/lib/case-studies"
 import { caseStudiesFa, projectName, projectCategory } from "@/lib/case-studies-fa"
 import { generateMetadata as seo } from "@/lib/seo-utils"
@@ -40,6 +41,7 @@ export default function ProjectIndex() {
       : /SaaS|Platform|Menu/.test(project.category)
         ? "products"
         : "websites",
+    hasPreview: Boolean(projectPreview(project.slug)),
     cover: project.slug === "sol-studio" ? null : project.cover,
     summary: (fa ? caseStudiesFa : caseStudies)[project.slug]?.summary ?? project.description,
   }))
