@@ -4,6 +4,8 @@ import { useState } from "react"
 import Image from "next/image"
 import { ArrowUpRight, LayoutGrid, List, Lock, Play } from "lucide-react"
 import { ProjectLink } from "@/app/components/project-navigation"
+import { ProjectMotionPoster, ProjectMotionPreview } from "@/app/components/project-motion-preview"
+import { projectPreview } from "@/lib/project-previews"
 import styles from "./work.module.css"
 
 type Work = {
@@ -14,7 +16,6 @@ type Work = {
   group: string
   summary: string
   cover: string | null
-  hasPreview: boolean
 }
 
 const filters = [
@@ -65,19 +66,24 @@ export function WorkGallery({ projects, fa }: { projects: Work[]; fa: boolean })
         </div>
       </div>
       <div className={list ? styles.list : styles.grid}>
-        {visible.map((project, i) => (
+        {visible.map((project, i) => {
+          const clip = list ? undefined : projectPreview(project.slug)
+          return (
           <article key={project.slug}>
             <ProjectLink className={styles.card} href={project.href} aria-labelledby={project.slug + "-title"}>
               <div className={styles.stage} data-slug={project.slug}>
-                {project.cover ? (
+                {project.cover || clip ? (
                   <div className={styles.preview} data-project-media={project.slug}>
-                    <Image
+                    {clip ? <>
+                      <ProjectMotionPoster clip={clip} alt="" eager={i < 2} />
+                      <ProjectMotionPreview clip={clip} />
+                    </> : project.cover && <Image
                       src={project.cover}
                       fill
                       alt=""
                       loading={i < 2 ? "eager" : "lazy"}
                       sizes={list ? "100px" : "(max-width: 720px) 80vw, (max-width: 1400px) 39vw, 525px"}
-                    />
+                    />}
                   </div>
                 ) : (
                   <div className={styles.private}>
@@ -90,7 +96,7 @@ export function WorkGallery({ projects, fa }: { projects: Work[]; fa: boolean })
                 <div>
                   <h3 id={project.slug + "-title"}>{project.title}</h3>
                   <span>{project.category}</span>
-                  {project.hasPreview && <span className={styles.motionBadge}>
+                  {clip && <span className={styles.motionBadge}>
                     <Play size={11} fill="currentColor" aria-hidden /> {fa ? "ویدیو" : "Video preview"}
                   </span>}
                 </div>
@@ -99,7 +105,8 @@ export function WorkGallery({ projects, fa }: { projects: Work[]; fa: boolean })
               <p>{project.summary}</p>
             </ProjectLink>
           </article>
-        ))}
+          )
+        })}
       </div>
     </section>
   )
