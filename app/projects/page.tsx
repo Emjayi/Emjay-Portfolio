@@ -42,7 +42,7 @@ export default function ProjectIndex() {
         ? "products"
         : "websites",
     hasPreview: Boolean(projectPreview(project.slug)),
-    cover: project.slug === "sol-studio" ? null : project.cover,
+    cover: project.cover,
     summary: (fa ? caseStudiesFa : caseStudies)[project.slug]?.summary ?? project.description,
   }))
 

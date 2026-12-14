@@ -46,7 +46,7 @@ export function generateMetadata({ params }: Props): Metadata {
     title: fa ? `مطالعهٔ موردی ${title}` : title + " Case Study",
     description: (fa ? caseStudiesFa : caseStudies)[project.slug]?.summary || project.description,
     canonical: "/projects/" + project.slug,
-    ogImage: project.slug === "sol-studio" ? undefined : project.cover,
+    ogImage: projectGalleries[project.slug]?.[0]?.src ?? project.cover,
   })
 }
 
@@ -65,9 +65,9 @@ export default function ProjectPage({ params }: Props) {
   const recordedDate = projectDateLabel(project.date, locale)
   const title = projectName(project.slug, project.title, fa)
   const category = projectCategory(project.category, fa)
-  const isPrivate = project.slug === "sol-studio"
-  const preview = isPrivate ? undefined : projectPreview(project.slug)
-  const shots = isPrivate ? [] : (projectGalleries[project.slug] ?? []).map((shot) => localizedShot(shot, fa))
+  const hideExternalLinks = project.slug === "sol-studio"
+  const preview = hideExternalLinks ? undefined : projectPreview(project.slug)
+  const shots = (projectGalleries[project.slug] ?? []).map((shot) => localizedShot(shot, fa))
   const mobile = shots.find((shot) => shot.kind === "mobile")
   const next = workProjects[(index + 1) % workProjects.length]
   const summary = study?.summary ?? project.description
@@ -94,7 +94,7 @@ export default function ProjectPage({ params }: Props) {
         name: fa && project.author === "Emjay Sepahi" ? "محمدجواد سپاهی" : project.author,
         url: siteOrigin,
       },
-      ...(isPrivate ? {} : { image: new URL(shots[0]?.src ?? project.cover, siteOrigin).href }),
+      image: new URL(shots[0]?.src ?? project.cover, siteOrigin).href,
       genre: category,
       mainEntityOfPage: { "@type": "WebPage", "@id": url },
       ...(relatedPost ? { subjectOf: { "@type": "BlogPosting", name: relatedPost.title, url: new URL(path("/blog/" + relatedPost.slug), siteOrigin).href } } : {}),
@@ -133,12 +133,12 @@ export default function ProjectPage({ params }: Props) {
               <h1>{title}</h1>
               <p className={styles.lede}>{summary}</p>
               <div className={styles.actions}>
-                {!isPrivate && project.link && (
+                {!hideExternalLinks && project.link && (
                   <a href={project.link} target="_blank" rel="noopener noreferrer">
                     {t("Visit website", "دیدن وب‌سایت")} <ArrowUpRight size={16} />
                   </a>
                 )}
-                {!isPrivate && project.git_link && (
+                {!hideExternalLinks && project.git_link && (
                   <a href={project.git_link} target="_blank" rel="noopener noreferrer">
                     <Github size={16} /> {t("Source code", "کد منبع")}
                   </a>
@@ -151,8 +151,7 @@ export default function ProjectPage({ params }: Props) {
                 </SectionLink>
               </div>
             </div>
-            {!isPrivate && (
-              <figure className={styles.hero}>
+            <figure className={styles.hero}>
                 <div
                   className={styles.monitor}
                   style={{ viewTransitionName: `project-${project.slug}` } as CSSProperties}
@@ -186,14 +185,7 @@ export default function ProjectPage({ params }: Props) {
                       ? t("Archived storefront capture", "تصویر آرشیوی فروشگاه")
                       : t("Project preview", "پیش‌نمایش پروژه"))}
                 </figcaption>
-              </figure>
-            )}
-            {isPrivate && (
-              <div className={styles.sealed}>
-                <span aria-hidden="true">S</span>
-                {t("Private workspace", "فضای کاری خصوصی")}
-              </div>
-            )}
+            </figure>
           </header>
           <nav className={styles.caseRail} aria-label={t("In this case study", "بخش‌های مطالعهٔ موردی")}>
             {sections.map((entry) => (
@@ -304,7 +296,7 @@ export default function ProjectPage({ params }: Props) {
             </aside>
           )}
           <Link href={path(`/projects/${next.slug}`)} className={styles.next} prefetch={false}>
-            {next.slug !== "sol-studio" && <Image src={next.cover} alt="" width={300} height={180} sizes="150px" />}
+            <Image src={next.cover} alt="" width={300} height={180} sizes="150px" />
             <span>
               {t("Next case study", "مطالعهٔ موردی بعدی")}
               <strong>{projectName(next.slug, next.title, fa)}</strong>

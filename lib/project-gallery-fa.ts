@@ -1,6 +1,9 @@
 import type { ProjectShot } from "./project-gallery"
 
 const captions: Record<string, string> = {
+  "sol-studio/landing-desktop.webp": "تصویر آرشیوی صفحهٔ عمومی سل استودیو در دسکتاپ، با معرفی برند و راهنمای خدمات.",
+  "sol-studio/landing-mobile.webp": "تصویر آرشیوی صفحهٔ عمومی موبایل، با ناوبری واکنش‌گرا و دکمهٔ اقدام.",
+
   "torghabe-bazar/home-desktop.webp": "صفحهٔ اصلی طرقبه بازار با بنر فصلی و دسته‌بندی‌های خرید.",
   "torghabe-bazar/shop-desktop.webp": "کاتالوگ دسکتاپ با کارت‌های محصول، قیمت و فیلترهای کناری.",
   "torghabe-bazar/home-mobile.webp": "ویترین موبایل با دسته‌بندی سریع، کارت محصول و ناوبری شناور پایین.",
