@@ -29,6 +29,12 @@
 .scene[data-mix="3"] {--left:#8b69ff;--right:#f28aff}
 .scene[data-mix="3"] .west {--flash:#b8d7ff;--cold:#aa66ff}
 .scene[data-mix="3"] .east {--flash:#ffcae5;--cold:#526bff}
+.scene[data-mix="4"] .west {--flash:#d5fff4;--cold:#239c8b}
+.scene[data-mix="4"] .east {--flash:#fff4c2;--cold:#e8842b}
+.scene[data-mix="5"] .west {--flash:#ffe7a5;--cold:#e97534}
+.scene[data-mix="5"] .east {--flash:#d6f2ff;--cold:#4260e3}
+.scene[data-mix="6"] .west {--flash:#e7d7ff;--cold:#7747cc}
+.scene[data-mix="6"] .east {--flash:#d5ffdf;--cold:#308d74}
 .shuffle {display:grid;place-items:center;min-height:40px;width:36px;color:var(--dim);margin-inline-end:-12px}
 .shuffle:hover {color:var(--gold)}
 @media(max-width:900px) {

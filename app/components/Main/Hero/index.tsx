@@ -1,26 +1,32 @@
 "use client"
 
-import { createContext, useCallback, useContext, useState, type ReactNode } from "react"
+import { createContext, useCallback, useContext, useState, type CSSProperties, type ReactNode } from "react"
 import { ArrowDown, ArrowUpRight, Github, Instagram, Linkedin, Shuffle } from "lucide-react"
 import Link from "next/link"
 import { localPath, type Locale } from "@/lib/locale"
 import { LanguageSwitcher } from "../../language-switcher"
 import { useSectionScroll } from "@/app/theme-provider"
 import { LightField } from "./LightField"
+import { heroMixCount, heroPalette, newHeroSeed } from "@/lib/hero-mix"
 import styles from "./entrance.module.css"
 
-import { heroMixCount } from "@/lib/hero-mix"
 const Remix = createContext<() => void>(() => {})
 
-export function PortfolioScene({ children, initialMix }: { children: ReactNode; initialMix: number }) {
-  const [mix, setMix] = useState(initialMix)
+export function PortfolioScene({ children, initialSeed }: { children: ReactNode; initialSeed: number | null }) {
+  const [{ mix, seed }, setScene] = useState(() => ({ mix: (initialSeed ?? 0) % heroMixCount, seed: initialSeed }))
   const remix = useCallback(() => {
-    setMix((current) => (current + 1) % heroMixCount)
+    const nextSeed = newHeroSeed()
+    setScene(({ mix: current }) => {
+      const pick = nextSeed % (heroMixCount - 1)
+      return { mix: pick >= current ? pick + 1 : pick, seed: nextSeed }
+    })
   }, [])
+  const colors = seed === null ? undefined : heroPalette(mix, seed)
+  const style = colors ? ({ "--left": colors[0], "--right": colors[1] } as CSSProperties) : undefined
   return (
     <Remix.Provider value={remix}>
-      <div className={styles.scene} data-mix={mix}>
-        <LightField mix={mix} />
+      <div className={styles.scene} data-mix={mix} style={style}>
+        <LightField mix={mix} seed={seed} />
         {children}
       </div>
     </Remix.Provider>
