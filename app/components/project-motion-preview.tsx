@@ -98,6 +98,13 @@ export function ProjectMotionPreview({ clip, hero = false, fa = false }: {
       }).finally(() => { pending = false })
     }
     const ended = () => { if (!hero) complete = true; setPlaying(false) }
+    // Cards are unattended teasers. Keep longer loops on the case page,
+    // where the user has an explicit pause control.
+    const onCardTime = () => {
+      if (el.currentTime < 4.6) return
+      complete = true
+      el.pause()
+    }
     const onError = () => {
       if (!source) return
       if (source === asset().webm && !mp4) {
@@ -113,7 +120,10 @@ export function ProjectMotionPreview({ clip, hero = false, fa = false }: {
     const visible = (active: boolean) => {
       if (allowed === active) return
       allowed = active
-      if (!active && !hero) complete = false
+      if (!active && !hero) {
+        if (complete && el.readyState >= 1) el.currentTime = 0
+        complete = false
+      }
       sync()
     }
     const onVisibility = () => sync()
@@ -152,6 +162,7 @@ export function ProjectMotionPreview({ clip, hero = false, fa = false }: {
     el.addEventListener("playing", show)
     el.addEventListener("pause", pause)
     el.addEventListener("ended", ended)
+    if (!hero) el.addEventListener("timeupdate", onCardTime)
     el.addEventListener("error", onError)
     mobile.addEventListener("change", onResize)
     motion.addEventListener("change", onVisibility)
@@ -163,6 +174,7 @@ export function ProjectMotionPreview({ clip, hero = false, fa = false }: {
       el.removeEventListener("playing", show)
       el.removeEventListener("pause", pause)
       el.removeEventListener("ended", ended)
+      if (!hero) el.removeEventListener("timeupdate", onCardTime)
       el.removeEventListener("error", onError)
       el.pause()
       el.removeAttribute("src")
