@@ -1,4 +1,5 @@
 import { memo, useEffect, useRef } from "react"
+import { heroSample } from "@/lib/hero-mix"
 import styles from "./entrance.module.css"
 
 // Each bundle is a fan of cubic curves. The strands cross at different
@@ -41,6 +42,29 @@ function strands(layer: number, mix: number) {
         paths.push(`M-80 ${round(80 + t * 210)} C${x} -100 ${x} ${y} 90 ${y} S${x} 990 -80 ${round(850 - t * 80)}`)
         break
       }
+      case 4: {
+        // Light converges at two opposing lens points before opening to the edge.
+        const y = round(450 + (t - 0.5) * (layer ? 345 : 480))
+        const gap = round(72 + t * 205)
+        const hinge = 232 + layer * 70
+        paths.push(`M-100 ${y} C70 ${y - gap} ${hinge - 30} ${450 + gap} ${hinge} 450 S${hinge + 150} ${450 - gap} 620 ${y - 45}`)
+        break
+      }
+      case 5: {
+        // Comet tails wrap around a quiet center, then flare out as a fan.
+        const y = round(580 - bend * 100 + (t - 0.5) * 218 + layer * 85)
+        const reach = round(180 + 310 * t + layer * 92)
+        const rise = round(72 + 236 * t)
+        paths.push(`M-90 ${y + rise} C60 ${y + 85} 160 ${y + 15} ${reach - 105} ${y} S${reach + 48} ${y - rise * 1.8} ${reach + 35} ${y - rise}`)
+        break
+      }
+      case 6: {
+        // Two stacked folds share a broad silhouette but never overlap the wordmark.
+        const y = round(270 + t * 272 + 168 * layer)
+        const crest = round(y - 105 - t * 74)
+        paths.push(`M-110 ${y + 100} C55 ${y - 105} 142 ${crest} 228 ${crest} S388 ${y + 130} 524 ${y + 40} S665 ${y + 4} 900 ${y - 5}`)
+        break
+      }
       default: {
         const start = round(285 + t * 375 + layer * 145)
         const fold = round(490 - 235 * t + 62 * bend + layer * 135)
@@ -57,11 +81,13 @@ function strands(layer: number, mix: number) {
 // Blend several periodic signals with random phases. The endpoints and
 // velocities match across the loop. The browser interpolates the transforms
 // without JS or path regeneration on animation frames.
-function flow() {
-  const phases = Array.from({ length: 5 }, () => Math.random() * Math.PI * 2)
+function flow(seed: number, side: number) {
+  const phases = Array.from({ length: 5 }, (_, i) => heroSample(seed, side * 5 + i + 25) * Math.PI * 2)
   return Array.from({ length: 181 }, (_, i) => {
     const t = (2 * Math.PI * i) / 180
-    const wave = (index: number, frequency: number) => Math.sin(frequency * t + phases[index])
+    // Ramp in and out at identity so starting the animation cannot move the first frame.
+    const envelope = Math.sin(t / 2) ** 2
+    const wave = (index: number, frequency: number) => Math.sin(frequency * t + phases[index]) * envelope
     const shift = 6 * wave(0, 5) + 2.5 * wave(1, 9)
     const twist = 9 * wave(2, 4) + 4 * wave(3, 7)
     const reach = 1 + 0.105 * wave(4, 3) + 0.04 * wave(0, 8)
@@ -70,11 +96,15 @@ function flow() {
   })
 }
 
-function Ribbon({ side, mix }: { side: string; mix: number }) {
+function Ribbon({ side, mix, seed }: { side: string; mix: number; seed: number | null }) {
   // Keep the two paths on one compositor layer per side. Tight bounds
   // avoid blending the transparent tails across most of the viewport.
   const id = "silk-" + side
-  const width = [600, 500, 640, 500][mix]
+  const sample = (i: number) => seed === null ? 0.5 : heroSample(seed, (side === "east" ? 16 : 8) + i)
+  const width = [600, 500, 640, 500, 560, 595, 625][mix] + Math.round((sample(0) - 0.5) * 42)
+  const y = Math.round((sample(1) - 0.5) * 86)
+  const scale = 0.92 + sample(2) * 0.16
+  const lean = Math.round((sample(3) - 0.5) * 16)
   return (
     <div className={styles.ribbon} style={{ width: (100 * width) / 950 + "%" }}>
       <svg viewBox={`0 72 ${width} 756`} preserveAspectRatio="none" width="100%" height="100%">
@@ -88,6 +118,7 @@ function Ribbon({ side, mix }: { side: string; mix: number }) {
             <stop offset="1" stopColor="var(--cold)" stopOpacity="0" />
           </radialGradient>
         </defs>
+        <g transform={`translate(0 ${450 + y}) skewY(${lean}) scale(1 ${scale}) translate(0 -450)`}>
         {[0, 1].map(layer => (
           <path
             key={layer}
@@ -98,12 +129,13 @@ function Ribbon({ side, mix }: { side: string; mix: number }) {
             strokeWidth={layer ? 0.65 : 0.85}
           />
         ))}
+        </g>
       </svg>
     </div>
   )
 }
 
-export const LightField = memo(function LightField({ mix }: { mix: number }) {
+export const LightField = memo(function LightField({ mix, seed }: { mix: number; seed: number | null }) {
   const field = useRef<HTMLDivElement>(null)
   useEffect(() => {
     const node = field.current
@@ -123,8 +155,8 @@ export const LightField = memo(function LightField({ mix }: { mix: number }) {
         return
       }
       if (!animations.length) {
-        animations = Array.from(ribbons, (ribbon) =>
-          ribbon.animate(flow(), { duration: 54000 + Math.random() * 20000, iterations: Infinity }),
+        animations = Array.from(ribbons, (ribbon, side) =>
+          ribbon.animate(flow(seed ?? 0, side), { duration: 54000 + heroSample(seed ?? 0, 40 + side) * 20000, iterations: Infinity }),
         )
       } else {
         animations.forEach((animation) => animation.play())
@@ -139,15 +171,15 @@ export const LightField = memo(function LightField({ mix }: { mix: number }) {
       document.removeEventListener("visibilitychange", sync)
       animations.forEach((animation) => animation.cancel())
     }
-  }, [mix])
+  }, [mix, seed])
 
   return (
     <div ref={field} className={styles.field} aria-hidden="true" key={mix}>
       <div className={styles.west}>
-        <Ribbon side="west" mix={mix} />
+        <Ribbon side="west" mix={mix} seed={seed} />
       </div>
       <div className={styles.east}>
-        <Ribbon side="east" mix={mix} />
+        <Ribbon side="east" mix={mix} seed={seed} />
       </div>
     </div>
   )
