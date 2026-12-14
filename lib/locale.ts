@@ -19,7 +19,7 @@ export function localPath(path: string, locale: Locale) {
 }
 
 export function isLocalizedPath(path: string) {
-  return path === "/" || /^\/(?:projects|tools|blog|about)(?:\/|$)/.test(path)
+  return path === "/" || /^\/(?:projects|tools|blog|about|skills|developers)(?:\/|$)/.test(path)
 }
 
 export function countryLocale(country: string | null): Locale {
@@ -28,5 +28,5 @@ export function countryLocale(country: string | null): Locale {
 
 export function isCrawler(userAgent: string | null) {
   // Avoid moving search crawlers away from explicit indexable language URLs.
-  return /(?:googlebot|bingbot|duckduckbot|yandexbot|baiduspider|slurp|applebot)/i.test(userAgent ?? "")
+  return /(?:googlebot|bingbot|duckduckbot|yandexbot|baiduspider|slurp|applebot|oai-searchbot)/i.test(userAgent ?? "")
 }

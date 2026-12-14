@@ -33,7 +33,7 @@ export function PortfolioScene({ children, initialSeed }: { children: ReactNode;
   )
 }
 
-type Section = "projects" | "tools" | "blog" | "about"
+type Section = "projects" | "tools" | "blog" | "about" | "skills"
 
 export function PortfolioPage({
   locale,
@@ -74,6 +74,9 @@ function PortfolioHeader({ locale, section }: { locale: Locale; section?: Sectio
         </Link>
         <Link href={localPath("/tools", locale)} aria-current={section === "tools" ? "location" : undefined}>
           {fa ? "ابزارها" : "Tools"}
+        </Link>
+        <Link href={localPath("/skills", locale)} aria-current={section === "skills" ? "location" : undefined}>
+          {fa ? "مهارت‌ها" : "Skills"}
         </Link>
         <Link href={localPath("/blog", locale)} aria-current={section === "blog" ? "location" : undefined}>
           {fa ? "وبلاگ" : "Blog"}

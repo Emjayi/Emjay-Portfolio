@@ -3,14 +3,14 @@ import { getAllPosts } from "@/lib/blog-utils"
 import { workProjects, experiments } from "@/lib/solo-projects"
 import { localPath, type Locale } from "@/lib/locale"
 import { siteOrigin } from "@/lib/site"
-import { toolList } from "@/app/tools/_components/tools-data"
+import { toolbox } from "@/lib/toolbox/catalog"
 
 export default function sitemap(): MetadataRoute.Sitemap {
   const paths = [
-    "/", "/projects", "/tools", "/blog", "/about",
+    "/", "/projects", "/tools", "/blog", "/about", "/skills", "/developers",
     ...workProjects.map(project => "/projects/" + project.slug),
     ...experiments.map(experiment => experiment.link),
-    ...toolList.map(tool => "/tools/" + tool.id),
+    ...toolbox.map(tool => "/tools/" + tool.id),
   ]
   const variants = (path: string, lastModified?: string): MetadataRoute.Sitemap =>
     (["en", "fa"] as const).map((locale: Locale) => ({
