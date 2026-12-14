@@ -77,15 +77,20 @@ function SmoothWheel({ children }: { children: ReactNode }) {
           return true
         },
       })
-      // Prime the clock before a new gesture so time spent idle never
-      // advances the interpolation. Stop requesting frames once settled.
+      // Advance only during gestures. Bound the time step after a long frame
+      // so Chrome cannot apply an entire missed glide in one visible jump.
+      let previous = 0
+      let clock = 1
+      lenis.raf(clock)
       function wake() {
         if (frame) return
-        lenis.raf(performance.now())
+        previous = performance.now()
         frame = requestAnimationFrame(tick)
       }
-      function tick() {
-        lenis.raf(performance.now())
+      function tick(time: number) {
+        clock += Math.max(0, Math.min(time - previous, 32))
+        previous = time
+        lenis.raf(clock)
         frame = lenis.isScrolling === "smooth" ? requestAnimationFrame(tick) : 0
       }
       function interrupt() {
@@ -99,11 +104,10 @@ function SmoothWheel({ children }: { children: ReactNode }) {
       scroller.current = (target) => {
         interrupt()
         wake()
-        const distance = Math.abs(target.getBoundingClientRect().top)
+        const top = target.getBoundingClientRect().top
         const margin = parseFloat(getComputedStyle(target).scrollMarginTop) || 0
-        lenis.scrollTo(target, {
-          offset: -margin,
-          duration: Math.min(1.55, 0.7 + distance / 6000),
+        lenis.scrollTo(window.scrollY + top - margin, {
+          duration: Math.min(1.55, 0.7 + Math.abs(top) / 6000),
           easing: (t) => 1 - (1 - t) ** 4,
         })
       }

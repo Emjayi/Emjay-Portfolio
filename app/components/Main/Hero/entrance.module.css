@@ -58,15 +58,7 @@
 .west,.east {position:absolute;inset:0 auto 0 0;width:66%;height:100%}
 .west {--hot:var(--left);--flash:#ffe1a0;--cold:#fe3850}
 .east {left:auto;right:0;transform:rotate(180deg);--hot:var(--right);--flash:#a0dbff;--cold:#d558ff}
-.ribbon {position:absolute;inset:0;width:100%;height:100%;transform-origin:0 50%;contain:strict;overflow:clip}
-.field::after {
-  content:"";
-  position:absolute;
-  inset:0;
-  background:radial-gradient(ellipse 38% 36% at 50% 50%,var(--ink) 20%,#050508ce 53%,transparent),
-    linear-gradient(var(--ink),#050508c9 8%,transparent 23%,transparent 77%,#050508c9 92%,var(--ink));
-}
-
+.ribbon {position:absolute;inset:8% auto auto 0;height:84%;transform-origin:0 50%;contain:strict;overflow:clip}
 .header,.base,.actions,.brand,.contact,.header nav,.work,.social,.remix {
   display:flex;
   align-items:center;
@@ -137,7 +129,7 @@
   .west,.east {width:115%;height:70%}
   .west {top:38%}
   .east {top:-8%}
-  .field::after {background:linear-gradient(var(--ink) 4%,#050508bd 15%,transparent 28%,#050508ed 42%,#050508e6 58%,transparent 78%,var(--ink) 96%)}
+  .field::after {content:"";position:absolute;inset:0;background:linear-gradient(var(--ink) 4%,#050508bd 15%,transparent 28%,#050508ed 42%,#050508e6 58%,transparent 78%,var(--ink) 96%)}
   .social {gap:0}
 }
 @media(max-width:370px){

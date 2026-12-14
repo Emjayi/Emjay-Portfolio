@@ -64,8 +64,8 @@ function flow() {
     const wave = (index: number, frequency: number) => Math.sin(frequency * t + phases[index])
     const shift = 6 * wave(0, 5) + 2.5 * wave(1, 9)
     const twist = 9 * wave(2, 4) + 4 * wave(3, 7)
-    const reach = 1 + 0.14 * wave(4, 3) + 0.05 * wave(0, 8)
-    const height = 1 + 0.17 * wave(1, 4)
+    const reach = 1 + 0.105 * wave(4, 3) + 0.04 * wave(0, 8)
+    const height = 1 + 0.12 * wave(1, 4)
     return { transform: `translateY(${shift}%) skewY(${twist}deg) scale(${reach}, ${height})` }
   })
 }
@@ -74,18 +74,19 @@ function Ribbon({ side, mix }: { side: string; mix: number }) {
   // Keep the two paths on one compositor layer per side. Tight bounds
   // avoid blending the transparent tails across most of the viewport.
   const id = "silk-" + side
-  const width = [704, 510, 760, 540][mix]
+  const width = [600, 500, 640, 500][mix]
   return (
     <div className={styles.ribbon} style={{ width: (100 * width) / 950 + "%" }}>
-      <svg viewBox={`0 0 ${width} 900`} preserveAspectRatio="none" width="100%" height="100%">
+      <svg viewBox={`0 72 ${width} 756`} preserveAspectRatio="none" width="100%" height="100%">
         <defs>
-          <linearGradient id={id} gradientUnits="userSpaceOnUse" x1="0" x2={width}>
+          <radialGradient id={id} gradientUnits="userSpaceOnUse" cx="0" cy="0" r="1"
+            gradientTransform={`translate(0 450) scale(${width} 378)`}>
             <stop stopColor="var(--hot)" />
             <stop offset=".21" stopColor="var(--flash)" />
             <stop offset=".4" stopColor="var(--hot)" />
             <stop offset=".7" stopColor="var(--cold)" stopOpacity=".4" />
             <stop offset="1" stopColor="var(--cold)" stopOpacity="0" />
-          </linearGradient>
+          </radialGradient>
         </defs>
         {[0, 1].map(layer => (
           <path
