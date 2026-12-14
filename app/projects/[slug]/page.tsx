@@ -3,7 +3,7 @@ import type { Metadata } from "next"
 import Image from "next/image"
 import Link from "next/link"
 import { notFound } from "next/navigation"
-import { ArrowLeft, ArrowUpRight, ArrowDown, ArrowRight, Github } from "lucide-react"
+import { ArrowLeft, ArrowUpRight, ArrowDown, ArrowRight, Github, Compass, Frame, ScanLine, MoveUpRight } from "lucide-react"
 import { workProjects } from "@/lib/solo-projects"
 import { caseStudies } from "@/lib/case-studies"
 import { caseDetails } from "@/lib/case-details"
@@ -23,11 +23,25 @@ import { CaseStudyHeroMotion } from "./project-motion"
 import { projectDateLabel } from "./project-date"
 import type { CSSProperties } from "react"
 import styles from "./project.module.css"
+import { ProjectStackMark } from "./project-stack-mark"
 
 const journalByProject: Record<string, string> = {
   "torghabe-bazar": "torghabe-bazar-mobile-cart-design",
   chapsense: "chapsense-qr-print-order-workflow",
   "my-portfolio": "fixing-scroll-lag-after-back-navigation",
+}
+
+const storyShotByProject: Partial<Record<string, string>> = {
+  "torghabe-bazar": "bottom-nav-closeup.webp",
+  petros: "about-3d-desktop.webp",
+  rayler: "shop-desktop.webp",
+  "kerpino-mvp": "room-planner-mobile.webp",
+  baroque: "project-detail-desktop.webp",
+  "my-portfolio": "tools-desktop.webp",
+  chapsense: "qr-guide-mobile.webp",
+  "smart-cafe-menu": "item-detail-mobile.webp",
+  "alirezas-portfolio": "works-desktop.webp",
+  "morph-architects": "cafe-morph-project-desktop.webp",
 }
 
 type Props = { params: { slug: string } }
@@ -68,6 +82,8 @@ export default function ProjectPage({ params }: Props) {
   const hideExternalLinks = project.slug === "sol-studio"
   const preview = projectPreview(project.slug)
   const shots = (projectGalleries[project.slug] ?? []).map((shot) => localizedShot(shot, fa))
+  const storyShotFile = storyShotByProject[project.slug]
+  const storyShot = (storyShotFile && shots.find((shot) => shot.src.endsWith("/" + storyShotFile))) || shots[0]
   const mobile = shots.find((shot) => shot.kind === "mobile")
   const next = workProjects[(index + 1) % workProjects.length]
   const summary = study?.summary ?? project.description
@@ -76,7 +92,7 @@ export default function ProjectPage({ params }: Props) {
   const sections = [
     { id: "overview", name: t("Overview", "معرفی") },
     ...(study?.highlights.length ? [{ id: "decisions", name: t("Design decisions", "تصمیم‌های طراحی") }] : []),
-    ...(detail ? [{ id: "implementation", name: t("Implementation", "جزئیات اجرا") }] : []),
+    ...(detail ? [{ id: "implementation", name: t("Process", "مسیر پروژه") }] : []),
     ...(shots.length ? [{ id: "gallery-title", name: t("Gallery", "گالری") }] : []),
     { id: "technology", name: t("Technology", "فناوری") },
   ]
@@ -248,19 +264,50 @@ export default function ProjectPage({ params }: Props) {
           )}
           {detail && (
             <section className={styles.section} id="implementation" aria-labelledby="implementation-title">
+              <p className={styles.storyEyebrow}>{t("Behind the work", "پشت صحنهٔ کار")}</p>
               <h2 id="implementation-title">{t("How the project took shape", "پروژه چگونه شکل گرفت")}</h2>
-              <div className={styles.caseDetail}>
-                <div className={styles.contextBlocks}>
-                  <article><h3>{t("Context", "زمینهٔ پروژه")}</h3><p>{detail.context}</p></article>
-                  <article><h3>{t("Scope", "دامنهٔ کار")}</h3><p>{detail.scope}</p></article>
+              <div className={styles.storyBoard}>
+                <div className={styles.storyBrief}>
+                  <div>
+                    <h3><Compass size={17} aria-hidden="true" />{t("Context", "زمینهٔ پروژه")}</h3>
+                    <p>{detail.context}</p>
+                  </div>
+                  <div>
+                    <h3><Frame size={17} aria-hidden="true" />{t("Scope", "دامنهٔ کار")}</h3>
+                    <p>{detail.scope}</p>
+                  </div>
                 </div>
-                <ol className={styles.decisionList}>
-                  {detail.decisions.map((decision, i) => <li key={decision.title}>
-                    <span aria-hidden>{digits.format(i + 1)}</span><div><h3>{decision.title}</h3><p>{decision.body}</p></div>
-                  </li>)}
-                </ol>
-                <aside className={styles.evidence} aria-label={t("Evidence & limits", "شواهد و محدودیت‌ها")}>
-                  <h3>{t("Evidence & limits", "شواهد و محدودیت‌ها")}</h3><p>{detail.verification}</p>
+                <div className={styles.storyBody} data-has-shot={Boolean(storyShot)}>
+                  <div className={styles.storyChoices}>
+                    <h3 className={styles.storyLabel}>{t("Key decisions", "تصمیم‌های کلیدی")}</h3>
+                    <ol className={styles.storyTimeline}>
+                      {detail.decisions.map((decision, i) => (
+                        <li key={decision.title}>
+                          <span className={styles.storyStep} aria-hidden="true">{digits.format(i + 1)}</span>
+                          <div><h4>{decision.title}</h4><p>{decision.body}</p></div>
+                        </li>
+                      ))}
+                    </ol>
+                  </div>
+                  {storyShot && (
+                    <figure className={styles.storyFigure} data-portrait={storyShot.kind === "mobile"}>
+                      <div className={styles.storyVisual}>
+                        <Image src={storyShot.src} alt={storyShot.alt} width={storyShot.width} height={storyShot.height}
+                          sizes={storyShot.kind === "mobile" ? "220px" : "(max-width: 760px) 90vw, 480px"} />
+                      </div>
+                      <figcaption>{storyShot.caption}</figcaption>
+                      <SectionLink href="#gallery-title">
+                        {t("Explore the gallery", "مرور گالری")}<MoveUpRight size={14} aria-hidden="true" />
+                      </SectionLink>
+                    </figure>
+                  )}
+                </div>
+                <aside className={styles.storyNote} aria-labelledby="evidence-title">
+                  <ScanLine size={20} aria-hidden="true" />
+                  <div>
+                    <h3 id="evidence-title">{t("Evidence & limits", "شواهد و محدودیت‌ها")}</h3>
+                    <p>{detail.verification}</p>
+                  </div>
                 </aside>
               </div>
             </section>
@@ -276,6 +323,7 @@ export default function ProjectPage({ params }: Props) {
             <ul className={styles.stack}>
               {(study?.stack ?? project.tags.split(",").map((tag) => tag.trim())).map((tag) => (
                 <li key={tag}>
+                  <ProjectStackMark tag={tag} />
                   <bdi>{tag}</bdi>
                 </li>
               ))}
