@@ -16,7 +16,7 @@ export default function Projects({ locale }: { locale: Locale }) {
       <Link href={localPath("/projects", locale)} prefetch={false} className="mx-auto mb-24 mt-5 block w-fit rounded-full border border-zinc-500/40 px-5 py-3 text-sm">
         {fa ? "همهٔ مطالعه‌های موردی" : "Explore all case studies"}
       </Link>
-      {projects.filter(project => project.title !== "Sol Studio").map((project, i) => <Card
+      {projects.map((project, i) => <Card
         key={project.title}
         {...project}
         i={i}

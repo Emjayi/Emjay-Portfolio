@@ -58,6 +58,14 @@ export const projectGalleries: Record<string, ProjectShot[]> = {
       "kind": "detail"
     }
   ],
+  "sol-studio": [
+    { src: "/images/case-studies/sol-studio/landing-desktop.webp", width: 1360, height: 850, kind: "desktop",
+      caption: "Archived public desktop landing page for Sol Studio, with the brand story and service guide.",
+      alt: "Dark Sol Studio desktop landing page with orange accents and a service guide." },
+    { src: "/images/case-studies/sol-studio/landing-mobile.webp", width: 416, height: 824, kind: "mobile",
+      caption: "Archived public mobile landing page, showing the responsive navigation and call to action.",
+      alt: "Sol Studio mobile landing page with Persian typography and a prominent call to action." },
+  ],
   "my-portfolio": [
     {
       "src": "/images/case-studies/my-portfolio/home-desktop.webp",
