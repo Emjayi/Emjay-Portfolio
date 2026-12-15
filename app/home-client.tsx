@@ -10,7 +10,6 @@ import Experience from "@/app/components/Main/Experience"
 import Script from "next/script"
 import Skills from "./components/Main/Skills"
 
-const INTRO_KEY = "emjayi-home-intro-v1"
 let startedInDocument = false
 type HomeEntry = "pending" | "first" | "return"
 
@@ -19,17 +18,13 @@ function claimIntro(): boolean {
   const navigation = performance.getEntriesByType("navigation")[0] as PerformanceNavigationTiming | undefined
   if (navigation?.type === "back_forward") return false
   startedInDocument = true
-  try {
-    if (sessionStorage.getItem(INTRO_KEY)) return false
-    sessionStorage.setItem(INTRO_KEY, "1")
-  } catch {
-    // In-page navigation is still protected if session storage is unavailable.
-  }
-  return true
+  // On a slow hydration the SSR fallback is already visible; do not hide it again.
+  const firstPaint = performance.getEntriesByName("first-contentful-paint")[0]
+  return !firstPaint || performance.now() - firstPaint.startTime < 750
 }
 
 export default function Home({ locale }: { locale: Locale }) {
-  const [entry, setEntry] = useState<HomeEntry>("pending")
+  const [entry, setEntry] = useState<HomeEntry>(() => startedInDocument ? "return" : "pending")
   const chosen = useRef<"first" | "return">()
   useEffect(() => {
     chosen.current ??= claimIntro() ? "first" : "return"
