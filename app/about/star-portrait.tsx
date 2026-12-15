@@ -8,7 +8,9 @@ const extent = 1008
 const cyberPortrait = "/images/about/emjay-cyber-stars.webp"
 const tile = 72
 const tiles = Math.ceil(extent / tile)
-const motionPreference = "(any-hover: hover) and (any-pointer: fine) and (prefers-reduced-motion: no-preference)"
+const pointerPreference = "(any-hover: hover) and (any-pointer: fine)"
+const idleStops = [[.45,.23],[.62,.34],[.33,.48],[.68,.56],[.47,.64],[.63,.78],[.30,.80],[.51,.43]] as const
+type IdleLeg = { fromX: number; fromY: number; toX: number; toY: number; elapsed: number; duration: number }
 type Star = { x: number; y: number; color: string; opacity: number; ray: boolean }
 type Grid = Star[][]
 type Intent = { x: number; y: number; alpha: number }
@@ -48,7 +50,14 @@ export function AboutStarPortrait({ src, alt }: { src: string; alt: string }) {
     const rest = document.createElement("canvas")
     const restCtx = rest.getContext("2d")
     if (!restCtx) return
-    const enabled = window.matchMedia(motionPreference)
+    const motion = window.matchMedia("(prefers-reduced-motion: no-preference)")
+    const pointer = window.matchMedia(pointerPreference)
+    let visible = typeof IntersectionObserver === "undefined"
+    let hovered = false
+    let leg: IdleLeg | null = null
+    let lastIdleDraw = 0
+    let idleClock = 0
+    let lastStop = -1
     const controller = new AbortController()
     const target: Intent = { x: 0, y: 0, alpha: 0 }
     const at: Intent = { x: 0, y: 0, alpha: 0 }
@@ -68,12 +77,14 @@ export function AboutStarPortrait({ src, alt }: { src: string; alt: string }) {
     function reset() {
       cancelAnimationFrame(frame)
       frame = 0
-      at.alpha = 0
+      at.alpha = target.alpha = 0
+      lastIdleDraw = 0
       amplitudeVelocity = driftX = driftY = 0
       painted = false
       oldPatch = null
       delete wrapper!.dataset.portraitActive
       delete wrapper!.dataset.portraitReveal
+      delete wrapper!.dataset.portraitMotion
       ctx!.clearRect(0, 0, extent, extent)
     }
 
@@ -91,9 +102,48 @@ export function AboutStarPortrait({ src, alt }: { src: string; alt: string }) {
       ctx!.restore()
     }
 
-    function render() {
+    function nextLeg(x?: number, y?: number): IdleLeg {
+      let pick = Math.floor(Math.random() * (idleStops.length - (lastStop < 0 ? 0 : 1)))
+      if (lastStop >= 0 && pick >= lastStop) pick++
+      lastStop = pick
+      const [cx, cy] = idleStops[pick]
+      const toX = extent * (cx + (Math.random() - .5) * .055)
+      const toY = extent * (cy + (Math.random() - .5) * .055)
+      return {
+        fromX: x ?? toX, fromY: y ?? toY, toX, toY,
+        elapsed: 0, duration: 2700 + Math.random() * 2300,
+      }
+    }
+
+    function wander(now: number) {
+      const elapsed = lastIdleDraw ? Math.min(55, now - lastIdleDraw) : 0
+      lastIdleDraw = now
+      idleClock += elapsed
+      if (!leg) {
+        const start = nextLeg()
+        leg = nextLeg(at.alpha ? at.x : start.toX, at.alpha ? at.y : start.toY)
+      }
+      leg.elapsed += elapsed
+      if (leg.elapsed >= leg.duration) leg = nextLeg(leg.toX, leg.toY)
+      const t = leg.elapsed / leg.duration
+      const travel = t * t * (3 - 2 * t)
+      target.x = leg.fromX + (leg.toX - leg.fromX) * travel
+      target.y = leg.fromY + (leg.toY - leg.fromY) * travel
+      target.alpha = .32 + Math.sin(idleClock / 840) * .075
+      if (!at.alpha) { at.x = target.x; at.y = target.y }
+    }
+
+    const running = () => visible && motion.matches && !document.hidden &&
+      !document.documentElement.hasAttribute("data-page-scrolling")
+
+    function render(now: number) {
       frame = 0
-      if (!enabled.matches || document.hidden || !field || !photo?.complete || !photo.naturalWidth) return reset()
+      if (!running() || !field || !photo?.complete || !photo.naturalWidth) return
+      if (!hovered) {
+        // The slow automatic brush doesn't need full-rate canvas paints.
+        if (lastIdleDraw && now - lastIdleDraw < (pointer.matches ? 1000 / 30 : 1000 / 23)) return wake()
+        wander(now)
+      }
       driftX = (driftX + (target.x - at.x) * .19) * .62
       driftY = (driftY + (target.y - at.y) * .19) * .62
       at.x += driftX
@@ -174,7 +224,7 @@ export function AboutStarPortrait({ src, alt }: { src: string; alt: string }) {
         }
       }
       ctx!.globalCompositeOperation = "destination-out"
-      if (cyberReady && response > .012) {
+      if (hovered && cyberReady && response > .012) {
         const revealRadius = lens * 1.04
         const feather = ctx!.createRadialGradient(at.x, at.y, 0, at.x, at.y, revealRadius)
         feather.addColorStop(0, "rgba(0,0,0,.97)")
@@ -230,26 +280,51 @@ export function AboutStarPortrait({ src, alt }: { src: string; alt: string }) {
       }
       ctx!.globalAlpha = 1
       wrapper!.dataset.portraitActive = "true"
-      if (!target.alpha || Math.abs(at.x - target.x) + Math.abs(at.y - target.y) > .32 ||
+      const mode = hovered ? "hover" : "idle"
+      if (wrapper!.dataset.portraitMotion !== mode) wrapper!.dataset.portraitMotion = mode
+      if (!hovered || !target.alpha || Math.abs(at.x - target.x) + Math.abs(at.y - target.y) > .32 ||
         Math.abs(at.alpha - target.alpha) > .009 || Math.abs(amplitudeVelocity) > .007 ||
         Math.abs(driftX) + Math.abs(driftY) > .22) wake()
     }
 
     function wake() {
-      if (!frame && enabled.matches && !document.hidden && field) frame = requestAnimationFrame(render)
+      if (!frame && running() && field) frame = requestAnimationFrame(render)
     }
-    function move(x: number, y: number) {
-      if (!enabled.matches || document.hidden || failed || !canvas || !photo?.complete || !photo.naturalWidth) return
+    function fit() {
+      if (!canvas || !photo?.complete || !photo.naturalWidth) return false
       const width = canvas.clientWidth
-      if (!width) return
+      if (!width) return false
       scale = width / extent
-      const pixels = Math.min(extent * 1.25, Math.round(width * Math.min(devicePixelRatio, 1.75)))
+      const pixels = Math.min(extent * 1.25, Math.round(width * Math.min(devicePixelRatio, pointer.matches ? 1.75 : 1.18)))
       if (canvas.width !== pixels || canvas.height !== pixels) {
         painted = false
         oldPatch = null
         canvas.width = canvas.height = pixels
         ctx!.setTransform(pixels / extent, 0, 0, pixels / extent, 0, 0)
       }
+      return true
+    }
+    function loadField() {
+      if (field) return wake()
+      if (loading || failed) return
+      loading = true
+      fetch("/images/about/emjay-portrait-stars-v2.bin", { signal: controller.signal })
+        .then(result => {
+          if (!result.ok) throw new Error("Portrait motion data unavailable")
+          return result.arrayBuffer()
+        })
+        .then(data => {
+          if (controller.signal.aborted) return
+          field = unpack(data)
+          if (!field.length) { field = null; failed = true }
+          wake()
+        })
+        .catch(() => { if (!controller.signal.aborted) failed = true })
+        .finally(() => { loading = false })
+    }
+    function move(x: number, y: number) {
+      if (!motion.matches || !pointer.matches || !running() || failed || !fit()) return
+      hovered = true
       if (!at.alpha) { at.x = x; at.y = y }
       target.x = x; target.y = y; target.alpha = 1
       if (!cyberRequested) {
@@ -259,33 +334,59 @@ export function AboutStarPortrait({ src, alt }: { src: string; alt: string }) {
           .then(() => {
             if (controller.signal.aborted) return
             cyberReady = true
-            if (target.alpha) wake()
+            if (hovered) wake()
           })
           .catch(() => { /* Keep the original hover if the optional layer is unavailable. */ })
       }
-      if (field) return wake()
-      if (loading) return
-      loading = true
-      fetch("/images/about/emjay-portrait-stars-v2.bin", { signal: controller.signal })
-        .then(result => {
-          if (!result.ok) throw new Error("Portrait hover data unavailable")
-          return result.arrayBuffer()
-        })
-        .then(data => { field = unpack(data); if (!field.length) { field = null; failed = true } if (target.alpha) wake() })
-        .catch(() => { failed = true })
-        .finally(() => { loading = false })
+      loadField()
     }
-    function leave() { target.alpha = 0; wake() }
-    function sync() { target.alpha = 0; reset() }
+    function leave() {
+      if (!hovered) return
+      hovered = false
+      leg = nextLeg(at.x, at.y)
+      lastIdleDraw = 0
+      wake()
+    }
+    function sync() {
+      if (!motion.matches || !visible || document.hidden) {
+        hovered = false
+        reset()
+        return
+      }
+      if (!pointer.matches) leave()
+      if (!running()) {
+        cancelAnimationFrame(frame)
+        frame = 0
+        lastIdleDraw = 0
+        return
+      }
+      if (fit()) loadField()
+    }
+    const observer = typeof IntersectionObserver === "undefined" ? undefined : new IntersectionObserver(([entry]) => {
+      visible = entry.isIntersecting && entry.intersectionRatio >= .18
+      sync()
+    }, { threshold: [0, .18] })
+    observer?.observe(wrapper)
+    const resizer = typeof ResizeObserver === "undefined" ? undefined : new ResizeObserver(sync)
+    resizer?.observe(wrapper)
     control.current = { move, leave }
-    enabled.addEventListener("change", sync)
+    motion.addEventListener("change", sync)
+    pointer.addEventListener("change", sync)
+    photo.addEventListener("load", sync)
     document.addEventListener("visibilitychange", sync)
-    window.addEventListener("resize", sync, {passive:true})
+    document.addEventListener("portfolio:scrollstate", sync)
+    if (!resizer) window.addEventListener("resize", sync, { passive: true })
+    sync()
     return () => {
       controller.abort()
       reset()
-      enabled.removeEventListener("change", sync)
+      observer?.disconnect()
+      resizer?.disconnect()
+      motion.removeEventListener("change", sync)
+      pointer.removeEventListener("change", sync)
+      photo.removeEventListener("load", sync)
       document.removeEventListener("visibilitychange", sync)
+      document.removeEventListener("portfolio:scrollstate", sync)
       window.removeEventListener("resize", sync)
       control.current = { move() {}, leave() {} }
     }

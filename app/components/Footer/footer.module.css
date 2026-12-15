@@ -82,14 +82,15 @@
   .channel {min-height:58px}
 }
 @media(max-width:800px){
-  .reveal {padding-block-end:calc(var(--mobile-dock-clearance,104px) + env(safe-area-inset-bottom,0px))}
+  .reveal {padding-block-end:calc(var(--mobile-dock-clearance,104px) + 20px + env(safe-area-inset-bottom,0px))}
+  .copyright {display:none}
+  .back {position:static}
 }
 @media(max-width:619px){
   .reveal {padding-block-start:16px}
   .content {gap:9px}
   .meta {margin-block-start:12px;font-size:.75rem}
-  .meta br {display:none}
-  .back {position:static;margin-block-start:6px}
+  .back {margin-block-start:6px}
 }
 @media(max-width:619px) and (max-height:660px){
   .reveal {padding-block-start:11px}

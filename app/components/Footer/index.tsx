@@ -64,7 +64,7 @@ export default function Footer({ locale: requestedLocale }: { locale?: Locale } 
 					</div>
 				</div>
 				<div className={`${styles.meta} relative mt-5 text-center text-sm text-zinc-400`}>
-					<p>
+					<p className={styles.copyright}>
 						{fa ? "تمام حقوق محفوظ است." : "All rights reserved."} <br /> <Link href={localPath("/", locale)} className="hover:text-zinc-100">{fa ? "محمدجواد سپاهی" : "Emjay Sepahi"}</Link> <bdi dir="ltr">©{copyrightYear}</bdi>
 					</p>
 					<div className={styles.back}>{back}</div>
