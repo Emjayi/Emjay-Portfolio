@@ -41,6 +41,9 @@ export function AboutStarPortrait({ src, alt }: { src: string; alt: string }) {
     const wrapper = art.current
     const ctx = canvas?.getContext("2d")
     if (!canvas || !ctx || !photo || !wrapper) return
+    const rest = document.createElement("canvas")
+    const restCtx = rest.getContext("2d")
+    if (!restCtx) return
     const enabled = window.matchMedia(motionPreference)
     const controller = new AbortController()
     const target: Intent = { x: 0, y: 0, alpha: 0 }
@@ -64,11 +67,17 @@ export function AboutStarPortrait({ src, alt }: { src: string; alt: string }) {
     }
 
     function restore(patch: Patch) {
-      const { left, top, right, bottom } = patch
-      const w = right - left, h = bottom - top
-      const sx = photo!.naturalWidth / extent, sy = photo!.naturalHeight / extent
-      ctx!.clearRect(left, top, w, h)
-      ctx!.drawImage(photo!, left * sx, top * sy, w * sx, h * sy, left, top, w, h)
+      const d = canvas!.width / extent
+      const x = Math.floor(patch.left * d), y = Math.floor(patch.top * d)
+      const w = Math.ceil(patch.right * d) - x, h = Math.ceil(patch.bottom * d) - y
+      if (w < 1 || h < 1) return
+      // Restore exact pixels from the one scaled image. Re-sampling each dirty
+      // rectangle independently can introduce a visible grid along its edge.
+      ctx!.save()
+      ctx!.setTransform(1, 0, 0, 1, 0, 0)
+      ctx!.clearRect(x, y, w, h)
+      ctx!.drawImage(rest, x, y, w, h, x, y, w, h)
+      ctx!.restore()
     }
 
     function render() {
@@ -87,6 +96,9 @@ export function AboutStarPortrait({ src, alt }: { src: string; alt: string }) {
         right: Math.min(extent, Math.ceil(at.x + pad)), bottom: Math.min(extent, Math.ceil(at.y + pad)),
       }
       if (!painted) {
+        rest.width = rest.height = canvas!.width
+        restCtx!.imageSmoothingQuality = "high"
+        restCtx!.drawImage(photo, 0, 0, rest.width, rest.height)
         restore({left:0,top:0,right:extent,bottom:extent})
         painted = true
       } else if (oldPatch) {
@@ -110,7 +122,7 @@ export function AboutStarPortrait({ src, alt }: { src: string; alt: string }) {
           const n = distance / radius
           if (n >= .94) continue
           const strength = (1 - n) ** 1.24
-          const wave = 52 + Math.cos(n * 10.5) * 10
+          const wave = 46 + Math.cos(n * 10.5) * 8
           const spread = at.alpha * strength * wave / Math.max(distance, 9)
           const swirl = at.alpha * strength * .085
           const x = p.x + dx * spread - dy * swirl, y = p.y + dy * spread + dx * swirl
@@ -162,7 +174,7 @@ export function AboutStarPortrait({ src, alt }: { src: string; alt: string }) {
       if (field) return wake()
       if (loading) return
       loading = true
-      fetch("/images/about/emjay-fine-stars.bin", { signal: controller.signal })
+      fetch("/images/about/emjay-portrait-stars-v2.bin", { signal: controller.signal })
         .then(result => {
           if (!result.ok) throw new Error("Portrait hover data unavailable")
           return result.arrayBuffer()
@@ -176,11 +188,13 @@ export function AboutStarPortrait({ src, alt }: { src: string; alt: string }) {
     control.current = { move, leave }
     enabled.addEventListener("change", sync)
     document.addEventListener("visibilitychange", sync)
+    window.addEventListener("resize", sync, {passive:true})
     return () => {
       controller.abort()
       reset()
       enabled.removeEventListener("change", sync)
       document.removeEventListener("visibilitychange", sync)
+      window.removeEventListener("resize", sync)
       control.current = { move() {}, leave() {} }
     }
   }, [])

@@ -8,7 +8,7 @@ import { siteOrigin } from "@/lib/site"
 import styles from "./about.module.css"
 import { AboutStarPortrait } from "./star-portrait"
 
-const starPortrait = "/images/about/emjay-fine-stars.webp"
+const starPortrait = "/images/about/emjay-portrait-stars-v2.webp"
 const name = { en: "Emjay Sepahi", fa: "محمدجواد سپاهی" }
 const linkedin = "https://www.linkedin.com/in/emjayi/"
 const github = "https://github.com/Emjayi"
