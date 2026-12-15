@@ -20,5 +20,21 @@ import { other_projects } from "@/content/data"
 export const collaborations = other_projects.filter(project => project.link.startsWith("https://")).map(project => ({
   ...project, slug: projectSlug(project.title), cover: project.image, video: undefined, gallery: [] as string[],
 }))
-export const workProjects = [...soloProjects, ...collaborations]
+// Preserve the editorial order of all other projects. This works on both
+// the combined archive and the two separate home page sections.
+const closingProjectOrder = [
+  "petros",
+  "sol-studio",
+  "takfazkala",
+  "guard-home",
+  "pooladsazeh",
+  "morph-architects",
+]
+
+export function orderPortfolioProjects<T extends { title: string }>(entries: readonly T[]): T[] {
+  const rank = (title: string) => closingProjectOrder.indexOf(projectSlug(title)) + 1
+  return [...entries].sort((a, b) => rank(a.title) - rank(b.title))
+}
+
+export const workProjects = orderPortfolioProjects([...soloProjects, ...collaborations])
 export const experiments = other_projects.filter(project => project.link.startsWith("/projects/"))
