@@ -16,12 +16,14 @@
 .secondary{background:#ffffff07;border:1px solid var(--line);color:#f5f3f8}
 .primary:hover{background:#ffeca9}.secondary:hover{border-color:var(--gold);color:var(--gold)}
 .portrait{position:relative;width:min(116%,43rem);min-width:0;max-width:none;margin:0 -8% 0 0;isolation:isolate}
-.portrait img{display:block;width:100%;height:auto}
+.portraitArt{position:relative;aspect-ratio:1}
+.portraitArt img{display:block;width:100%;height:auto}
+.portraitSparks{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;mix-blend-mode:screen}
 .portrait:dir(rtl){margin:0 0 0 -8%}
 @supports (animation-timeline:view()) {
   @media (prefers-reduced-motion:no-preference) and (hover:hover) and (pointer:fine) and (min-width:761px) {
     .portrait{view-timeline-name:--about-stars;view-timeline-axis:block}
-    .portrait img{animation:star-drift linear both;animation-timeline:--about-stars;animation-range:cover 0% cover 100%}
+    .portraitArt{animation:star-drift linear both;animation-timeline:--about-stars;animation-range:cover 0% cover 100%}
   }
 }
 @keyframes star-drift{from{transform:translateY(1%)}to{transform:translateY(-5%)}}
