@@ -45,7 +45,7 @@ export function ContactForm({ locale }: { locale: Locale }) {
   }
 
   return (
-    <form className={styles.form} aria-label={copy.form} onSubmit={submit}>
+    <form method="post" action="/api/contact" className={styles.form} aria-label={copy.form} onSubmit={submit}>
       <div className={styles.row}>
         <label>{copy.name}<input name="name" autoComplete="name" required maxLength={90} dir="auto" /></label>
         <label>{copy.email}<input name="email" type="email" autoComplete="email" required maxLength={160} dir="ltr" /></label>

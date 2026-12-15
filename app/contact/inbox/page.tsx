@@ -13,7 +13,7 @@ export const metadata: Metadata = {
 }
 const formatDate = new Intl.DateTimeFormat("en", {dateStyle: "medium", timeStyle: "short", timeZone: "Asia/Tehran"})
 
-export default async function Inbox() {
+export default async function Inbox({searchParams}: {searchParams: {status?: string}}) {
   const allowed = hasInboxSession(cookies().get(inboxCookie)?.value)
   let messages: ContactMessage[] = []
   let failed = false
@@ -28,7 +28,7 @@ export default async function Inbox() {
         <div><p>Private dashboard</p><h1>Contact inbox</h1></div>
         {allowed && <InboxControl />}
       </header>
-      {!allowed ? <InboxLogin /> : failed ? <p role="alert">Messages are temporarily unavailable. Reload to retry.</p> :
+      {!allowed ? <>{searchParams.status === "code" && <p role="alert">That code is invalid or expired.</p>}{searchParams.status === "rate" && <p role="alert">Too many attempts. Try again in a few minutes.</p>}<InboxLogin /></> : failed ? <p role="alert">Messages are temporarily unavailable. Reload to retry.</p> :
         !messages.length ? <p>No messages yet.</p> : <>
           <p>Showing your {messages.length} most recent {messages.length === 1 ? "message" : "messages"}.</p>
           <div className={styles.messages}>

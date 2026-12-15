@@ -72,8 +72,8 @@ export default function Footer({ locale: requestedLocale }: { locale?: Locale } 
 						<ContactForm locale={locale} />
 					</div>
 				</div>
-				<div className="relative mt-5 text-center text-sm text-zinc-400">
-					{!isHome && <LanguageSwitcher />}
+				<div className={`${styles.meta} relative mt-5 text-center text-sm text-zinc-400`}>
+					{!isHome && <LanguageSwitcher className={styles.footerLanguage} />}
 					<p>
 						{fa ? "تمام حقوق محفوظ است." : "All rights reserved."} <br /> <Link href={localPath("/", locale)} className="hover:text-zinc-100">{fa ? "محمدجواد سپاهی" : "Emjay Sepahi"}</Link> <bdi dir="ltr">©{copyrightYear}</bdi>
 					</p>
