@@ -129,7 +129,7 @@ export default function Home({ locale }: { locale: Locale }) {
       {entry === "first" && <Preloader locale={locale} onReveal={setIntroRevealed} />}
       <main className="portfolio" ref={root}>
         <Hero locale={locale} entry={entry === "first" && !introRevealed ? "pending" : entry} />
-        <div className="portfolio-content">
+        <div className="portfolio-content" data-home-exit-piece="">
           <Projects locale={locale} />
           <div id="skills" className="mx-auto max-w-5xl">
             <div className="relative">
