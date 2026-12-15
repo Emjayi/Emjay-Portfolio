@@ -1,0 +1,88 @@
+name: Capture curated public project showcases
+on:
+  push:
+    branches: [capture-portfolio-showcase-review]
+permissions:
+  contents: read
+jobs:
+  capture:
+    runs-on: ubuntu-latest
+    timeout-minutes: 7
+    strategy:
+      fail-fast: false
+      matrix:
+        project: [rayler, torghabe-bazar, chapsense, kerpino-mvp, baroque, alirezas-portfolio, morph-architects, my-portfolio, takfazkala, pooladsazeh]
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Install capture tools
+        run: |
+          python3 -m pip -q install playwright pillow
+          python3 -m playwright install chromium
+          command -v ffmpeg >/dev/null || (sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg)
+      - name: Capture selected public screens and actions
+        env:
+          PROJECT: ${{ matrix.project }}
+        run: python3 .github/showcase-capture.py
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: media-${{ matrix.project }}
+          path: payload/
+          if-no-files-found: error
+          retention-days: 3
+  collect:
+    if: ${{ always() }}
+    needs: [capture]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          pattern: media-*
+          path: captured
+          merge-multiple: true
+      - name: Build a visual review sheet and stage media only
+        run: |
+          set -eu
+          python3 -m pip -q install pillow
+          python3 - <<'PY'
+          from pathlib import Path
+          from PIL import Image, ImageDraw
+          import json, shutil
+          batches=sorted(Path('captured').glob('*.json'))
+          assert batches
+          found=[json.loads(x.read_text()) for x in batches]
+          qa=Path('showcase-review')
+          qa.mkdir(exist_ok=True)
+          qa.joinpath('results.json').write_text(json.dumps(found,indent=2))
+          for kind in ['still','motion']:
+              inputs=sorted(Path('captured/public/images/case-studies').glob('*/showcase-*.webp')) if kind=='still' else sorted(Path('captured/check').glob('*.jpg'))
+              for k in range(0,len(inputs),8):
+                  part=inputs[k:k+8]
+                  board=Image.new('RGB',(1000,((len(part)+3)//4)*405),'#111116')
+                  draw=ImageDraw.Draw(board)
+                  for i,path in enumerate(part):
+                      im=Image.open(path).convert('RGB')
+                      im.thumbnail((237,365))
+                      x=(i%4)*250
+                      y=(i//4)*405
+                      board.paste(im,(x+(250-im.width)//2,y+4))
+                      label=path.parent.name+' '+path.stem.replace('showcase-','') if kind=='still' else path.stem
+                      draw.text((x+8,y+375),label,fill='#f8f8f8')
+                  board.save(qa/f'{kind}-{1+k//8}.jpg',quality=83,optimize=True)
+          for p in Path('captured/public').rglob('*'):
+              if p.is_file():
+                  destination=Path('public')/p.relative_to('captured/public')
+                  destination.parent.mkdir(parents=True,exist_ok=True)
+                  shutil.copyfile(p,destination)
+          print('PROJECT CAPTURE EVIDENCE',json.dumps(found,separators=(',',':')))
+          PY
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add public/ showcase-review/
+          git commit -m 'Stage original showcase captures for visual review'
+          git push origin HEAD:capture-portfolio-showcase-results
+          printf 'PORTFOLIO_CAPTURE_COMMIT %s\n' "$(git rev-parse HEAD)"
