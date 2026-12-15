@@ -89,7 +89,7 @@ export const projects = [
 	git_link: null
 },
 {
-	title: "Kerpino MVP",
+	title: "Kerpino",
 	description:
 		"An immersive Unreal Engine Pixel Streaming platform that transforms 2D floor plans into interactive 3D virtual environments, enabling real-time exploration of interior spaces directly in the browser.",
 	date: "2024-01-20",
@@ -98,7 +98,7 @@ export const projects = [
 	tags: "unreal-engine, pixel-streaming, 3d, interior-design, virtual-showroom",
 	image: "/images/kerpo.jpg",
 	body:
-	"Kerpino MVP demonstrates the potential of Unreal Engine Pixel Streaming by delivering high-fidelity, browser-based 3D experiences for architecture and interior design visualization.",
+	"Kerpino demonstrates the potential of Unreal Engine Pixel Streaming by delivering high-fidelity, browser-based 3D experiences for architecture and interior design visualization.",
 	src: "kerpo.jpg",
 	images: [],
 	link: "https://kerpino.vercel.app/",
