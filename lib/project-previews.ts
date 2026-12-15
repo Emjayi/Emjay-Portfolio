@@ -57,8 +57,8 @@ const clips: Clip[] = [
   {
     slug: "petros", portrait: true, teaserSeconds: 8,
     description: {
-      en: "A slow, continuous pass through Petros’s About page shows the 3D models in motion. The shop is not shown.",
-      fa: "مرور آرام صفحهٔ دربارهٔ پطروس و حرکت مدل‌های سه‌بعدی، بدون نمایش فروشگاه.",
+      en: "A complete native scroll through the red Petros homepage, from its opening artwork to the support and contact section at the bottom.",
+      fa: "پیمایش کامل صفحهٔ اصلی قرمز پطروس، از تصویر آغازین تا بخش پشتیبانی و تماس در انتهای صفحه.",
     },
   },
   {
@@ -110,16 +110,17 @@ const scrollCuts = new Set([
 const darkCuts = new Set(["torghabe-bazar", "kerpino-mvp", "rayler", "smart-cafe-menu", "morph-architects"])
 
 const asset = (slug: string): MotionAsset => {
-  const folder = `/video/projects/${slug}`
   const project = slug.replace(/-mobile$/, "")
   const side = slug.endsWith("-mobile") ? "mobile" : "desktop"
+  const stem = project === "petros" ? (side === "mobile" ? "petros-home-mobile" : "petros-home") : slug
+  const folder = `/video/projects/${stem}`
   const showcase = curatedShowcases[project]?.[side]
   const interaction = project === "pooladsazeh" || project === "morph-architects"
   const newPortrait = (project === "alirezas-portfolio" || project === "takfazkala" || project === "guard-home") && slug.endsWith("-mobile")
-  const version = showcase?.motion ? "?cut=curated" : project === "petros" ? "?cut=slow-study" :
+  const version = showcase?.motion ? "?cut=curated" : project === "petros" ? "?cut=home-footer" :
     interaction || newPortrait ? "?cut=native" :
     darkCuts.has(project) ? "?cut=dark" : scrollCuts.has(project) ? "?cut=scroll" : ""
-  const posterVersion = project === "petros" ? "?cut=scroll" :
+  const posterVersion = project === "petros" ? "?cut=home-footer" :
     slug === "baroque-mobile" ? "?cut=baroque10-portrait" : version
   return {
     src: `${folder}.mp4${version}`,
