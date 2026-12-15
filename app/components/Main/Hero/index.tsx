@@ -59,40 +59,38 @@ function PortfolioHeader({ locale, section }: { locale: Locale; section?: Sectio
   const remix = useContext(Remix)
   return (
     <header className={styles.header}>
-      <Magnetic>
-        <Link
-          className={styles.brand}
-          href={section ? localPath("/", locale) : "#home"}
-          onClick={section ? undefined : jump}
-        >
-          <span aria-hidden="true" className="font-display">
-            e
-          </span>
-          {fa ? "محمدجواد سپاهی" : "Emjay Sepahi"}
-        </Link>
-      </Magnetic>
+      <Link
+        className={styles.brand}
+        href={section ? localPath("/", locale) : "#home"}
+        onClick={section ? undefined : jump}
+      >
+        <span aria-hidden="true" className="font-display">
+          e
+        </span>
+        {fa ? "محمدجواد سپاهی" : "Emjay Sepahi"}
+      </Link>
       <nav aria-label={fa ? "منوی اصلی" : "Main navigation"}>
-        <Magnetic>
+        <Magnetic spring>
           <Link href={localPath("/projects", locale)} aria-current={section === "projects" ? "location" : undefined}>
             {fa ? "پروژه‌ها" : "Projects"}
           </Link>
         </Magnetic>
-        <Magnetic>
+        <Magnetic spring>
           <Link href={localPath("/tools", locale)} aria-current={section === "tools" ? "location" : undefined}>
             {fa ? "ابزارها" : "Tools"}
           </Link>
         </Magnetic>
-        <Magnetic>
+        <Magnetic spring>
           <Link href={localPath("/skills", locale)} aria-current={section === "skills" ? "location" : undefined}>
             {fa ? "مهارت‌ها" : "Skills"}
           </Link>
         </Magnetic>
-        <Magnetic>
+        <Magnetic spring>
           <Link href={localPath("/blog", locale)} aria-current={section === "blog" ? "location" : undefined}>
             {fa ? "وبلاگ" : "Blog"}
           </Link>
         </Magnetic>
-        {section === "about" && <Magnetic><Link href={localPath("/about", locale)} aria-current="page">{fa ? "دربارهٔ من" : "About"}</Link></Magnetic>}
+        {section === "about" && <Magnetic spring><Link href={localPath("/about", locale)} aria-current="page">{fa ? "دربارهٔ من" : "About"}</Link></Magnetic>}
       </nav>
       <div className={styles.actions}>
         {section && (
@@ -107,7 +105,7 @@ function PortfolioHeader({ locale, section }: { locale: Locale; section?: Sectio
           </button>
         )}
         <LanguageSwitcher className={styles.language} />
-        <Magnetic>
+        <Magnetic spring>
           <Link
             className={styles.contact}
             href={section ? localPath("/", locale) + "#contacts" : "#contacts"}
