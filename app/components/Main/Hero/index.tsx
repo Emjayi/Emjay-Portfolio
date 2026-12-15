@@ -132,7 +132,7 @@ export default function Hero({ locale, entry }: { locale: Locale; entry: "pendin
     <section id="home" className={styles.hero} data-entry={entry}>
       <PortfolioHeader locale={locale} />
 
-      <div className={styles.center}>
+      <div className={styles.center} data-home-exit-piece="">
         <div id="hero-nav-anchor" aria-hidden="true" className={mobileStyles.anchor} />
         <h1 dir="ltr" aria-label={fa ? "محمدجواد سپاهی | Emjay" : "Emjay Sepahi"}
           className={`z-10 font-tel text-6xl text-transparent bg-white font-display sm:text-6xl md:text-9xl whitespace-nowrap bg-clip-text ${styles.classicTitle}`}>
@@ -154,7 +154,7 @@ export default function Hero({ locale, entry }: { locale: Locale; entry: "pendin
         </div>
       </div>
 
-      <div className={styles.base}>
+      <div className={styles.base} data-home-exit-piece="">
         <div className={styles.social}>
           <a href="https://github.com/Emjayi/" aria-label="GitHub">
             <Github size={19} />

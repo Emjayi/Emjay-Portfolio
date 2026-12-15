@@ -26,8 +26,8 @@ export function ProjectNavigation({ children }: { children: ReactNode }) {
   // are never covered, and a route commit stops the motion before paint.
   useLayoutEffect(() => {
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)")
-    let slide: Animation | undefined
-    let restorePivot: (() => void) | undefined
+    type MovingPiece = { element: HTMLElement; motion: Animation; restorePivot: () => void }
+    let moving: MovingPiece[] = []
     let routeTimer = 0
     let safetyTimer = 0
     let noticeTimer = 0
@@ -51,10 +51,11 @@ export function ProjectNavigation({ children }: { children: ReactNode }) {
       noticeTimer = window.setTimeout(hideNotice, 9000)
     }
     function stopVisual() {
-      slide?.cancel()
-      slide = undefined
-      restorePivot?.()
-      restorePivot = undefined
+      for (const piece of moving) {
+        piece.motion.cancel()
+        piece.restorePivot()
+      }
+      moving = []
     }
     function clear() {
       window.clearTimeout(routeTimer)
@@ -95,29 +96,25 @@ export function ProjectNavigation({ children }: { children: ReactNode }) {
 
       if (useMotion && content && bounds) {
         // Reverse the title's tilt around the visible middle of the page.
-        // A viewport-centered hinge keeps the top edge moving down too.
         const visibleMiddle = (Math.max(0, bounds.top) + Math.min(innerHeight, bounds.bottom)) / 2
-        const pivot = Math.max(0, Math.min(bounds.height, visibleMiddle - bounds.top))
-        const origin = `50% ${Math.round(pivot)}px`
-        const previousOrigin = content.style.getPropertyValue("transform-origin")
-        const previousPriority = content.style.getPropertyPriority("transform-origin")
-        content.style.setProperty("transform-origin", origin)
-        restorePivot = () => {
-          if (previousOrigin) content.style.setProperty("transform-origin", previousOrigin, previousPriority)
-          else content.style.removeProperty("transform-origin")
-        }
+        // Home's header lives inside <main>. Move its sibling sections rather
+        // than the main wrapper so the navigation stays completely still.
+        const pieces = content.matches("main.portfolio")
+          ? [...content.querySelectorAll<HTMLElement>("[data-home-exit-piece]")].flatMap(element => {
+            const rect = element.getBoundingClientRect()
+            return rect.bottom >= -30 && rect.top <= innerHeight + 30 ? [{ element, rect }] : []
+          })
+          : [{ element: content, rect: bounds }]
         const perspective = Math.max(2100, innerHeight * 2.9)
         const step = Math.min(10, Math.max(6, innerHeight * .011))
         const duration = 5000
-        // Sample one continuous position/tilt curve. Linear interpolation
-        // between samples avoids repeated ease-outs (brief stops), and the
-        // browser animates a single composited transform without a JS loop.
+        // Sample one continuous position/tilt curve with no easing restarts.
         const times = [0]
         for (let ms = 20; ms < 600; ms += 20) times.push(ms)
         for (let ms = 600; ms < 2000; ms += 70) times.push(ms)
         for (let ms = 2000; ms < duration; ms += 260) times.push(ms)
         times.push(duration)
-        slide = content.animate(times.map(ms => {
+        const frames = times.map(ms => {
           const time = ms / 1000
           const down = 1.75 * step * -Math.expm1(-time / .28) + 4.2 * time / (1 + time / 7)
           const tilt = 9 * Math.expm1(-time / .26)
@@ -125,15 +122,30 @@ export function ProjectNavigation({ children }: { children: ReactNode }) {
             offset: ms / duration,
             transform: `translate3d(0,${down.toFixed(3)}px,0) perspective(${perspective}px) rotateX(${tilt.toFixed(3)}deg)`,
           }
-        }), { duration, easing: "linear", fill: "forwards" })
-        slide.id = "portfolio-route-slide-down"
+        })
+        moving = pieces.map(({ element, rect }) => {
+          const prior = element.style.getPropertyValue("transform-origin")
+          const priority = element.style.getPropertyPriority("transform-origin")
+          const restorePivot = () => {
+            if (prior) element.style.setProperty("transform-origin", prior, priority)
+            else element.style.removeProperty("transform-origin")
+          }
+          // Each piece uses the same screen-space hinge as the others.
+          element.style.setProperty("transform-origin", `50% ${Math.round(visibleMiddle - rect.top)}px`)
+          const motion = element.animate(frames, { duration, easing: "linear", fill: "forwards" })
+          motion.id = "portfolio-route-slide-down"
+          return { element, motion, restorePivot }
+        })
       }
 
       safetyTimer = window.setTimeout(() => {
         if (window.location.pathname !== from || committedPath.current !== from) { clear(); return }
-        const position = slide && content ? getComputedStyle(content).transform : "none"
-        slide?.cancel()
-        slide = undefined
+        const returning = moving.map(piece => ({
+          ...piece,
+          position: getComputedStyle(piece.element).transform,
+        }))
+        moving = []
+        for (const piece of returning) piece.motion.cancel()
         const currentProject = pending.current
         if (currentProject) {
           window.clearTimeout(currentProject.timer)
@@ -144,22 +156,23 @@ export function ProjectNavigation({ children }: { children: ReactNode }) {
         // A new navigation supersedes the still-pending Next router action.
         // Its late response cannot pull the visitor away after the timeout.
         if (requested) router.replace(currentHref, { scroll: false })
-        if (content && position !== "none" && !reduced.matches) {
-          const recovery = content.animate(
-            [{ transform: position }, { transform: "none" }],
+        for (const piece of returning) {
+          if (piece.position === "none" || reduced.matches) {
+            piece.restorePivot()
+            continue
+          }
+          const motion = piece.element.animate(
+            [{ transform: piece.position }, { transform: "none" }],
             { duration: 360, easing: "cubic-bezier(.23,.72,.28,1)" },
           )
-          recovery.id = "portfolio-route-slide-back"
-          slide = recovery
-          void recovery.finished.then(() => {
-            if (slide !== recovery) return
-            slide = undefined
-            restorePivot?.()
-            restorePivot = undefined
+          motion.id = "portfolio-route-slide-back"
+          const item = { element: piece.element, motion, restorePivot: piece.restorePivot }
+          moving.push(item)
+          void motion.finished.then(() => {
+            if (!moving.includes(item)) return
+            item.restorePivot()
+            moving = moving.filter(current => current !== item)
           }, () => {})
-        } else {
-          restorePivot?.()
-          restorePivot = undefined
         }
         showTimeout()
       }, 5000)
