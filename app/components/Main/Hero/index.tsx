@@ -7,6 +7,7 @@ import { localPath, type Locale } from "@/lib/locale"
 import { LanguageSwitcher } from "../../language-switcher"
 import { useSectionScroll } from "@/app/theme-provider"
 import { LightField } from "./LightField"
+import Magnetic from "@/app/common/Magnetic"
 import { heroMixCount, heroPalette, newHeroSeed } from "@/lib/hero-mix"
 import styles from "./entrance.module.css"
 
@@ -58,30 +59,40 @@ function PortfolioHeader({ locale, section }: { locale: Locale; section?: Sectio
   const remix = useContext(Remix)
   return (
     <header className={styles.header}>
-      <Link
-        className={styles.brand}
-        href={section ? localPath("/", locale) : "#home"}
-        onClick={section ? undefined : jump}
-      >
-        <span aria-hidden="true" className="font-display">
-          e
-        </span>
-        {fa ? "محمدجواد سپاهی" : "Emjay Sepahi"}
-      </Link>
+      <Magnetic>
+        <Link
+          className={styles.brand}
+          href={section ? localPath("/", locale) : "#home"}
+          onClick={section ? undefined : jump}
+        >
+          <span aria-hidden="true" className="font-display">
+            e
+          </span>
+          {fa ? "محمدجواد سپاهی" : "Emjay Sepahi"}
+        </Link>
+      </Magnetic>
       <nav aria-label={fa ? "منوی اصلی" : "Main navigation"}>
-        <Link href={localPath("/projects", locale)} aria-current={section === "projects" ? "location" : undefined}>
-          {fa ? "پروژه‌ها" : "Projects"}
-        </Link>
-        <Link href={localPath("/tools", locale)} aria-current={section === "tools" ? "location" : undefined}>
-          {fa ? "ابزارها" : "Tools"}
-        </Link>
-        <Link href={localPath("/skills", locale)} aria-current={section === "skills" ? "location" : undefined}>
-          {fa ? "مهارت‌ها" : "Skills"}
-        </Link>
-        <Link href={localPath("/blog", locale)} aria-current={section === "blog" ? "location" : undefined}>
-          {fa ? "وبلاگ" : "Blog"}
-        </Link>
-        {section === "about" && <Link href={localPath("/about", locale)} aria-current="page">{fa ? "دربارهٔ من" : "About"}</Link>}
+        <Magnetic>
+          <Link href={localPath("/projects", locale)} aria-current={section === "projects" ? "location" : undefined}>
+            {fa ? "پروژه‌ها" : "Projects"}
+          </Link>
+        </Magnetic>
+        <Magnetic>
+          <Link href={localPath("/tools", locale)} aria-current={section === "tools" ? "location" : undefined}>
+            {fa ? "ابزارها" : "Tools"}
+          </Link>
+        </Magnetic>
+        <Magnetic>
+          <Link href={localPath("/skills", locale)} aria-current={section === "skills" ? "location" : undefined}>
+            {fa ? "مهارت‌ها" : "Skills"}
+          </Link>
+        </Magnetic>
+        <Magnetic>
+          <Link href={localPath("/blog", locale)} aria-current={section === "blog" ? "location" : undefined}>
+            {fa ? "وبلاگ" : "Blog"}
+          </Link>
+        </Magnetic>
+        {section === "about" && <Magnetic><Link href={localPath("/about", locale)} aria-current="page">{fa ? "دربارهٔ من" : "About"}</Link></Magnetic>}
       </nav>
       <div className={styles.actions}>
         {section && (
@@ -96,13 +107,15 @@ function PortfolioHeader({ locale, section }: { locale: Locale; section?: Sectio
           </button>
         )}
         <LanguageSwitcher className={styles.language} />
-        <Link
-          className={styles.contact}
-          href={section ? localPath("/", locale) + "#contacts" : "#contacts"}
-          onClick={section ? undefined : jump}
-        >
-          {fa ? "تماس" : "Contact"} <ArrowUpRight size={16} aria-hidden />
-        </Link>
+        <Magnetic>
+          <Link
+            className={styles.contact}
+            href={section ? localPath("/", locale) + "#contacts" : "#contacts"}
+            onClick={section ? undefined : jump}
+          >
+            {fa ? "تماس" : "Contact"} <ArrowUpRight size={16} aria-hidden />
+          </Link>
+        </Magnetic>
       </div>
     </header>
   )
@@ -118,12 +131,12 @@ export default function Hero({ locale, entry }: { locale: Locale; entry: "pendin
       <PortfolioHeader locale={locale} />
 
       <div className={styles.center}>
-        <h1 className="font-display" dir="ltr" aria-label={fa ? "محمدجواد سپاهی | Emjay" : "Emjay Sepahi"}>
-          <span>e</span>
-          <span>M</span>
-          <span>J</span>
-          <span>A</span>
-          <span>Y</span>
+        <h1 className={`font-display ${styles.wordmark}`} dir="ltr" aria-label={fa ? "محمدجواد سپاهی | Emjay" : "Emjay Sepahi"}>
+          {"eMJAY".split("").map((glyph, i) => (
+            <span key={glyph} className={styles.glyph} aria-hidden="true" style={{ "--glyph-delay": `${[22, 105, 190, 265, 345][i]}ms` } as CSSProperties}>
+              <span className={styles.letter}>{glyph}</span>
+            </span>
+          ))}
         </h1>
         <p>{fa ? "توسعه‌دهنده فول‌استک و طراح محصول" : "Full-stack developer & product designer"}</p>
         <div className={styles.heroCtas}>

@@ -80,19 +80,25 @@
 .contact,.work {border-radius:99px;gap:12px;justify-content:center;font-weight:500}
 .contact {padding:0 20px;min-height:44px;border:1px solid #ffffff42}
 .center {align-self:center;text-align:center;padding:32px 0 0}
-.center h1 {
+.center .wordmark {
   display:flex;
   justify-content:center;
-  font-size:min(15.7vw,28svh,292px);
+  position:relative;
+  width:max-content;
+  max-width:100%;
+  margin-inline:auto;
+  font-size:min(14.35vw,25.6svh,266px);
   line-height:1.1;
   perspective:900px;
 }
-.center h1 span {
+.glyph {display:block;transform-origin:50% 80%}
+.letter {
+  display:block;
   color:transparent;
   background:linear-gradient(170deg,white 26%,#edeef6 58%,#aaa8bb 91%);
   background-clip:text;
 }
-.center h1 span:first-child {background-image:linear-gradient(156deg,#fff1ad 8%,var(--gold) 46%,#ff7b00 87%)}
+.glyph:first-child .letter {background-image:linear-gradient(156deg,#fff1ad 8%,var(--gold) 46%,#ff7b00 87%)}
 .center p {
   margin:clamp(12px,2vh,32px) 0 clamp(30px,5vh,64px);
   font-size:clamp(16px,1.55vw,26px);
@@ -135,7 +141,7 @@
   .brand {font-size:14px;gap:8px}
   .brand span {font-size:22px}
   .center {padding:0 0 28px}
-  .center h1 {font-size:21.5vw}
+  .center .wordmark {font-size:19.7vw}
   .center p {margin:14px 0 32px}
   .west,.east {width:115%;height:70%}
   .west {top:38%}
@@ -150,7 +156,7 @@
 @media(max-height:550px) and (orientation:landscape){
   .hero {min-height:460px;padding-block:12px}
   .center {padding:0}
-  .center h1 {font-size:18vh}
+  .center .wordmark {font-size:16.5vh}
   .center p {margin:12px 0 20px}
 }
 @media(prefers-reduced-motion:no-preference){
@@ -159,11 +165,18 @@
   .work:hover svg {transform:translateY(3px)}
   .social a:hover {transform:translateY(-3px)}
   .remix:hover svg {transform:rotate(-18deg)}
-  .hero[data-entry="first"] h1 span {animation:turn .84s var(--ease) backwards}
-  .hero h1 span:nth-child(2) {animation-delay:60ms}
-  .hero h1 span:nth-child(3) {animation-delay:120ms}
-  .hero h1 span:nth-child(4) {animation-delay:180ms}
-  .hero h1 span:nth-child(5) {animation-delay:240ms}
+  .hero[data-entry="pending"] .glyph {animation:wordmark-ready 0s .75s both}
+  .hero[data-entry="first"] .glyph {
+    animation:wordmark-ink .48s cubic-bezier(.16,.68,.28,1) var(--glyph-delay) backwards;
+  }
+  .hero[data-entry="first"] .wordmark::after {
+    content:"";
+    position:absolute;
+    inset:9% 0;
+    pointer-events:none;
+    background:linear-gradient(0deg,transparent,#ffd886 28%,#fff2cb 54%,transparent 90%) right center/2px 78% no-repeat;
+    animation:wordmark-cursor .58s cubic-bezier(.3,.25,.2,1) both;
+  }
   .ribbon {will-change:transform}
   .field {animation:reveal .8s var(--ease)}
   @supports (animation-timeline:view()) {
@@ -171,5 +184,17 @@
   }
 }
 @keyframes reveal {from{opacity:.12;transform:scale(1.09)}}
-@keyframes turn {from{opacity:.1;transform:translateY(15%) rotateX(-68deg)}}
+@keyframes wordmark-ready {from{opacity:0}to{opacity:1}}
+@keyframes wordmark-ink {
+  from {opacity:0;clip-path:inset(0 100% 0 0);transform:translateY(9%) scale(.93,.82)}
+  38% {opacity:1;clip-path:inset(0 0 0 0);transform:translateY(-3%) scale(1.035,1.05)}
+  64% {transform:translateY(1%) scale(.992,.985)}
+  to {opacity:1;clip-path:inset(0 0 0 0);transform:none}
+}
+@keyframes wordmark-cursor {
+  0% {opacity:0;transform:translateX(-100%)}
+  9% {opacity:.78}
+  74% {opacity:.74}
+  to {opacity:0;transform:translateX(0)}
+}
 @keyframes recede {to{transform:perspective(950px) rotateX(21deg) translateZ(-160px);opacity:.2}}

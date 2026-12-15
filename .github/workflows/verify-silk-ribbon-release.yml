@@ -1,4 +1,4 @@
-name: Verify live ribbon motion
+name: Verify live wordmark and magnetic navigation
 on:
   push:
     branches: [verify-silk-ribbon-release]
@@ -7,38 +7,66 @@ permissions:
 jobs:
   browser:
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 6
     steps:
-      - name: Verify visible motion and stable first frame
+      - name: Check interaction on the public portfolio
         run: |
           python3 -m pip -q install playwright
           if ! command -v google-chrome >/dev/null; then python3 -m playwright install chromium; fi
           python3 - <<'PY'
-          import re, shutil
+          import shutil, time, urllib.request
           from playwright.sync_api import sync_playwright
+          origin="https://www.emjayi.ir"
+          for i in range(24):
+              try:
+                  with urllib.request.urlopen(origin+"/?verify=wordmark",timeout=8) as res:
+                      if b"--glyph-delay:22ms" in res.read(): break
+              except OSError: pass
+              time.sleep(5)
+          else: raise RuntimeError("New wordmark release not visible")
           with sync_playwright() as p:
-              chrome=shutil.which("google-chrome")
-              browser=p.chromium.launch(executable_path=chrome,headless=True,args=["--no-sandbox"])
-              shapes=set()
-              for path,width in [("/",1360),("/fa",390)]:
-                  ctx=browser.new_context(viewport={"width":width,"height":900},reduced_motion="no-preference")
-                  page=ctx.new_page()
-                  res=page.goto("https://www.emjayi.ir"+path+"?verify=live-silk",wait_until="domcontentloaded",timeout=35000)
-                  assert res.ok
-                  content=res.text()
-                  mix=re.search(r'data-mix="([0-6])"',content)[1]
-                  paths=page.locator('path[stroke="url(#silk-west)"]')
-                  paths.first.wait_for(timeout=7000)
-                  assert paths.count()==2
-                  shapes.add(paths.first.get_attribute("d"))
-                  selector='div:has(>svg radialGradient#silk-west)'
-                  page.wait_for_function("(sel)=>document.querySelector(sel)?.getAnimations().some(a=>a.playState==='running')",arg=selector)
-                  before=page.locator(selector).evaluate("el=>getComputedStyle(el).transform")
-                  page.wait_for_function("([sel,before])=>getComputedStyle(document.querySelector(sel)).transform!==before",arg=[selector,before])
-                  assert page.locator("[data-mix]").first.get_attribute("data-mix")==mix
-                  page.emulate_media(reduced_motion="reduce")
-                  page.wait_for_function("(sel)=>document.querySelector(sel)?.getAnimations().length===0",arg=selector)
-                  print(path, "two silk bundles, moving, first frame stable, reduced motion honored")
-                  ctx.close()
-              assert len(shapes)==2
+              b=p.chromium.launch(executable_path=shutil.which("google-chrome"),headless=True,args=["--no-sandbox"])
+              c=b.new_context(viewport={"width":1360,"height":900},reduced_motion="no-preference")
+              c.add_init_script("""window.wordmarkStarts = []; document.addEventListener('animationstart', e => { if (e.animationName.includes('wordmark-ink')) window.wordmarkStarts.push(e.target.style.getPropertyValue('--glyph-delay')); });""")
+              page=c.new_page()
+              r=page.goto(origin+"/",wait_until="domcontentloaded")
+              assert r.ok
+              heading=page.locator("#home h1")
+              glyphs=heading.locator(":scope > span")
+              assert glyphs.count()==5
+              assert ''.join(glyphs.all_inner_texts())=="eMJAY"
+              font=heading.evaluate("el=>parseFloat(getComputedStyle(el).fontSize)")
+              assert 194 < font < 197, font
+              try:
+                  page.wait_for_function("window.wordmarkStarts.length === 5",timeout=3500)
+              except Exception:
+                  page.reload(wait_until="domcontentloaded")
+                  page.wait_for_function("window.wordmarkStarts.length === 5",timeout=7000)
+              assert page.evaluate("window.wordmarkStarts")==["22ms","105ms","190ms","265ms","345ms"]
+              nav=page.locator("header nav a").first
+              box=nav.bounding_box()
+              page.mouse.move(box["x"]+box["width"]/2,box["y"]+box["height"]/2)
+              page.mouse.move(box["x"]+box["width"]*.78,box["y"]+box["height"]*.65,steps=4)
+              nav.evaluate("el=>el.getBoundingClientRect().x")
+              page.wait_for_function("parseFloat(document.querySelector('header nav a').style.translate) > 1",timeout=5000)
+              page.mouse.move(680,350)
+              page.wait_for_function("document.querySelector('header nav a').style.translate === ''",timeout=5000)
+              nav.click()
+              page.wait_for_url("**/projects")
+              page.go_back(wait_until="domcontentloaded")
+              page.wait_for_function("document.querySelector('#home')?.dataset.entry === 'return'",timeout=12000)
+              print("DESKTOP: smaller, 5 ordered glyph starts, magnetic move and release, no replay on Back")
+              c.close()
+              mobile=b.new_context(viewport={"width":390,"height":850},is_mobile=True,has_touch=True,reduced_motion="reduce")
+              page=mobile.new_page(); r=page.goto(origin+"/fa",wait_until="domcontentloaded")
+              assert r.ok
+              page.wait_for_function("document.querySelector('#home')?.dataset.entry === 'return'",timeout=12000)
+              heading=page.locator("#home h1")
+              font=heading.evaluate("el=>parseFloat(getComputedStyle(el).fontSize)")
+              assert 75 < font < 79, font
+              assert heading.evaluate("el=>el.getAnimations({subtree:true}).length")==0
+              assert page.locator("html").get_attribute("dir")=="rtl"
+              assert page.evaluate("document.documentElement.scrollWidth <= innerWidth + 1")
+              assert page.locator('radialGradient[id="silk-west"]').count()==1
+              print("MOBILE RTL: smaller, no overflow, ribbons retained, reduced motion honored")
           PY
