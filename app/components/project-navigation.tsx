@@ -114,7 +114,7 @@ export function ProjectNavigation({ children }: { children: ReactNode }) {
     }
 
     document.addEventListener("click", onLink, true)
-    window.addEventListener("popstate", onHistory)
+    window.addEventListener("popstate", onHistory, true)
     window.addEventListener("pageshow", clear)
     reduced.addEventListener("change", onPreference)
     return () => {
@@ -122,7 +122,7 @@ export function ProjectNavigation({ children }: { children: ReactNode }) {
       finishRouteMotion.current = null
       veil.remove()
       document.removeEventListener("click", onLink, true)
-      window.removeEventListener("popstate", onHistory)
+      window.removeEventListener("popstate", onHistory, true)
       window.removeEventListener("pageshow", clear)
       reduced.removeEventListener("change", onPreference)
     }
