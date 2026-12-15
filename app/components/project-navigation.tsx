@@ -102,7 +102,7 @@ export function ProjectNavigation({ children }: { children: ReactNode }) {
     }
     function onHistory() {
       clear()
-      if (reduced.matches || document.hidden || !veil.animate || window.location.pathname === committedPath.current) return
+      if (reduced.matches || document.hidden || !veil.animate) return
       // Back/Forward keeps native scroll restoration and is never delayed.
       veilMotion = veil.animate([{ opacity: .36 }, { opacity: 0 }], { duration: 230, easing: "ease-out" })
       veilMotion.id = "portfolio-history-reveal"
