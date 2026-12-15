@@ -56,7 +56,7 @@ export default function Page({ params }: PageProps) {
         <div className={styles.articleLead}>
         <header className={styles.hero}><div>
           <p className={styles.kicker}>{post.category}</p>
-          <h1 className={styles.title}>{post.title}</h1>
+          <h1 data-page-title className={styles.title}>{post.title}</h1>
           <p className={styles.deck}>{post.description}</p>
           <div className="mt-5 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-zinc-400">
             <span>{post.author}</span><span aria-hidden="true">·</span><time dateTime={post.date}>{date}</time>

@@ -65,7 +65,7 @@ export function DeveloperReference({ locale }: { locale: Locale }) {
       <main className="mx-auto max-w-5xl space-y-10 py-16 text-zinc-100">
         <header className="space-y-5">
           <p className="text-sm font-medium text-amber-300">{t.eyebrow}</p>
-          <h1 className="text-4xl font-semibold sm:text-6xl">{t.title}</h1>
+          <h1 data-page-title className="text-4xl font-semibold sm:text-6xl">{t.title}</h1>
           <p className="max-w-2xl text-lg leading-relaxed text-zinc-300">{t.description}</p>
           <div className="flex flex-wrap gap-3">
             <Link className="rounded-full border border-zinc-600 px-4 py-2.5" href={localPath("/tools", locale)}>{t.tools}</Link>

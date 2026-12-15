@@ -14,7 +14,7 @@ export default function HomeTools({ locale }: { locale: Locale }) {
     </div>
     <div className="flex flex-wrap justify-center gap-2">
       <Button asChild variant="outline" className="rounded-full"><Link href={localPath("/tools",locale)}>{fa?"همهٔ ابزارها":"Browse all tools"}</Link></Button>
-      <Button asChild variant="outline" className="rounded-full"><Link href={localPath("/skills",locale)}>{fa?"مهارت‌های ایجنت":"Agent Skills"}</Link></Button>
+      <Button asChild variant="outline" className="rounded-full"><Link href={localPath("/skills",locale)}><span lang="en">Agent Skills</span></Link></Button>
     </div>
   </section>
 }

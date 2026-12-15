@@ -79,6 +79,7 @@
 .header nav a,.social a {display:grid;place-items:center;min-height:44px}
 .actions {gap:1.75rem}
 .actions .language {border:none;background:none;padding:0;color:var(--dim)}
+.actions .language:hover {color:var(--gold)}
 .contact,.work {border-radius:99px;gap:12px;justify-content:center;font-weight:500}
 .contact {padding:0 20px;min-height:44px;border:1px solid #ffffff42}
 .center {align-self:center;text-align:center;padding:32px 0 0}

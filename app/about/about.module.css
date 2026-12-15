@@ -6,7 +6,7 @@
 .kicker:lang(en){text-transform:uppercase;letter-spacing:.14em}
 .kicker:before{content:"";width:.44rem;height:.44rem;border-radius:50%;background:var(--gold);flex:none}
 @media(prefers-reduced-motion:no-preference){
-  .identity{animation:about-rise .55s cubic-bezier(.22,1,.36,1) both}
+  .identity .kicker{animation:about-rise .55s cubic-bezier(.22,1,.36,1) both}
   .details{animation:about-rise .60s .075s cubic-bezier(.22,1,.36,1) both}
   .portrait{animation:about-portrait-enter .68s .04s cubic-bezier(.22,1,.36,1) both}
 }

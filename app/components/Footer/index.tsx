@@ -7,7 +7,6 @@ import { ContactForm } from "../contact-panel";
 import styles from "./footer.module.css";
 import Script from "next/script";
 import { useLocale } from "@/app/components/locale-provider";
-import { LanguageSwitcher } from "@/app/components/language-switcher";
 import { localPath, type Locale } from "@/lib/locale";
 
 import { useSectionScroll } from "@/app/theme-provider";
@@ -73,7 +72,6 @@ export default function Footer({ locale: requestedLocale }: { locale?: Locale } 
 					</div>
 				</div>
 				<div className={`${styles.meta} relative mt-5 text-center text-sm text-zinc-400`}>
-					{!isHome && <LanguageSwitcher className={styles.footerLanguage} />}
 					<p>
 						{fa ? "تمام حقوق محفوظ است." : "All rights reserved."} <br /> <Link href={localPath("/", locale)} className="hover:text-zinc-100">{fa ? "محمدجواد سپاهی" : "Emjay Sepahi"}</Link> <bdi dir="ltr">©{copyrightYear}</bdi>
 					</p>

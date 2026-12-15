@@ -49,7 +49,7 @@ export default function Page() {
     <PortfolioPage locale={locale} section="blog">
       <main className={styles.rail}>
         <header className={styles.intro}>
-          <h1>{fa ? "وبلاگ" : "Blog"}<span>.</span></h1>
+          <h1 data-page-title>{fa ? "وبلاگ" : "Blog"}<span>.</span></h1>
           <p>{fa ? "یادداشت‌ها و آموزش‌هایی درباره طراحی رابط و توسعه وب" : "Notes and tutorials on interface design and web development."}</p>
         </header>
         <BlogClient cards={cards} categories={categories} locale={locale} />

@@ -101,7 +101,7 @@
   .chip {padding:8px 12px;font-size:.82rem}
 }
 @media(prefers-reduced-motion:no-preference) {
-  .intro,.articleLead,.gallery .panel {animation:blog-entry .55s var(--ease) backwards}
+  .intro > :not(h1),.articleLead .hero > :not(h1),.gallery .panel {animation:blog-entry .55s var(--ease) backwards}
   .media img {transition:transform .7s var(--ease)}
   .card:hover img {transform:scale(1.045)}
 }

@@ -25,7 +25,7 @@ export function ToolsCatalog() {
     <>
       <section className={styles.hero} aria-labelledby="tools-title">
         <div className={styles.heroCopy}>
-          <h1 id="tools-title">{t("Browser tools", "ابزارهای تحت وب")}<span>.</span></h1>
+          <h1 data-page-title id="tools-title">{t("Browser tools", "ابزارهای تحت وب")}<span>.</span></h1>
           <p>{t("Free tools for design, development and everyday tasks. No sign-up.", "ابزارهای رایگان برای طراحی، توسعه و کارهای روزمره، بدون ثبت‌نام.")}</p>
         </div>
       </section>

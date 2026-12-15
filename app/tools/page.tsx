@@ -17,7 +17,7 @@ export default function Page() {
     description={t("Free tools to prepare AI context, check model outputs, and work with text and media in your browser.","ابزارهای رایگان برای آماده‌سازی زمینهٔ هوش مصنوعی، بررسی خروجی مدل و کار با متن و تصویر در مرورگر.")}
     actions={<>
       <Link href={localPath("/developers",locale)}><Code2 size={15} aria-hidden />{t("API reference","راهنمای API")}<ArrowUpRight size={14} aria-hidden /></Link>
-      <Link href={localPath("/skills",locale)}>{t("Agent Skills","مهارت‌های ایجنت")}<ArrowUpRight size={14} aria-hidden /></Link>
+      <Link href={localPath("/skills",locale)}><span lang="en">Agent Skills</span><ArrowUpRight size={14} aria-hidden /></Link>
     </>}>
       <StudioCatalog locale={locale}/>
   </ResourceArchive>

@@ -46,7 +46,7 @@ export default function AboutPage() {
           <div className={styles.intro}>
             <div className={styles.identity}>
               <p className={styles.kicker}>{t("About me","دربارهٔ من")}</p>
-              <h1 id="about-title">{name[locale]}<span aria-hidden>.</span></h1>
+              <h1 data-page-title id="about-title">{name[locale]}<span aria-hidden>.</span></h1>
             </div>
             <div className={styles.details}>
               <h2>{t("Full-stack developer & product designer","توسعه‌دهندهٔ فول‌استک و طراح محصول")}</h2>

@@ -146,7 +146,7 @@ export default function ProjectPage({ params }: Props) {
               <p className={styles.kicker}>
                 {category} <span /> {digits.format(index + 1)} / {digits.format(workProjects.length)}
               </p>
-              <h1>{title}</h1>
+              <h1 data-page-title>{title}</h1>
               <p className={styles.lede}>{summary}</p>
               <div className={styles.actions}>
                 {!hideExternalLinks && project.link && (

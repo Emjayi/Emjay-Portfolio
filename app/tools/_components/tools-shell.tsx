@@ -37,7 +37,7 @@ export function ToolsShell({ children }: { children: ReactNode }) {
                     <span className={styles.eyebrow}>
                       <tool.icon size={20} aria-hidden /> {group}
                     </span>
-                    <h1>{copy.title}</h1>
+                    <h1 data-page-title>{copy.title}</h1>
                     <p>{copy.description}</p>
                     {tool.live ? (
                       <span className={styles.toolNote}>

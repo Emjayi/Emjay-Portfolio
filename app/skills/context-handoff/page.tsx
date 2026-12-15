@@ -12,47 +12,46 @@ import library from "@/app/components/resource-library/library.module.css"
 
 export function generateMetadata() {
   const locale=getLocale()
-  const fa=locale==="fa"
-  return seo({locale,canonical:skillPath,title:fa?featuredSkill.fa:featuredSkill.title,description:fa?featuredSkill.descFa:featuredSkill.desc})
+  return seo({locale,canonical:skillPath,title:featuredSkill.title,description:featuredSkill.desc})
 }
 
 export default function SkillPage() {
-  const locale=getLocale(),fa=locale==="fa",t=(en:string,faText:string)=>fa?faText:en
+  const locale = getLocale()
   return <PortfolioPage locale={locale} section="skills">
-    <main className={`${blog.rail} ${library.library}`}>
-      <ResourceLead locale={locale} backHref={localPath("/skills",locale)} backLabel={t("All skills","همهٔ مهارت‌ها")}
-        art={skillArt} badge={t("Agent skill · SKILL.md","مهارت ایجنت · SKILL.md")}
-        title={fa?featuredSkill.fa:featuredSkill.title} description={fa?featuredSkill.descFa:featuredSkill.desc}
+    <main lang="en" dir="ltr" className={`${blog.rail} ${library.library}`}>
+      <ResourceLead locale="en" backHref={localPath("/skills",locale)} backLabel="All skills"
+        art={skillArt} badge="Agent skill · SKILL.md"
+        title={featuredSkill.title} description={featuredSkill.desc}
         actions={<>
-          <CopyPrompt value={installPrompt} fa={fa}/>
-          <a href={skillSource} className={library.action}><Github size={17} aria-hidden/>{t("View source","دیدن منبع")}</a>
+          <CopyPrompt value={installPrompt} fa={false}/>
+          <a href={skillSource} className={library.action}><Github size={17} aria-hidden/>View source</a>
         </>}/>
       <div className={blog.reading}>
         <article className={`${blog.panel} ${blog.articlePanel} ${library.steps}`}>
           <section>
-            <h2>{t("When to use it","چه زمانی استفاده کنم؟")}</h2>
-            <p>{t("Use it when a task is unfinished and you’re handing it to another agent, opening a new chat, or pausing until a blocker is resolved.","وقتی کاری نیمه‌تمام مانده و می‌خواهید آن را به ایجنت دیگری بدهید، گفت‌وگوی تازه‌ای باز کنید یا تا رفع مانع کار را متوقف کنید، از این مهارت استفاده کنید.")}</p>
+            <h2>When to use it</h2>
+            <p>Use it when a task is unfinished and you’re handing it to another agent, opening a new chat, or pausing until a blocker is resolved.</p>
           </section>
           <section>
-            <h2>{t("What the handoff keeps","چه چیزهایی در بسته می‌ماند؟")}</h2>
+            <h2>What the handoff keeps</h2>
             <ol>
-              <li>{t("The goal, constraints, and decisions that matter.","هدف، محدودیت‌ها و تصمیم‌های مهم.")}</li>
-              <li>{t("What was verified, what was only reported, and which files or sources to check.","موارد تأییدشده، موارد صرفاً گزارش‌شده و فایل‌ها یا منابع لازم برای بررسی.")}</li>
-              <li>{t("One concrete next action and how to tell it’s done.","یک قدم بعدی مشخص و معیار انجام آن.")}</li>
+              <li>The goal, constraints, and decisions that matter.</li>
+              <li>What was verified, what was only reported, and which files or sources to check.</li>
+              <li>One concrete next action and how to tell it’s done.</li>
             </ol>
           </section>
           <section className={library.steps}>
-            <div><h2>{t("Try it after installation","پس از نصب امتحان کنید")}</h2><p>{t("Run it in the chat that contains the unfinished work.","دستور را در گفت‌وگویی اجرا کنید که کار نیمه‌تمام در آن است.")}</p></div>
+            <div><h2>Try it after installation</h2><p>Run it in the chat that contains the unfinished work.</p></div>
             <pre dir="ltr" tabIndex={0}>{featuredSkill.prompt}</pre>
-            <CopyPrompt value={featuredSkill.prompt} fa={fa} kind="example"/>
+            <CopyPrompt value={featuredSkill.prompt} fa={false} kind="example"/>
           </section>
         </article>
         <aside className={`${blog.panel} ${library.side}`} aria-labelledby="install-manual">
-          <h2 id="install-manual">{t("Install manually","نصب دستی")}</h2>
-          <p>{t("For Codex, put SKILL.md in this project folder, then ask Codex to use the skill by name:","برای Codex فایل SKILL.md را در این پوشه از پروژه بگذارید و از Codex بخواهید مهارت را با نام آن اجرا کند:")}</p>
+          <h2 id="install-manual">Install manually</h2>
+          <p>For Codex, put SKILL.md in this project folder, then ask Codex to use the skill by name:</p>
           <code dir="ltr" className="break-all text-sm">.agents/skills/context-handoff/SKILL.md</code>
-          <a href="/skills/files/context-handoff"><span className="inline-flex items-center gap-2"><Download size={15} aria-hidden/>{t("Download SKILL.md","دانلود SKILL.md")}</span></a>
-          <Link href={localPath("/tools/context-pack",locale)}>{t("Related tool: AI Context Pack Builder","ابزار مرتبط: سازندهٔ بستهٔ زمینه")}</Link>
+          <a href="/skills/files/context-handoff"><span className="inline-flex items-center gap-2"><Download size={15} aria-hidden/>Download SKILL.md</span></a>
+          <Link href={localPath("/tools/context-pack",locale)}>Related tool: AI Context Pack Builder</Link>
         </aside>
       </div>
     </main>
