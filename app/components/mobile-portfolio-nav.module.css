@@ -2,8 +2,7 @@
 
 @media (max-width:800px) {
   .dock {
-    --dock-fill:#17171c;
-    --dock-rim:#ffffff26;
+    --dock-fill:#000;
     --dock-scoop:14px;
     position:fixed;
     z-index:30;
@@ -16,6 +15,7 @@
     align-items:center;
     color:#f4eff8;
     white-space:nowrap;
+    filter:drop-shadow(0 4px 9px #0006);
   }
 
   .brand {
@@ -28,8 +28,6 @@
     min-block-size:38px;
     padding:4px 15px 3px;
     margin-block-end:-1px;
-    border:1px solid var(--dock-rim);
-    border-block-end:0;
     border-radius:15px 15px 0 0;
     background:var(--dock-fill);
     font-size:clamp(.75rem,3vw,.92rem);
@@ -51,16 +49,14 @@
     right:100%;
     margin-right:-1px;
     background:radial-gradient(circle at top left,
-      transparent calc(var(--dock-scoop) - 1px),
-      var(--dock-rim) calc(var(--dock-scoop) - .35px),
+      transparent calc(var(--dock-scoop) - .5px),
       var(--dock-fill) var(--dock-scoop));
   }
   .brand::after {
     left:100%;
     margin-left:-1px;
     background:radial-gradient(circle at top right,
-      transparent calc(var(--dock-scoop) - 1px),
-      var(--dock-rim) calc(var(--dock-scoop) - .35px),
+      transparent calc(var(--dock-scoop) - .5px),
       var(--dock-fill) var(--dock-scoop));
   }
 
@@ -70,10 +66,8 @@
     justify-content:center;
     gap:clamp(1px,1vw,7px);
     padding:2px clamp(6px,2vw,13px);
-    border:1px solid var(--dock-rim);
     border-radius:999px;
     background:var(--dock-fill);
-    box-shadow:0 8px 28px #0008;
     font-size:clamp(.68rem,2.7vw,.86rem);
     font-weight:600;
   }
