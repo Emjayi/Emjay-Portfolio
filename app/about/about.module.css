@@ -23,10 +23,16 @@
 .secondary{background:#ffffff07;border:1px solid var(--line);color:#f5f3f8}
 .primary:hover{background:#ffeca9}.secondary:hover{border-color:var(--gold);color:var(--gold)}
 .portrait{position:relative;width:min(116%,43rem,max(17rem,calc(100svh - 8.8rem)));min-width:0;max-width:none;margin:0 -8% 0 0;isolation:isolate}
-.portraitArt{position:relative;aspect-ratio:1}
-.portraitArt img{display:block;width:100%;height:auto}
-.portraitSparks{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;visibility:hidden}
-.portraitArt[data-portrait-active] img{opacity:0}
+.portraitArt{position:relative;aspect-ratio:1;isolation:isolate}
+.portraitBase{position:relative;z-index:1;display:block;width:100%;height:auto}
+.portraitUnderlay{
+  --cyber-fade:radial-gradient(circle at var(--cyber-x,50%) var(--cyber-y,50%),black 0,black calc(var(--cyber-radius,0px) * .36),transparent var(--cyber-radius,0px));
+  position:absolute;inset:0;width:100%;height:100%;object-fit:contain;z-index:0;
+  opacity:0;visibility:hidden;pointer-events:none;-webkit-mask-image:var(--cyber-fade);mask-image:var(--cyber-fade)
+}
+.portraitArt[data-portrait-reveal] .portraitUnderlay{visibility:visible;opacity:var(--cyber-strength,0)}
+.portraitSparks{position:absolute;inset:0;width:100%;height:100%;z-index:2;pointer-events:none;visibility:hidden}
+.portraitArt[data-portrait-active] .portraitBase{opacity:0}
 .portraitArt[data-portrait-active] .portraitSparks{visibility:visible}
 .portrait:dir(rtl){margin:0 0 0 -8%}
 @supports (animation-timeline:view()) {

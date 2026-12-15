@@ -9,6 +9,7 @@ import sys
 from PIL import Image, ImageDraw, ImageFilter
 
 out=Path(sys.argv[2])
+cyber=len(sys.argv)>3 and sys.argv[3]=="--cyber"
 out.mkdir(parents=True, exist_ok=True)
 source=Image.open(sys.argv[1]).convert("RGBA")
 # Remove the empty overhead but retain the supplied hair, shoulders and chest.
@@ -43,6 +44,8 @@ for row,y0 in enumerate(range(2,size-2,int(pitch))):
         glow=1+rng.uniform(-.13,.16)
         rgb=tuple(round(min(250, (floor+228*(v/255)**.86)*glow)) for v in (r,g,b))
         t=max(0,min(1,(size-y)/142))
+        if cyber and r > 210 and b < 115 and (r - b) > 110:
+            rgb=(min(255,rgb[0]+28),min(230,rgb[1]+19),rgb[2])
         fade=t*t*(3-2*t)
         if y>size*.73:
             side_margin=(size-fit.width)/2
@@ -64,8 +67,11 @@ for row,y0 in enumerate(range(2,size-2,int(pitch))):
 im=base.resize((size,size),Image.Resampling.LANCZOS)
 # Lanczos can add a faint alpha halo. Keep even that inside the source silhouette.
 im.putalpha(Image.composite(im.getchannel("A"),Image.new("L",im.size),mask.filter(ImageFilter.MaxFilter(3))))
-im.save(out/"emjay-portrait-stars-v2.webp","WEBP",quality=87,method=6)
-(out/"emjay-portrait-stars-v2.bin").write_bytes(flight)
+if cyber:
+    im.resize((768,768),Image.Resampling.LANCZOS).save(out/"emjay-cyber-stars.webp","WEBP",quality=83,method=6)
+else:
+    im.save(out/"emjay-portrait-stars-v2.webp","WEBP",quality=87,method=6)
+    (out/"emjay-portrait-stars-v2.bin").write_bytes(flight)
 preview=Image.new("RGBA",im.size,(9,9,13,255));preview.alpha_composite(im);preview.thumbnail((540,540))
 preview.convert("RGB").save("/tmp/emjay-fine-stars-review.jpg",quality=90)
 print(f"{count} visible stars; {len(flight)//8} hover stars")
