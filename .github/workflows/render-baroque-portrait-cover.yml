@@ -1,0 +1,27 @@
+name: Render Baroque portrait cover
+on:
+  push:
+    branches: [render-baroque-portrait-cover]
+permissions:
+  contents: write
+jobs:
+  render:
+    if: github.actor != 'github-actions[bot]'
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+      - name: Crop the original Baroque 10 architectural photograph
+        run: |
+          set -eu
+          curl -fsSL --retry 3 --max-time 25 https://raw.githubusercontent.com/Emjayi/baroque-next/main/public/projects/baroque10/2.jpg -o /tmp/baroque10.jpg
+          ffprobe -v error -show_entries stream=width,height -of csv=p=0 /tmp/baroque10.jpg
+          ffmpeg -hide_banner -loglevel error -nostdin -y -i /tmp/baroque10.jpg -vf 'crop=trunc(ih/4)*2:ih:(iw-ow)/2:0,scale=400:800:flags=lanczos,setsar=1' -frames:v 1 -c:v libwebp -lossless 0 -quality 86 public/video/projects/baroque-mobile.webp
+          ffprobe -v error -show_entries stream=width,height:format=size -of json public/video/projects/baroque-mobile.webp
+          ffmpeg -v error -xerror -i public/video/projects/baroque-mobile.webp -f null -
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add public/video/projects/baroque-mobile.webp
+          git commit -m 'Use Baroque 10 architecture photography for the portrait cover'
+          git push origin HEAD:render-baroque-portrait-cover
+          printf 'BAROQUE_RENDER_COMMIT %s\n' "$(git rev-parse HEAD)"
