@@ -18,7 +18,9 @@
 .portrait{position:relative;width:min(116%,43rem);min-width:0;max-width:none;margin:0 -8% 0 0;isolation:isolate}
 .portraitArt{position:relative;aspect-ratio:1}
 .portraitArt img{display:block;width:100%;height:auto}
-.portraitSparks{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;mix-blend-mode:screen}
+.portraitSparks{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;visibility:hidden}
+.portraitArt[data-portrait-active] img{opacity:0}
+.portraitArt[data-portrait-active] .portraitSparks{visibility:visible}
 .portrait:dir(rtl){margin:0 0 0 -8%}
 @supports (animation-timeline:view()) {
   @media (prefers-reduced-motion:no-preference) and (hover:hover) and (pointer:fine) and (min-width:761px) {
