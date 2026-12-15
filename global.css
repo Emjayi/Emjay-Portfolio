@@ -261,6 +261,11 @@
 
 /* The portfolio ships in a single dark color scheme. */
 html { color-scheme: dark; }
+
+/* The 3D route tilt may project a full-width section a few pixels past
+   either edge. Clip only that axis without creating a vertical scroller
+   around sticky cards, the footer, or internal horizontal galleries. */
+html, body { overflow-x: clip; }
 html[lang="fa"] body {
   --font-calsans: var(--font-vazirmatn);
   --font-inter: var(--font-vazirmatn);
