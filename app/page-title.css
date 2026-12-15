@@ -1,0 +1,9 @@
+/* Shared entrance, matched to the original Projects index title. */
+@media (prefers-reduced-motion: no-preference) {
+  h1[data-page-title] {
+    animation: portfolio-page-title-in .68s cubic-bezier(.18,.8,.24,1);
+  }
+}
+@keyframes portfolio-page-title-in {
+  from { transform: perspective(900px) rotateX(-20deg) translateY(14px); opacity: .4; }
+}

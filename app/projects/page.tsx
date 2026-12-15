@@ -49,7 +49,7 @@ export default function ProjectIndex() {
       <main className={styles.page}>
         <div className={styles.container}>
           <div className={styles.intro}>
-            <h1>
+            <h1 data-page-title>
               {t("Selected work", "منتخب پروژه‌ها")}
               <span>.</span>
             </h1>

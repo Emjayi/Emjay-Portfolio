@@ -126,7 +126,7 @@
 @media(prefers-reduced-motion:no-preference) {
   .phone {animation:phone-in .9s var(--ease) backwards}
   .monitor {animation:display-in .75s var(--ease) backwards}
-  .headerInner {animation:copy-in .6s var(--ease) backwards}
+  .headerInner > :not(h1) {animation:copy-in .6s var(--ease) backwards}
   .next svg {transition:transform .35s var(--ease)}
   .next:hover svg {transform:translate(4px,-4px)}
 }

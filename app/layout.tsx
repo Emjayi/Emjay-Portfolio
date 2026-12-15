@@ -1,6 +1,7 @@
 import { PortfolioScene } from "./components/Main/Hero"
 import "../global.css"
 import "./depth.css"
+import "./page-title.css"
 import type React from "react"
 import LocalFont from "next/font/local"
 import type { Metadata, Viewport } from "next"

@@ -273,14 +273,13 @@ html[lang="fa"] body {
   gap: .45rem;
   min-height: 44px;
   padding-inline: .8rem;
-  border: 1px solid rgb(255 255 255 / 14%);
-  border-radius: 999px;
   color: #f2eefb;
-  background: #1b1922;
+  background: transparent;
+  transition: color .18s ease;
   font-size: .85rem;
   font-weight: 600;
   white-space: nowrap;
 }
-.portfolio-language-switch:hover { background: #262230; }
+.portfolio-language-switch:hover { color: #ffdf80; }
 .portfolio-language-switch:focus-visible { outline: 2px solid #c4acff; outline-offset: 3px; }
 .portfolio-language-switch [lang="fa"] { font-family: var(--font-vazirmatn), sans-serif; }

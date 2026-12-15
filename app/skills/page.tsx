@@ -10,26 +10,26 @@ import blog from "@/app/blog/blog.module.css"
 import library from "@/app/components/resource-library/library.module.css"
 import CopyPrompt from "./copy"
 
-const description={en:"Reusable instructions for skill-aware AI assistants. Start with Context Handoff, a workflow for resuming unfinished work without rereading the entire chat.",fa:"دستورالعمل‌های آماده برای دستیارهای هوش مصنوعی. با بستهٔ تحویل کار، کار نیمه‌تمام را بدون خواندن دوبارهٔ کل گفتگو ادامه دهید."}
+const description = "Reusable instructions for skill-aware AI assistants. Start with Context Handoff, a workflow for resuming unfinished work without rereading the entire chat."
 
 export function generateMetadata() {
   const locale=getLocale()
-  return seo({locale,canonical:"/skills",title:locale==="fa"?"مهارت‌های ایجنت هوش مصنوعی":"Agent Skills for AI Workflows",description:description[locale]})
+  return seo({locale,canonical:"/skills",title:"Agent Skills for AI Workflows",description})
 }
 
 export default function SkillsPage() {
-  const locale=getLocale(),fa=locale==="fa",t=(en:string,faText:string)=>fa?faText:en
+  const locale = getLocale()
   return <PortfolioPage locale={locale} section="skills">
-    <ResourceArchive title={t("Skills","مهارت‌ها")}
-      description={t("Reusable workflows for the part of AI-assisted work you do more than once.","دستورالعمل‌های آماده برای کارهایی که با دستیار هوش مصنوعی تکرار می‌کنید.")}
+    <ResourceArchive language="en" title="Skills"
+      description="Reusable workflows for the part of AI-assisted work you do more than once."
       actions={<>
-        <Link href={localPath("/tools",locale)}>{t("Browse tools","مرور ابزارها")}<ArrowUpRight size={16} aria-hidden/></Link>
-        <a href={skillRepo}><Github size={16} aria-hidden/>{t("GitHub repository","مخزن گیت‌هاب")}</a>
+        <Link href={localPath("/tools",locale)}>Browse tools<ArrowUpRight size={16} aria-hidden/></Link>
+        <a href={skillRepo}><Github size={16} aria-hidden/>GitHub repository</a>
       </>}>
       <div className={`${blog.gallery} ${library.gallery}`}>
-        <ResourceCard href={localPath(skillPath,locale)} art={skillArt} title={fa?featuredSkill.fa:featuredSkill.title}
-          summary={fa?featuredSkill.descFa:featuredSkill.desc} badge={t("Workflow · SKILL.md","گردش کار · SKILL.md")}
-          label={t("View skill","دیدن مهارت")} action={<CopyPrompt value={installPrompt} fa={fa}/>}/>
+        <ResourceCard href={localPath(skillPath,locale)} art={skillArt} title={featuredSkill.title}
+          summary={featuredSkill.desc} badge="Workflow · SKILL.md"
+          label="View skill" action={<CopyPrompt value={installPrompt} fa={false}/>}/>
       </div>
     </ResourceArchive>
   </PortfolioPage>

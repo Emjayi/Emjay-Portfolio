@@ -238,7 +238,7 @@
   .count {margin:0}
 }
 @media(prefers-reduced-motion:no-preference) {
-  .heroCopy,.detailHeading,.workspace {animation:open-tool .6s var(--ease) backwards}
+  .heroCopy > :not(h1),.detailHeading > :not(h1),.workspace {animation:open-tool .6s var(--ease) backwards}
   .workspace {animation-delay:.1s}
 }
 @keyframes open-tool {from {transform:translateY(16px);opacity:.5}}

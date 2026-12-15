@@ -85,7 +85,7 @@ function PortfolioHeader({ locale, section }: { locale: Locale; section?: Sectio
         </Magnetic>
         <Magnetic spring>
           <Link href={localPath("/skills", locale)} aria-current={section === "skills" ? "location" : undefined}>
-            {fa ? "مهارت‌ها" : "Skills"}
+            <span lang="en">Skills</span>
           </Link>
         </Magnetic>
         <Magnetic spring>

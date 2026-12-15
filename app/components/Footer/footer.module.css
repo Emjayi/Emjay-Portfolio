@@ -78,7 +78,7 @@
 @media(max-width:619px) and (max-height:660px){
   .reveal{padding-block:12px}
   .content{gap:6px}
-  .mobileIntro h2,.mobileIntro p,.footerLanguage{display:none}
+  .mobileIntro h2,.mobileIntro p{display:none}
   .meta{margin-top:10px}
   .meta br{display:none}
 }

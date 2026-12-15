@@ -25,7 +25,7 @@ export default async function Inbox({searchParams}: {searchParams: {status?: str
   return <PortfolioPage section="inbox" locale="en">
     <main className={styles.inbox} dir="ltr" lang="en">
       <header>
-        <div><p>Private dashboard</p><h1>Contact inbox</h1></div>
+        <div><p>Private dashboard</p><h1 data-page-title>Contact inbox</h1></div>
         {allowed && <InboxControl />}
       </header>
       {!allowed ? <>{searchParams.status === "code" && <p role="alert">That code is invalid or expired.</p>}{searchParams.status === "rate" && <p role="alert">Too many attempts. Try again in a few minutes.</p>}<InboxLogin /></> : failed ? <p role="alert">Messages are temporarily unavailable. Reload to retry.</p> :

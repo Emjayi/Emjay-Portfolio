@@ -1,18 +1,50 @@
-.form{position:relative;display:grid;gap:10px;padding:clamp(12px,2vw,20px);border:1px solid #ffffff22;border-radius:12px}
-.row{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
-.form label{display:grid;gap:4px;font-size:.83rem;color:#d7d3dc;min-width:0}
-.form input,.form textarea{color:#faf9ff;background:#08080d;padding:6px 8px;border:1px solid #ffffff30;border-radius:7px;min-height:37px;min-width:0}
-.form textarea{resize:vertical;min-height:70px}
-.actions{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
-.actions button{display:inline-flex;align-items:center;gap:8px;background:#f3f0f5;color:#151318;border-radius:999px;padding:6px 12px;min-height:40px;font-size:.83rem;font-weight:650}
-.actions button:not(:disabled):hover{background:#ffba26}
-.actions button:disabled{opacity:.7}
-.actions p{font-size:.8rem;color:#a6e5ad}
-.actions .error{color:#ff9a9e}
-.form .trap{position:absolute;inline-size:1px;block-size:1px;overflow:hidden;clip-path:inset(50%);pointer-events:none}
-.form :is(button,input,textarea):focus-visible{outline:2px solid #ffba26;outline-offset:2px}
-
-@media(max-width:619px) and (max-height:660px){
-  .form{gap:7px;padding:8px}
-  .form textarea{height:57px;min-height:57px}
+.form {
+  position:relative;
+  display:grid;
+  gap:10px;
+  padding:clamp(12px,1.8vw,22px);
+  color:#f7f4fa;
+  background:#131317;
+  border:1px solid #ffffff15;
+  border-radius:20px;
+  box-shadow:0 14px 34px #0004;
+}
+.heading {display:flex;align-items:center;gap:9px;margin-block-end:2px}
+.heading h2 {margin:0;font-size:clamp(1.1rem,2.3vw,1.45rem);line-height:1.3;font-weight:650}
+.mark {
+  display:grid;place-items:center;flex:none;width:30px;height:30px;
+  color:#ffce65;background:#ffba2617;border:1px solid #ffba2633;border-radius:9px;
+}
+.row {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.form label {display:grid;gap:5px;font-size:.78rem;font-weight:550;color:#dedbe4;min-width:0}
+.form input,.form textarea {
+  color:#faf9ff;background:#1b1b21;padding:7px 10px;
+  border:1px solid #ffffff25;border-radius:10px;min-height:40px;min-width:0;
+  font-size:1rem;line-height:1.35;transition:background-color .18s,border-color .18s;
+}
+.form :is(input,textarea):hover {border-color:#ffffff45}
+.form :is(input,textarea):focus {background:#202027;border-color:#ffce65}
+.form :is(button,input,textarea):focus-visible {outline:2px solid #ffce65;outline-offset:2px}
+.form textarea {resize:vertical;min-height:64px}
+.actions {display:flex;align-items:center;flex-wrap:wrap;gap:7px 10px}
+.actions button {
+  display:inline-flex;align-items:center;justify-content:center;gap:8px;
+  background:#ffce65;color:#221600;border-radius:10px;padding:7px 14px;
+  min-height:44px;font-size:.84rem;font-weight:700;transition:background-color .18s;
+}
+.actions button:not(:disabled):hover {background:#ffe098}
+.actions button:disabled {opacity:.75;cursor:wait}
+.actions p {display:flex;align-items:center;gap:5px;font-size:.8rem;color:#a6e5ad}
+.actions .error {color:#ff9a9e}
+.form:dir(rtl) .sendIcon {transform:scaleX(-1)}
+.form .trap {position:absolute;inline-size:1px;block-size:1px;overflow:hidden;clip-path:inset(50%);pointer-events:none}
+@media(prefers-reduced-motion:no-preference) {
+  .spinner {animation:contact-spin .9s linear infinite}
+}
+@keyframes contact-spin {to{transform:rotate(1turn)}}
+@media(max-width:619px) and (max-height:660px) {
+  .form {gap:7px;padding:10px;border-radius:16px}
+  .heading {margin:0}
+  .mark {width:26px;height:26px}
+  .form textarea {height:54px;min-height:54px}
 }

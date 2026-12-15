@@ -9,10 +9,10 @@ import detail from "@/app/projects/[slug]/project.module.css"
 import s from "./library.module.css"
 
 export type Art = { icon:LucideIcon; mark:string; lines:readonly [string,string,string]; tone:"gold"|"jade"|"lilac"|"blue"|"rose" }
-export function ResourceArchive({title,description,children,actions}:{title:string;description:string;children:ReactNode;actions?:ReactNode}) {
-  return <main className={`${blog.rail} ${s.library}`}>
+export function ResourceArchive({title,description,children,actions,language}:{title:string;description:string;children:ReactNode;actions?:ReactNode;language?:Locale}) {
+  return <main lang={language} dir={language === "en" ? "ltr" : undefined} className={`${blog.rail} ${s.library}`}>
     <header className={blog.intro}>
-      <h1>{title}<span>.</span></h1>
+      <h1 data-page-title>{title}<span>.</span></h1>
       <p>{description}</p>
       {actions && <div className={s.archiveLinks}>{actions}</div>}
     </header>
@@ -54,7 +54,7 @@ export function ResourceLead({locale,backHref,backLabel,art,badge,title,descript
     <header className={`${blog.articleLead} ${s.detailLead}`}>
       <div className={blog.hero}>
         <p className={blog.kicker}>{badge}</p>
-        <h1 className={blog.title}>{title}</h1>
+        <h1 data-page-title className={blog.title}>{title}</h1>
         <p className={blog.deck}>{description}</p>
         {(jump||actions) && <div className={s.detailActions}>
           {jump&&<SectionLink href={`#${jump.id}`} className={s.action}>{jump.label}<ArrowDown size={16} aria-hidden/></SectionLink>}
