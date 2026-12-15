@@ -5,7 +5,9 @@
   justify-content: center;
   position: sticky;
   margin-top: 25px;
-  top: 0;
+  top: calc(clamp(24px, 5vh, 48px) + var(--card-stack-step, 0px));
+
+  &:first-of-type { margin-top: clamp(44px, 7vh, 80px); }
 
   .card {
     display: flex;
@@ -124,16 +126,26 @@
   &::first-letter { font: inherit; text-transform: none; }
 }
 
-/* The stack still moves with native sticky positioning. A tiny desktop image
-   reveal replaces the old per-card JS layout reads while scrolling. */
+/* Use the card’s own viewport progress: no scroll listeners or per-frame layout reads. */
 @supports (animation-timeline: view()) {
   @media (min-width: 900px) and (hover: hover) and (prefers-reduced-motion: no-preference) {
+    .cardContainer { view-timeline: --project-arrival block; }
+    .cardContainer .card {
+      animation: card-rise linear both;
+      animation-timeline: --project-arrival;
+      animation-range: entry 0% cover 50%;
+    }
     .cardContainer .inner {
       animation: card-arrive linear both;
       animation-timeline: view();
       animation-range: entry 0% entry 90%;
     }
   }
+}
+
+@keyframes card-rise {
+  from { translate: 0 38px; }
+  to { translate: 0 0; }
 }
 
 @keyframes card-arrive {

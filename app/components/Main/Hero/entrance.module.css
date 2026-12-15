@@ -13,7 +13,8 @@
 }
 .interior {
   padding:clamp(20px,4vh,58px) 5vw 0;
-  background:#09090d;
+  /* Keep the shared atmosphere visible without competing with the page. */
+  background:#09090daf;
   min-height:100svh;
 }
 .hero {
@@ -154,7 +155,17 @@
 
 /* The original portfolio title and its section-scoped lift. */
 .hero {position:relative;isolation:isolate;view-timeline-name:--portfolio-hero}
-.heroStars {position:absolute;inset:0;z-index:-1;pointer-events:none;contain:strict}
+.heroStars {position:fixed;inset:0 0 -22px;z-index:-1;pointer-events:none;contain:strict}
+@supports (animation-timeline: scroll()) {
+  @media (prefers-reduced-motion:no-preference) {
+    .heroStars {
+      animation:stars-drift linear both;
+      animation-timeline:scroll(root block);
+      animation-range:0px 720px;
+    }
+  }
+}
+@keyframes stars-drift {from{translate:0 0}to{translate:0 -18px}}
 .header,.center,.base {position:relative}
 .center .classicTitle {line-height:1}
 .classicVerbs {display:flex;justify-content:center;gap:12px;margin-block-start:clamp(13px,4.8vw,48px);font-size:clamp(.875rem,1.8vw,1.25rem);font-weight:700}

@@ -25,7 +25,7 @@ const Card = memo(({ title, projectTitle, description, src, link, git_link, colo
 	}
 
 	return (
-		<div style={{ top: `calc(-5vh + ${i * 25}px)` }} className={styles.cardContainer}>
+		<div style={{ "--card-stack-step": `${Math.min(i, 6) * 17}px` } as React.CSSProperties} className={styles.cardContainer}>
 			<div
 				className={styles.card}
 			>

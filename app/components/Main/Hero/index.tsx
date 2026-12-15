@@ -1,10 +1,9 @@
 "use client"
 
-import { createContext, useCallback, useContext, useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react"
+import { createContext, useCallback, useContext, useState, type CSSProperties, type ReactNode } from "react"
 import { ArrowDown, ArrowUpRight, Github, Instagram, Linkedin, Shuffle } from "lucide-react"
 import Link from "next/link"
-import { barePath, localPath, type Locale } from "@/lib/locale"
-import { usePathname } from "next/navigation"
+import { localPath, type Locale } from "@/lib/locale"
 import Footer from "@/app/components/Footer"
 import { LanguageSwitcher } from "../../language-switcher"
 import { useSectionScroll } from "@/app/theme-provider"
@@ -17,7 +16,6 @@ import styles from "./entrance.module.css"
 const Remix = createContext<() => void>(() => {})
 
 export function PortfolioScene({ children, initialSeed }: { children: ReactNode; initialSeed: number | null }) {
-  const home = barePath(usePathname() ?? "/") === "/"
   const [{ mix, seed }, setScene] = useState(() => ({ mix: (initialSeed ?? 0) % heroMixCount, seed: initialSeed }))
   const remix = useCallback(() => {
     const nextSeed = newHeroSeed()
@@ -31,7 +29,8 @@ export function PortfolioScene({ children, initialSeed }: { children: ReactNode;
   return (
     <Remix.Provider value={remix}>
       <div className={styles.scene} data-mix={mix} style={style}>
-        {home && <LightField mix={mix} seed={seed} />}
+        <LightField mix={mix} seed={seed} />
+        <Particles className={styles.heroStars} quantity={54} />
         {children}
       </div>
     </Remix.Provider>
@@ -124,33 +123,8 @@ export default function Hero({ locale, entry }: { locale: Locale; entry: "pendin
   const jump = useSectionScroll()
   const remix = useContext(Remix)
 
-  const scene = useRef<HTMLElement>(null)
-  const [starsReady, setStarsReady] = useState(false)
-  useEffect(() => {
-    const element = scene.current
-    if (!element || starsReady || entry === "pending") return
-    const reduced = matchMedia("(prefers-reduced-motion: reduce)")
-    let timer = 0
-    function schedule() {
-      clearTimeout(timer)
-      if (reduced.matches || !element) return
-      timer = window.setTimeout(() => {
-        const rect = element.getBoundingClientRect()
-        if (rect.bottom > 24 && rect.top < innerHeight - 24) setStarsReady(true)
-      }, entry === "return" ? 180 : 0)
-    }
-    const observer = typeof IntersectionObserver !== "undefined"
-      ? new IntersectionObserver(([item]) => { if (item.isIntersecting) schedule(); else clearTimeout(timer) })
-      : undefined
-    if (observer) observer.observe(element)
-    else schedule()
-    reduced.addEventListener("change", schedule)
-    return () => { observer?.disconnect(); clearTimeout(timer); reduced.removeEventListener("change", schedule) }
-  }, [entry, starsReady])
-
   return (
-    <section ref={scene} id="home" className={styles.hero} data-entry={entry}>
-      {starsReady && <Particles className={styles.heroStars} quantity={54} />}
+    <section id="home" className={styles.hero} data-entry={entry}>
       <PortfolioHeader locale={locale} />
 
       <div className={styles.center}>

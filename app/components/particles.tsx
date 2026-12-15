@@ -37,8 +37,6 @@ export default function Particles({
 		let lastRender = 0
 		let width = 0
 		let height = 0
-		let pageX = 0
-		let pageY = 0
 		let inputX = 0
 		let inputY = 0
 		let compact = false
@@ -58,8 +56,6 @@ export default function Particles({
 
 		const resize = () => {
 			const rect = layer.getBoundingClientRect()
-			pageX = rect.left + window.scrollX
-			pageY = rect.top + window.scrollY
 			width = Math.max(1, rect.width)
 			height = Math.max(1, rect.height)
 			compact = matchMedia("(pointer: coarse)").matches || width < 600
@@ -78,7 +74,7 @@ export default function Particles({
 			if (needsResize) resize()
 			// About 30fps on touch devices; use timestamps to keep speed unchanged.
 			const elapsed = lastRender ? now - lastRender : 1000 / 60
-			if (elapsed >= (compact ? 1000 / 32 : 1000 / 64) || !lastRender) {
+			if (elapsed >= (compact ? 1000 / 31 : 1000 / 46) || !lastRender) {
 				lastRender = now
 				const speed = Math.min(3, elapsed / (1000 / 60))
 				ctx.clearRect(0, 0, width, height)
@@ -106,11 +102,24 @@ export default function Particles({
 			frame = requestAnimationFrame(render)
 		}
 
+		const paintStill = () => {
+			if (needsResize) resize()
+			ctx.clearRect(0, 0, width, height)
+			for (const p of circles) {
+				ctx.globalAlpha = p.target
+				ctx.beginPath()
+				ctx.arc(p.x, p.y, p.radius, 0, Math.PI * 2)
+				ctx.fill()
+			}
+			ctx.globalAlpha = 1
+		}
+
 		const sync = () => {
 			if (!active()) {
 				cancelAnimationFrame(frame)
 				frame = 0
 				lastRender = 0
+				if (visible && !document.hidden && reduced.matches) paintStill()
 			} else if (!frame) {
 				frame = requestAnimationFrame(render)
 			}
@@ -118,8 +127,8 @@ export default function Particles({
 
 		const onPointerMove = (event: PointerEvent) => {
 			if (!active() || compact) return
-			inputX = event.pageX - pageX - width / 2
-			inputY = event.pageY - pageY - height / 2
+			inputX = event.clientX - width / 2
+			inputY = event.clientY - height / 2
 		}
 		const onResize = () => { needsResize = true; sync() }
 		const observer = typeof IntersectionObserver !== "undefined" ? new IntersectionObserver(([entry]) => {
