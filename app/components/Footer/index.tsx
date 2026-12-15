@@ -56,7 +56,7 @@ export default function Footer({ locale: requestedLocale }: { locale?: Locale } 
 	);
 	return (
 		<footer id="contacts" tabIndex={-1} aria-label={fa ? "راه‌های تماس" : "Contact"} className={`${styles.footer} relative scroll-mt-4`}>
-			<div className={`${styles.reveal} py-6 sm:py-10`}>
+			<div className={styles.reveal}>
 				<div className={styles.content}>
 					<Nav locale={locale} />
 					<div className={styles.contactForm}>
