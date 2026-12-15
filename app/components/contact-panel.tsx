@@ -5,54 +5,58 @@ import { useRef, useState, type FormEvent } from "react"
 import type { Locale } from "@/lib/locale"
 import styles from "./contact-panel.module.css"
 
-const address = "hello@emjayi.ir"
-
 export function ContactForm({ locale }: { locale: Locale }) {
+  const contactId = useRef<string | null>(null)
+  const [state, setState] = useState<"idle" | "sending" | "sent">("idle")
+  const [error, setError] = useState("")
   const fa = locale === "fa"
-  const name = useRef<HTMLInputElement>(null)
-  const email = useRef<HTMLInputElement>(null)
-  const message = useRef<HTMLTextAreaElement>(null)
-  const [draft, setDraft] = useState<{ url: string; body: string } | null>(null)
-  const [copied, setCopied] = useState(false)
   const copy = fa ? {
     form: "پیام به محمدجواد سپاهی", name: "نام", email: "ایمیل شما", message: "پیام",
-    submit: "باز کردن برنامهٔ ایمیل", note: "این فرم پیش‌نویس را در برنامهٔ ایمیل شما باز می‌کند. ارسال نهایی با شماست.",
-    again: "باز کردن دوبارهٔ پیش‌نویس", copyDraft: "کپی متن پیام", copied: "متن پیام کپی شد", fallback: "متن پیام را دستی کپی کنید.",
+    send: "ارسال پیام", sending: "در حال ارسال…", sent: "پیام ثبت شد.", invalid: "نام، ایمیل و پیام را بررسی کنید.",
+    rate: "تعداد پیام‌ها زیاد است. کمی بعد دوباره تلاش کنید.", unavailable: "پیام ارسال نشد. دوباره تلاش کنید.",
   } : {
     form: "Message Emjay Sepahi", name: "Name", email: "Your email", message: "Message",
-    submit: "Open email app", note: "This opens a draft in your email app. You send it from there.",
-    again: "Reopen the email draft", copyDraft: "Copy message", copied: "Message copied", fallback: "Copy the message manually.",
+    send: "Send message", sending: "Sending…", sent: "Message received.", invalid: "Check your name, email, and message.",
+    rate: "Too many messages. Please try again later.", unavailable: "Couldn’t send your message. Please try again.",
   }
-  const [copyBlocked,setCopyBlocked] = useState(false)
 
-  function compose(event: FormEvent<HTMLFormElement>) {
+  async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
-    const sender = name.current?.value.trim()
-    const reply = email.current?.value.trim()
-    const text = message.current?.value.trim()
-    if (!sender || !reply || !text) return
-    const subject = (fa ? "پیام از وب‌سایت: " : "Portfolio message from ") + sender.replace(/[\r\n]+/g, " ")
-    const body = `${text}\n\n${sender}\n${reply}`
-    const url = `mailto:${address}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`
-    setDraft({ url, body }); setCopied(false); setCopyBlocked(false)
-    window.location.assign(url)
+    if (state === "sending") return
+    const form = event.currentTarget
+    const fields = new FormData(form)
+    contactId.current ??= crypto.randomUUID()
+    setState("sending"); setError("")
+    try {
+      const r = await fetch("/api/contact", {method:"POST", headers:{"Content-Type":"application/json"},
+        body:JSON.stringify({...Object.fromEntries(fields), id:contactId.current})})
+      if (!r.ok) {
+        setError(r.status === 429 ? copy.rate : r.status === 400 ? copy.invalid : copy.unavailable)
+        setState("idle")
+        return
+      }
+      form.reset()
+      contactId.current = null
+      setState("sent")
+    } catch {
+      setError(copy.unavailable)
+      setState("idle")
+    }
   }
 
   return (
-    <form className={styles.form} aria-label={copy.form} onSubmit={compose}>
-      <label>{copy.name}<input ref={name} autoComplete="name" required maxLength={90} dir="auto"/></label>
-      <label>{copy.email}<input ref={email} type="email" autoComplete="email" required maxLength={160} dir="ltr"/></label>
-      <label>{copy.message}<textarea ref={message} rows={4} required maxLength={1000} dir="auto"/></label>
-      <button type="submit">{copy.submit}<ArrowUpRight size={17} aria-hidden/></button>
-      <p className={styles.note}>{copy.note}</p>
-      {draft && <div className={styles.draft}>
-        <a href={draft.url}>{copy.again}</a>
-        <button type="button" onClick={async () => {
-          try { await navigator.clipboard.writeText(draft.body); setCopied(true); setCopyBlocked(false) }
-          catch { setCopyBlocked(true) }
-        }}>{copied ? copy.copied : copy.copyDraft}</button>
-        {copyBlocked && <label>{copy.fallback}<textarea readOnly dir="auto" value={draft.body}/></label>}
-      </div>}
+    <form className={styles.form} aria-label={copy.form} onSubmit={submit}>
+      <div className={styles.row}>
+        <label>{copy.name}<input name="name" autoComplete="name" required maxLength={90} dir="auto" /></label>
+        <label>{copy.email}<input name="email" type="email" autoComplete="email" required maxLength={160} dir="ltr" /></label>
+      </div>
+      <label>{copy.message}<textarea name="message" rows={3} required maxLength={2500} dir="auto" /></label>
+      <div className={styles.trap} aria-hidden="true"><label>Website<input name="website" tabIndex={-1} autoComplete="off" /></label></div>
+      <div className={styles.actions}>
+        <button type="submit" disabled={state === "sending"}>{state === "sending" ? copy.sending : copy.send}<ArrowUpRight size={16} aria-hidden /></button>
+        {state === "sent" && <p role="status">{copy.sent}</p>}
+        {error && <p className={styles.error} role="alert">{error}</p>}
+      </div>
     </form>
   )
 }

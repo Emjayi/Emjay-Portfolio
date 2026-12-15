@@ -29,3 +29,9 @@
     to   { transform: translateY(0); }
   }
 }
+
+.content{width:min(100%,71rem);margin-inline:auto;display:grid;gap:12px;align-items:center}
+.cards{display:grid;gap:8px;min-width:0}
+@media(min-width:620px){.cards{grid-template-columns:minmax(0,2fr) minmax(0,1fr)}.cards>div:last-child>div{height:100%}.cards>div:last-child a{height:100%}}
+@media(min-width:920px){.content{grid-template-columns:minmax(0,1.6fr) minmax(250px,1fr);gap:18px}}
+@media(max-width:619px){.cards>div:last-child a{padding-block:8px;flex-direction:row}.cards>div:last-child a>span{width:32px;height:32px}}
