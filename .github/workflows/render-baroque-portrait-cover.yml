@@ -10,6 +10,8 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 6
     steps:
+      - name: Install FFmpeg
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
       - name: Crop the original Baroque 10 architectural photograph
         run: |
