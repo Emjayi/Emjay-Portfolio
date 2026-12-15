@@ -5,6 +5,7 @@ import { useEffect, useRef, type PointerEvent } from "react"
 import styles from "./about.module.css"
 
 const extent = 1008
+const cyberPortrait = "/images/about/emjay-cyber-stars.webp"
 const tile = 72
 const tiles = Math.ceil(extent / tile)
 const motionPreference = "(any-hover: hover) and (any-pointer: fine) and (prefers-reduced-motion: no-preference)"
@@ -34,14 +35,16 @@ function unpack(buffer: ArrayBuffer): Grid {
 export function AboutStarPortrait({ src, alt }: { src: string; alt: string }) {
   const surface = useRef<HTMLCanvasElement>(null)
   const source = useRef<HTMLImageElement>(null)
+  const underlay = useRef<HTMLImageElement>(null)
   const art = useRef<HTMLDivElement>(null)
   const control = useRef({ move: (_x: number, _y: number) => {}, leave: () => {} })
   useEffect(() => {
     const canvas = surface.current
     const photo = source.current
+    const cyber = underlay.current
     const wrapper = art.current
     const ctx = canvas?.getContext("2d")
-    if (!canvas || !ctx || !photo || !wrapper) return
+    if (!canvas || !ctx || !photo || !wrapper || !cyber) return
     const rest = document.createElement("canvas")
     const restCtx = rest.getContext("2d")
     if (!restCtx) return
@@ -58,6 +61,8 @@ export function AboutStarPortrait({ src, alt }: { src: string; alt: string }) {
     let driftY = 0
     let scale = 1
     let painted = false
+    let cyberRequested = false
+    let cyberReady = false
     let oldPatch: Patch | null = null
 
     function reset() {
@@ -68,6 +73,7 @@ export function AboutStarPortrait({ src, alt }: { src: string; alt: string }) {
       painted = false
       oldPatch = null
       delete wrapper!.dataset.portraitActive
+      delete wrapper!.dataset.portraitReveal
       ctx!.clearRect(0, 0, extent, extent)
     }
 
@@ -168,6 +174,24 @@ export function AboutStarPortrait({ src, alt }: { src: string; alt: string }) {
         }
       }
       ctx!.globalCompositeOperation = "destination-out"
+      if (cyberReady && response > .012) {
+        const revealRadius = lens * 1.04
+        const feather = ctx!.createRadialGradient(at.x, at.y, 0, at.x, at.y, revealRadius)
+        feather.addColorStop(0, "rgba(0,0,0,.97)")
+        feather.addColorStop(.33, "rgba(0,0,0,.87)")
+        feather.addColorStop(.70, "rgba(0,0,0,.25)")
+        feather.addColorStop(1, "rgba(0,0,0,0)")
+        ctx!.fillStyle = feather
+        ctx!.globalAlpha = response
+        ctx!.fillRect(at.x-revealRadius, at.y-revealRadius, revealRadius*2, revealRadius*2)
+        cyber!.style.setProperty("--cyber-x", `${at.x / extent * 100}%`)
+        cyber!.style.setProperty("--cyber-y", `${at.y / extent * 100}%`)
+        cyber!.style.setProperty("--cyber-radius", `${revealRadius * scale}px`)
+        cyber!.style.setProperty("--cyber-strength", String(response))
+        wrapper!.dataset.portraitReveal = "true"
+      } else {
+        delete wrapper!.dataset.portraitReveal
+      }
       ctx!.fillStyle = "#000"
       // Far-away stars keep their original opacity. Previously all source
       // points were cut out at one opacity up to a sharp circular edge.
@@ -228,6 +252,17 @@ export function AboutStarPortrait({ src, alt }: { src: string; alt: string }) {
       }
       if (!at.alpha) { at.x = x; at.y = y }
       target.x = x; target.y = y; target.alpha = 1
+      if (!cyberRequested) {
+        cyberRequested = true
+        cyber!.src = cyberPortrait
+        cyber!.decode()
+          .then(() => {
+            if (controller.signal.aborted) return
+            cyberReady = true
+            if (target.alpha) wake()
+          })
+          .catch(() => { /* Keep the original hover if the optional layer is unavailable. */ })
+      }
       if (field) return wake()
       if (loading) return
       loading = true
@@ -263,8 +298,12 @@ export function AboutStarPortrait({ src, alt }: { src: string; alt: string }) {
   }
 
   return <div className={styles.portraitArt} ref={art} onPointerEnter={track} onPointerMove={track} onPointerLeave={() => control.current.leave()}>
-    <Image ref={source} src={src} alt={alt} width={extent} height={extent}
+    <Image className={styles.portraitBase} ref={source} src={src} alt={alt} width={extent} height={extent}
       sizes="(max-width: 760px) 90vw, (max-width: 1152px) 55vw, 672px" quality={86} priority />
+    {/* Loaded by the pointer handler only; decorative and absent at rest. */}
+    {/* eslint-disable-next-line @next/next/no-img-element */}
+    <img className={styles.portraitUnderlay} ref={underlay} data-cyber-layer
+      alt="" aria-hidden="true" width={extent} height={extent} draggable={false} />
     <canvas className={styles.portraitSparks} aria-hidden="true" ref={surface} data-portrait-sparks />
   </div>
 }
