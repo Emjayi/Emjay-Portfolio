@@ -1,6 +1,6 @@
 "use client"
 
-import { createContext, useCallback, useContext, useState, type CSSProperties, type ReactNode } from "react"
+import { createContext, useCallback, useContext, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from "react"
 import { ArrowDown, ArrowUpRight, Github, Instagram, Linkedin, Shuffle } from "lucide-react"
 import Link from "next/link"
 import { localPath, type Locale } from "@/lib/locale"
@@ -27,11 +27,48 @@ export function PortfolioScene({ children, initialSeed }: { children: ReactNode;
       return { mix: pick >= current ? pick + 1 : pick, seed: nextSeed }
     })
   }, [])
+  const scene = useRef<HTMLDivElement>(null)
+
+  useLayoutEffect(() => {
+    const root = scene.current
+    if (!root) return
+    const mobile = matchMedia("(max-width: 800px)")
+    let width = 0
+    function fit(force = false) {
+      if (!root) return
+      if (!mobile.matches) {
+        if (width) root.style.removeProperty("--mobile-scene-height")
+        width = 0
+        return
+      }
+      const currentWidth = document.documentElement.clientWidth
+      if (!force && currentWidth === width) return
+      const field = root.querySelector<HTMLElement>("[data-portfolio-light]")
+      if (!field) return
+      // Ignore address-bar and keyboard height changes. On a genuine width
+      // or orientation change, measure the stable large viewport again.
+      root.style.removeProperty("--mobile-scene-height")
+      root.style.setProperty("--mobile-scene-height", `${field.offsetHeight}px`)
+      width = currentWidth
+    }
+    const resize = () => fit()
+    const orient = () => fit(true)
+    fit()
+    window.addEventListener("resize", resize, { passive: true })
+    mobile.addEventListener("change", resize)
+    screen.orientation?.addEventListener("change", orient)
+    return () => {
+      window.removeEventListener("resize", resize)
+      mobile.removeEventListener("change", resize)
+      screen.orientation?.removeEventListener("change", orient)
+      root.style.removeProperty("--mobile-scene-height")
+    }
+  }, [])
   const colors = seed === null ? undefined : heroPalette(mix, seed)
   const style = colors ? ({ "--left": colors[0], "--right": colors[1] } as CSSProperties) : undefined
   return (
     <Remix.Provider value={remix}>
-      <div className={styles.scene} data-mix={mix} style={style}>
+      <div ref={scene} className={styles.scene} data-mix={mix} style={style}>
         <LightField mix={mix} seed={seed} />
         <Particles className={styles.heroStars} quantity={54} />
         {children}

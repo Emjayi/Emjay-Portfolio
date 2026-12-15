@@ -200,6 +200,12 @@
 
 @media(max-width:800px) {
   .header {display:none}
+  .field,.heroStars {inset-block-end:auto;block-size:var(--mobile-scene-height,100vh)}
+  .heroStars {block-size:calc(var(--mobile-scene-height,100vh) + 22px)}
+  @supports (height:100lvh) {
+    .field {block-size:var(--mobile-scene-height,100lvh)}
+    .heroStars {block-size:calc(var(--mobile-scene-height,100lvh) + 22px)}
+  }
   .hero {
     grid-template-rows:minmax(0,1fr);
     padding-block-start:clamp(14px,2.5svh,27px);

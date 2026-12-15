@@ -2,13 +2,12 @@
 
 import Link from "next/link"
 import { usePathname, useRouter } from "next/navigation"
-import { createContext, useContext, useEffect, useLayoutEffect, useRef, useState, type ComponentProps, type ReactNode } from "react"
-import { createPortal } from "react-dom"
+import { createContext, useContext, useEffect, useLayoutEffect, useRef, type ComponentProps, type ReactNode } from "react"
 import styles from "./project-navigation.module.css"
 import { useLocale } from "./locale-provider"
 
 type Cover = { src: string; rect: DOMRect; radius: string; background: string; name: string }
-type Pending = { cover: Cover | null; path: string; timer: number; indicator: number }
+type Pending = { cover: Cover | null; path: string; timer: number }
 const Navigation = createContext<(href: string, link: HTMLAnchorElement) => void>(() => {})
 
 export function ProjectNavigation({ children }: { children: ReactNode }) {
@@ -17,7 +16,6 @@ export function ProjectNavigation({ children }: { children: ReactNode }) {
   const locale = useLocale()
   const pending = useRef<Pending | null>(null)
   const cleanup = useRef<(() => void) | null>(null)
-  const [loading, setLoading] = useState(false)
 
   const committedPath = useRef(pathname)
   const finishRouteMotion = useRef<(() => void) | null>(null)
@@ -149,9 +147,7 @@ export function ProjectNavigation({ children }: { children: ReactNode }) {
         const currentProject = pending.current
         if (currentProject) {
           window.clearTimeout(currentProject.timer)
-          window.clearTimeout(currentProject.indicator)
           pending.current = null
-          setLoading(false)
         }
         // A new navigation supersedes the still-pending Next router action.
         // Its late response cannot pull the visitor away after the timeout.
@@ -218,13 +214,12 @@ export function ProjectNavigation({ children }: { children: ReactNode }) {
     const reset = () => {
       if (pending.current) {
         window.clearTimeout(pending.current.timer)
-        window.clearTimeout(pending.current.indicator)
         pending.current = null
       }
       cleanup.current?.()
       cleanup.current = null
     }
-    const restore = () => { reset(); setLoading(false) }
+    const restore = reset
     window.addEventListener("popstate", restore)
     return () => { window.removeEventListener("popstate", restore); reset() }
   }, [])
@@ -234,17 +229,14 @@ export function ProjectNavigation({ children }: { children: ReactNode }) {
     if (!request || pathname !== request.path) return
     pending.current = null
     window.clearTimeout(request.timer)
-    window.clearTimeout(request.indicator)
     const source = request.cover
     const target = source && document.querySelector<HTMLElement>(`[data-project-media="${source.name}"]`)
     if (!source || !target || window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-      setLoading(false)
       return
     }
 
     const destination = target.getBoundingClientRect()
     if (!destination.width || !destination.height || !source.rect.width || !source.rect.height) {
-      setLoading(false)
       return
     }
 
@@ -285,7 +277,6 @@ export function ProjectNavigation({ children }: { children: ReactNode }) {
       completeDecodeWait?.()
       overlay.remove()
       target!.style.visibility = previousVisibility
-      setLoading(false)
     }
     cleanup.current = finish
     const frame = requestAnimationFrame(() => {
@@ -318,7 +309,6 @@ export function ProjectNavigation({ children }: { children: ReactNode }) {
     cleanup.current?.()
     if (pending.current) {
       window.clearTimeout(pending.current.timer)
-      window.clearTimeout(pending.current.indicator)
     }
     const media = link.parentElement?.querySelector<HTMLElement>("[data-project-media]")
     const image = media?.querySelector("img")
@@ -328,18 +318,14 @@ export function ProjectNavigation({ children }: { children: ReactNode }) {
       radius: getComputedStyle(media).borderRadius, background: getComputedStyle(media).backgroundColor,
       name: media.dataset.projectMedia!,
     } : null
-    const indicator = window.setTimeout(() => setLoading(true), 150)
-    const timer = window.setTimeout(() => { pending.current = null; setLoading(false) }, 15000)
-    pending.current = { cover, path, timer, indicator }
+    const timer = window.setTimeout(() => { pending.current = null }, 15000)
+    pending.current = { cover, path, timer }
     router.push(href)
   }
 
   return <Navigation.Provider value={navigate}>
     {children}
-    {loading && createPortal(<div className={styles.loading} role="status" aria-live="polite">
-      <span className={styles.progress} aria-hidden="true" />
-      <span className={styles.label}><span className={styles.spinner} aria-hidden="true" /> {locale === "fa" ? "در حال باز کردن پروژه…" : "Opening project…"}</span>
-    </div>, document.body)}
+
   </Navigation.Provider>
 }
 

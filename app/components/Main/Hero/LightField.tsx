@@ -179,7 +179,7 @@ export const LightField = memo(function LightField({ mix, seed }: { mix: number;
   }, [mix, seed])
 
   return (
-    <div ref={field} className={styles.field} aria-hidden="true" key={mix}>
+    <div ref={field} data-portfolio-light="" className={styles.field} aria-hidden="true" key={mix}>
       <div className={styles.west}>
         <Ribbon side="west" mix={mix} seed={seed} />
       </div>
