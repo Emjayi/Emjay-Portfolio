@@ -196,3 +196,9 @@
 @media (prefers-reduced-motion:reduce) {
   .classicTitle span,.classicVerbs span {animation:none!important}
 }
+
+@media(max-width:800px) {
+  .header nav, .header .contact {display:none}
+  .header[data-home-header] .language {display:none}
+  .header {grid-template-columns:minmax(0,1fr) auto}
+}

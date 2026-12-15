@@ -34,3 +34,25 @@
   }
 }
 @keyframes portfolio-rise {from{opacity:.52;transform:translateY(22px)}to{opacity:1;transform:none}}
+
+@media (max-width:800px) {
+  .portfolio .mobile-collab-grid {grid-template-columns:minmax(0,1fr);gap:14px}
+  .portfolio .mobile-collab-grid [data-mobile-stack-card] {width:90%;margin-inline:auto}
+  .portfolio .mobile-project-stack {isolation:isolate}
+  .portfolio .mobile-project-stack [data-mobile-stack-card] > div {background:#141416}
+}
+@media (max-width:800px) and (min-height:480px) and (prefers-reduced-motion:no-preference) {
+  .portfolio .mobile-project-stack [data-mobile-stack-item] {
+    position:sticky;
+    top:calc(clamp(10px,2.4svh,22px) + var(--mobile-stack-step,0px));
+  }
+  @supports(animation-timeline:view()) {
+    .portfolio .mobile-project-stack [data-mobile-stack-item] {view-timeline:--mobile-stack-arrive block}
+    .portfolio .mobile-project-stack [data-mobile-stack-card] {
+      animation:mobile-stack-rise linear both;
+      animation-timeline:--mobile-stack-arrive;
+      animation-range:entry 0% cover 38%;
+    }
+  }
+}
+@keyframes mobile-stack-rise {from{translate:0 24px}to{translate:0 0}}

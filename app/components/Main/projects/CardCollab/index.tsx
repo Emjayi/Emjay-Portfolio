@@ -1,17 +1,17 @@
 "use client";
 import Image from "next/image";
 import styles from "./style.module.scss";
-import { memo } from "react";
+import { memo, type CSSProperties } from "react";
 import Link from "next/link";
 import SpotlightCard from "../../../ui/carddd";
 
-const CardCollab = memo(({ title, src, link }: { title: string; src: string; link: string }) => {
+const CardCollab = memo(({ title, src, link, i }: { title: string; src: string; link: string; i: number }) => {
 	return (
-		<div className={styles.cardContainer}>
+		<div className={styles.cardContainer} data-mobile-stack-item="" style={{ "--mobile-stack-step": `${Math.min(i, 5) * 12}px` } as CSSProperties}>
 			<Link
 				href={link}
 				prefetch={false}
-				data-depth-card="" className={styles.card}
+				data-depth-card="" data-mobile-stack-card="" className={styles.card}
 
 			>
 				<SpotlightCard

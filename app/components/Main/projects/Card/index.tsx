@@ -25,9 +25,9 @@ const Card = memo(({ title, projectTitle, description, src, link, git_link, colo
 	}
 
 	return (
-		<div style={{ "--card-stack-step": `${Math.min(i, 6) * 17}px` } as React.CSSProperties} className={styles.cardContainer}>
+		<div style={{ "--card-stack-step": `${Math.min(i, 6) * 17}px`, "--mobile-stack-step": `${Math.min(i, 5) * 12}px` } as React.CSSProperties} data-mobile-stack-item="" className={styles.cardContainer}>
 			<div
-				className={styles.card}
+				className={styles.card} data-mobile-stack-card=""
 			>
 				<SpotlightCard className="custom-spotlight-card h-full" spotlightColor={color}>
 					<ProjectLink href={localPath(`/projects/${projectSlug(title)}`, locale)} className="absolute inset-0 z-10 rounded-3xl focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white"><span className="sr-only">{fa ? `دیدن جزئیات پروژهٔ ${projectTitle}` : `View ${projectTitle} project details`}</span></ProjectLink>

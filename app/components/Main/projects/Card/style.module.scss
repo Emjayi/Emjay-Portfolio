@@ -48,7 +48,7 @@
         p {
           font-size: 16px;
 
-          &::first-letter {
+          &:lang(en)::first-letter {
             font-size: 28px;
             font-family: 'Title';
           }
@@ -92,7 +92,7 @@
 }
 
 @media (max-width: 800px), (max-height: 650px), (prefers-reduced-motion: reduce) {
-  .cardContainer { position: relative; top: auto !important; }
+  .cardContainer { position: relative; top: auto; }
 }
 
 @media screen and (max-width: 800px) {
@@ -115,16 +115,7 @@
     }
   }
 }
-:global([dir="rtl"]) .cardContainer .description p::first-letter {
-  font: inherit;
-}
-
-.description p[lang="fa"] {
-  text-transform: none;
-  letter-spacing: normal;
-
-  &::first-letter { font: inherit; text-transform: none; }
-}
+.description p:lang(fa) {text-transform:none;letter-spacing:normal}
 
 /* Use the card’s own viewport progress: no scroll listeners or per-frame layout reads. */
 @supports (animation-timeline: view()) {

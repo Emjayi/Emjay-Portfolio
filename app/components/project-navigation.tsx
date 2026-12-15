@@ -19,37 +19,67 @@ export function ProjectNavigation({ children }: { children: ReactNode }) {
   const cleanup = useRef<(() => void) | null>(null)
   const [loading, setLoading] = useState(false)
 
-  // Animate the outgoing content without delaying routing, changing state,
-  // or touching the persistent star/ribbon scene.
+  // Give fast links a real exit window without setting React state.
   useLayoutEffect(() => {
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)")
     let exit: Animation | undefined
+    let routeTimer = 0
+    let replay: HTMLAnchorElement | undefined
+    let pendingLink: HTMLAnchorElement | undefined
     function cancelExit() {
+      window.clearTimeout(routeTimer)
+      pendingLink = undefined
       exit?.cancel()
       exit = undefined
     }
     function onLink(event: MouseEvent) {
       if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || reduced.matches) return
       const link = event.target instanceof Element ? event.target.closest<HTMLAnchorElement>("a[href]") : null
-      if (!link || link.hasAttribute("download") || (link.target && link.target !== "_self")) return
+      if (!link || link === replay || link.hasAttribute("download") || (link.target && link.target !== "_self")) return
       const to = new URL(link.href)
-      if (to.origin !== window.location.origin || to.pathname === window.location.pathname) return
-      const content = document.querySelector<HTMLElement>("main")
+      const from = window.location.pathname
+      if (to.origin !== window.location.origin || to.pathname === from || to.pathname.startsWith("/language/")) return
+      const main = document.querySelector<HTMLElement>("main")
+      const footer = document.getElementById("contacts")
+      const content = main && footer && main.getBoundingClientRect().bottom < innerHeight * .4 ? footer : main
       if (!content?.animate) return
+
+      event.preventDefault()
+      event.stopPropagation()
+      // A second click on the same link shouldn't restart the transition.
+      if (pendingLink === link) return
       cancelExit()
+      pendingLink = link
       exit = content.animate(
-        [{ opacity: 1 }, { opacity: .87, offset: .42 }, { opacity: 1 }],
-        { duration: 255, easing: "ease-out" },
+        [{ opacity: 1 }, { opacity: .76, offset: .30 }, { opacity: .76, offset: .53 }, { opacity: 1 }],
+        { duration: 320, easing: "cubic-bezier(.25,.65,.3,1)" },
       )
+      exit.id = "portfolio-route-exit"
+      routeTimer = window.setTimeout(() => {
+        pendingLink = undefined
+        if (!link.isConnected || window.location.pathname !== from) return
+        // Use the original link so Next.js navigation, scrolling and project
+        // cover transitions still run their usual handlers.
+        replay = link
+        try { link.click() } finally { replay = undefined }
+      }, 112)
+    }
+    function onPreference() {
+      const link = pendingLink
+      cancelExit()
+      // Complete an already requested click if reduced motion changes mid-fade.
+      if (link?.isConnected) link.click()
     }
     document.addEventListener("click", onLink, true)
+    window.addEventListener("popstate", cancelExit)
     window.addEventListener("pageshow", cancelExit)
-    reduced.addEventListener("change", cancelExit)
+    reduced.addEventListener("change", onPreference)
     return () => {
       cancelExit()
       document.removeEventListener("click", onLink, true)
+      window.removeEventListener("popstate", cancelExit)
       window.removeEventListener("pageshow", cancelExit)
-      reduced.removeEventListener("change", cancelExit)
+      reduced.removeEventListener("change", onPreference)
     }
   }, [pathname])
 

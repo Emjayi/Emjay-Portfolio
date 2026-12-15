@@ -11,7 +11,7 @@ import { projectSlug } from "@/lib/solo-projects"
 export default function Projects({ locale }: { locale: Locale }) {
   const fa = locale === "fa"
   return <>
-    <section id="projects">
+    <section id="projects" className="mobile-project-stack">
       <h2 className="text-4xl text-center my-4">{fa ? "پروژه‌های مستقل" : "Selected work"}</h2>
       <Link href={localPath("/projects", locale)} prefetch={false} className="mx-auto mb-24 mt-5 block w-fit rounded-full border border-zinc-500/40 px-5 py-3 text-sm">
         {fa ? "همهٔ مطالعه‌های موردی" : "Explore all case studies"}
@@ -25,12 +25,13 @@ export default function Projects({ locale }: { locale: Locale }) {
         description={fa ? projectCopyFa[project.title]?.description ?? project.description : project.description}
       />)}
     </section>
-    <section id="collaborations">
+    <section id="collaborations" className="mobile-project-stack">
       <h2 className="text-3xl text-center mb-10">{fa ? "همکاری‌ها و پروژه‌های آزمایشی" : "Collaborations & experiments"}</h2>
-      <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-5">
-        {other_projects.map(project => <CardCollab
+      <div className="mobile-collab-grid grid sm:grid-cols-2 lg:grid-cols-3 gap-5">
+        {other_projects.map((project, i) => <CardCollab
           key={project.title}
           {...project}
+          i={i}
           title={fa ? projectCopyFa[project.title]?.title ?? project.title : project.title}
           link={localPath(project.link.startsWith("/") ? project.link : `/projects/${projectSlug(project.title)}`, locale)}
         />)}
