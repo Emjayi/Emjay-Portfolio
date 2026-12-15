@@ -1,0 +1,43 @@
+name: Render slower Petros previews
+on:
+  push:
+    branches: [render-petros-slow-portrait]
+permissions:
+  contents: write
+jobs:
+  render:
+    if: github.actor != 'github-actions[bot]'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+      - name: Interpolate the original 3D captures at a slower pace
+        run: |
+          set -eu
+          cd public/video/projects
+          render() {
+            name="$1"
+            ffmpeg -hide_banner -loglevel error -nostdin -y -threads 2 -i "$name.mp4" -an -filter_threads 2 -vf 'setpts=2.14*PTS,tpad=stop_mode=clone:stop_duration=0.15,minterpolate=fps=30:mi_mode=mci:mc_mode=aobmc:me_mode=bidir:scd=fdiff' -c:v libx264 -pix_fmt yuv420p -preset medium -crf 24 -maxrate 260k -bufsize 380k -threads 2 -movflags +faststart "/tmp/$name.mp4"
+            ffmpeg -hide_banner -loglevel error -nostdin -y -threads 2 -i "/tmp/$name.mp4" -an -c:v libvpx-vp9 -pix_fmt yuv420p -b:v 195k -maxrate 235k -minrate 75k -bufsize 380k -crf 32 -deadline good -cpu-used 4 -row-mt 1 -threads 2 "/tmp/$name.webm"
+            for ext in mp4 webm; do
+              file="/tmp/$name.$ext"
+              ffmpeg -hide_banner -loglevel error -xerror -i "$file" -f null -
+              ffprobe -v error -show_entries stream=width,height,r_frame_rate:format=duration,size -of json "$file"
+              python3 -c 'import os,sys; assert os.path.getsize(sys.argv[1]) < 950000' "$file"
+              cp "$file" "$name.$ext"
+            done
+          }
+          render petros &
+          pid1=$!
+          render petros-mobile &
+          pid2=$!
+          wait "$pid1"
+          wait "$pid2"
+      - name: Save the four verified media outputs on the render branch
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add public/video/projects/petros.mp4 public/video/projects/petros.webm public/video/projects/petros-mobile.mp4 public/video/projects/petros-mobile.webm
+          git commit -m 'Retime Petros desktop and portrait captures to about 22 seconds'
+          git push origin HEAD:render-petros-slow-portrait
+          printf 'PETROS_RENDER_COMMIT %s\n' "$(git rev-parse HEAD)"
