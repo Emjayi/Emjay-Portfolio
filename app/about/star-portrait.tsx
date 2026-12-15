@@ -67,6 +67,7 @@ export function AboutStarPortrait({ src, alt }: { src: string; alt: string }) {
     let failed = false
     let frame = 0
     let amplitudeVelocity = 0
+    let desktopHoverBlend = 0
     let driftX = 0
     let driftY = 0
     let scale = 1
@@ -80,7 +81,7 @@ export function AboutStarPortrait({ src, alt }: { src: string; alt: string }) {
       frame = 0
       at.alpha = target.alpha = 0
       lastIdleDraw = 0
-      amplitudeVelocity = driftX = driftY = 0
+      amplitudeVelocity = driftX = driftY = desktopHoverBlend = 0
       painted = false
       oldPatch = null
       delete wrapper!.dataset.portraitActive
@@ -121,7 +122,7 @@ export function AboutStarPortrait({ src, alt }: { src: string; alt: string }) {
       lastIdleDraw = now
       idleClock += elapsed
       if (!leg) {
-        const start = mobileReveal.matches ? { toX: extent * .57, toY: extent * .40 } : nextLeg()
+        const start = { toX: extent * .57, toY: extent * .40 }
         leg = nextLeg(at.alpha ? at.x : start.toX, at.alpha ? at.y : start.toY)
       }
       leg.elapsed += elapsed
@@ -156,9 +157,18 @@ export function AboutStarPortrait({ src, alt }: { src: string; alt: string }) {
       const stretch = Math.max(-.12, Math.min(1.13, at.alpha))
 
       // Repaint only the changed patch, then lift real stars out of the base.
-      const automaticReveal = !hovered && mobileReveal.matches
-      const radius = automaticReveal ? Math.min(270, Math.max(202, 154 / scale)) : Math.min(238, Math.max(166, 130 / scale))
-      const pad = radius + 82
+      const mobile = mobileReveal.matches
+      const automaticMobile = !hovered && mobile
+      desktopHoverBlend += ((hovered ? 1 : 0) - desktopHoverBlend) * .17
+      const radius = automaticMobile ? Math.min(270, Math.max(202, 154 / scale)) : Math.min(238, Math.max(166, 130 / scale))
+      const lens = radius * .73
+      // Widen only the feathered window on desktop. The star displacement
+      // itself stays localized, and the window narrows smoothly on hover.
+      const desktopIdleRadius = Math.min(315, Math.max(228, 155 / scale))
+      const revealRadius = mobile
+        ? lens * (automaticMobile ? 1.13 : 1.04)
+        : desktopIdleRadius + (lens * 1.04 - desktopIdleRadius) * desktopHoverBlend
+      const pad = Math.max(radius + 82, revealRadius + 2)
       const patch = {
         left: Math.max(0, Math.floor(at.x - pad)), top: Math.max(0, Math.floor(at.y - pad)),
         right: Math.min(extent, Math.ceil(at.x + pad)), bottom: Math.min(extent, Math.ceil(at.y + pad)),
@@ -184,7 +194,6 @@ export function AboutStarPortrait({ src, alt }: { src: string; alt: string }) {
       const flying: Flying[] = []
       const fragments: Fragment[] = []
       const cell = 18
-      const lens = radius * .73
       const lensStrain = Math.hypot(driftX, driftY)
       const pxRatio = canvas!.width / extent
       const cutoutGroups: Star[][] = [[], [], [], [], [], []]
@@ -226,9 +235,12 @@ export function AboutStarPortrait({ src, alt }: { src: string; alt: string }) {
         }
       }
       ctx!.globalCompositeOperation = "destination-out"
-      if ((hovered || automaticReveal) && cyberReady && response > .012) {
-        const revealRadius = lens * (automaticReveal ? 1.13 : 1.04)
-        const reveal = automaticReveal ? Math.min(.74, response * 1.68) : response
+      if (cyberReady && response > .012) {
+        const idleReveal = !hovered || !mobile
+        const idleBoost = mobile ? 1 : 1 - desktopHoverBlend
+        const reveal = idleReveal
+          ? Math.min(mobile ? .74 : 1, response * (1 + idleBoost * (mobile ? .68 : .72)))
+          : response
         const feather = ctx!.createRadialGradient(at.x, at.y, 0, at.x, at.y, revealRadius)
         feather.addColorStop(0, "rgba(0,0,0,.97)")
         feather.addColorStop(.33, "rgba(0,0,0,.87)")
@@ -240,7 +252,7 @@ export function AboutStarPortrait({ src, alt }: { src: string; alt: string }) {
         cyber!.style.setProperty("--cyber-x", `${at.x / extent * 100}%`)
         cyber!.style.setProperty("--cyber-y", `${at.y / extent * 100}%`)
         cyber!.style.setProperty("--cyber-radius", `${revealRadius * scale}px`)
-        cyber!.style.setProperty("--cyber-strength", String(automaticReveal ? Math.min(.82, reveal * 1.17) : reveal))
+        cyber!.style.setProperty("--cyber-strength", String(Math.min(1, reveal * (1 + (idleReveal ? idleBoost * .17 : 0)))))
         wrapper!.dataset.portraitReveal = "true"
       } else {
         delete wrapper!.dataset.portraitReveal
@@ -285,7 +297,7 @@ export function AboutStarPortrait({ src, alt }: { src: string; alt: string }) {
       wrapper!.dataset.portraitActive = "true"
       const mode = hovered ? "hover" : "idle"
       if (wrapper!.dataset.portraitMotion !== mode) wrapper!.dataset.portraitMotion = mode
-      if (!hovered || !target.alpha || Math.abs(at.x - target.x) + Math.abs(at.y - target.y) > .32 ||
+      if (!hovered || (!mobile && desktopHoverBlend < .992) || !target.alpha || Math.abs(at.x - target.x) + Math.abs(at.y - target.y) > .32 ||
         Math.abs(at.alpha - target.alpha) > .009 || Math.abs(amplitudeVelocity) > .007 ||
         Math.abs(driftX) + Math.abs(driftY) > .22) wake()
     }
@@ -366,7 +378,7 @@ export function AboutStarPortrait({ src, alt }: { src: string; alt: string }) {
         return
       }
       if (fit()) {
-        if (mobileReveal.matches) loadCyber()
+        loadCyber()
         loadField()
       }
     }
@@ -411,7 +423,7 @@ export function AboutStarPortrait({ src, alt }: { src: string; alt: string }) {
   return <div className={styles.portraitArt} ref={art} onPointerEnter={track} onPointerMove={track} onPointerLeave={() => control.current.leave()}>
     <Image className={styles.portraitBase} ref={source} src={src} alt={alt} width={extent} height={extent}
       sizes="(max-width: 760px) 94vw, (max-width: 1152px) 55vw, 672px" quality={86} priority />
-    {/* Decorative; loaded on desktop hover or for a visible mobile portrait. */}
+    {/* Decorative; loaded only for a visible, animated portrait. */}
     {/* eslint-disable-next-line @next/next/no-img-element */}
     <img className={styles.portraitUnderlay} ref={underlay} data-cyber-layer
       alt="" aria-hidden="true" width={extent} height={extent} draggable={false} />
