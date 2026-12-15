@@ -48,11 +48,7 @@
 .stage[data-slug=takfazkala] {--tone:#963334}
 .stage[data-slug=guard-home],.stage[data-slug=pooladsazeh] {--tone:#17548d}
 .stage[data-slug=alirezas-portfolio],.stage[data-slug=morph-architects] {--tone:#51525c}
-.stage[data-slug=sol-studio] {
-  --tone:#272532;
-  background:repeating-radial-gradient(ellipse at 25% 145%,#ffffff10 0 1px, transparent 2px 12px),linear-gradient(125deg,#101018,var(--tone));
-  place-items:center;
-}
+.stage[data-slug=sol-studio] {--tone:#924b28}
 .private {gap:10px;font-size:.95rem;color:var(--dim)}
 .preview {
   position:relative;
@@ -128,4 +124,3 @@
 }
 @keyframes card-in {from {transform:translateY(12px);opacity:.6}}
 
-.copy .motionBadge {display:inline-flex;align-items:center;gap:5px;margin-inline-start:9px;padding:1px 7px;border:1px solid #ffffff30;border-radius:99px;color:#e8e5ef;white-space:nowrap;font-size:.68rem}

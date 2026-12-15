@@ -147,7 +147,7 @@ export const projects = [
 		body: "My personal portfolio showcasing my skills and projects...",
 		src: "emjay.png",
 		link: "https://www.emjayi.ir/",
-		git_link: "https://github.com/Emjayi/Emjay-Portfolio",
+		git_link: null,
 		color: "#604f22ff"
 	},
 	{
@@ -269,7 +269,7 @@ export const other_projects = [
 		src: "other/player.png",
 		images: [],
 		link: "/projects/music-player",
-		git_link: "https://github.com/Emjayi/Emjay-Portfolio/blob/main/app/projects/(projects)/music-player/music-player.tsx"
+		git_link: null
 	},
 	{
 		title: "Todo List",
@@ -282,7 +282,7 @@ export const other_projects = [
 		body: "A comprehensive todo list application for personal and professional use...",
 		src: "other/todo.png",
 		link: "/projects/todo-list",
-		git_link: "https://github.com/Emjayi/Emjay-Portfolio/blob/main/app/projects/(projects)/todo-list/page.tsx"
+		git_link: null
 	},
 	{
 		title: "Color Palette Generator",
@@ -295,7 +295,7 @@ export const other_projects = [
 		body: "Create beautiful color palettes with our interactive generator...",
 		src: "other/color.png",
 		link: "/projects/color-palette",
-		git_link: "https://github.com/Emjayi/Emjay-Portfolio/blob/main/app/projects/(projects)/color-palette/page.tsx"
+		git_link: null
 	},
 	{
 		title: "Habit Tracker",
@@ -308,7 +308,7 @@ export const other_projects = [
 		body: "Track your habits and build positive routines with our habit tracker...",
 		src: "other/habit.png",
 		link: "/projects/habit-tracker",
-		git_link: "https://github.com/Emjayi/Emjay-Portfolio/tree/main/app/projects/(projects)/habit-tracker"
+		git_link: null
 	},
 	{
 		title: "Crypto Price Tracker",
@@ -321,7 +321,7 @@ export const other_projects = [
 		body: "Stay updated with real-time cryptocurrency prices and market trends...",
 		src: "other/crypto.png",
 		link: "/projects/crypto-tracker",
-		git_link: "https://github.com/Emjayi/Emjay-Portfolio/tree/main/app/projects/(projects)/crypto-tracker"
+		git_link: null
 	},
 	{
 		title: "Weather App",
@@ -334,7 +334,7 @@ export const other_projects = [
 		body: "Get accurate weather information for any location worldwide...",
 		src: "other/weather.png",
 		link: "/projects/weather",
-		git_link: "https://github.com/Emjayi/Emjay-Portfolio/tree/main/app/projects/(projects)/weather"
+		git_link: null
 	}
 ];
 
@@ -351,7 +351,7 @@ export const tools = [
 		body: "A comprehensive calculator for all your mathematical needs...",
 		name: "Calculator",
 		href: "tools/calculator",
-		git_link: "https://github.com/Emjayi/Emjay-Portfolio/blob/main/app/tools/calculator/page.tsx"
+		git_link: null
 	},
 	{
 		title: "Password Generator",
@@ -364,7 +364,7 @@ export const tools = [
 		body: "Generate strong, secure passwords for your accounts...",
 		name: "Password Generator",
 		href: "tools/pass-gen",
-		git_link: "https://github.com/Emjayi/Emjay-Portfolio/blob/main/app/tools/pass-gen/page.tsx"
+		git_link: null
 	},
 	{
 		title: "Countdown Timer",
@@ -377,7 +377,7 @@ export const tools = [
 		body: "Set custom countdown timers for any occasion...",
 		name: "Countdown Timer",
 		href: "tools/countdown",
-		git_link: "https://github.com/Emjayi/Emjay-Portfolio/blob/main/app/tools/countdown/page.tsx"
+		git_link: null
 	},
 	{
 		title: "Image Compressor",
@@ -390,7 +390,7 @@ export const tools = [
 		body: "Compress your images without losing quality...",
 		name: "Image Compressor",
 		href: "tools/img-compressor",
-		git_link: "https://github.com/Emjayi/Emjay-Portfolio/blob/main/app/tools/img-compressor/page.tsx"
+		git_link: null
 	},
 	{
 		title: "String Splitter",
@@ -403,7 +403,7 @@ export const tools = [
 		body: "Split and process text strings efficiently...",
 		name: "String splitter",
 		href: "tools/string-splitter",
-		git_link: "https://github.com/Emjayi/Emjay-Portfolio/blob/main/app/tools/string-splitter/page.tsx"
+		git_link: null
 	},
 	{
 		title: "Random Quote Generator",
@@ -416,7 +416,7 @@ export const tools = [
 		body: "Discover inspiring quotes from famous authors and thinkers...",
 		name: "Random Quote Generator",
 		href: "tools/quote-gen",
-		git_link: "https://github.com/Emjayi/Emjay-Portfolio/blob/main/app/tools/quote-gen/page.tsx"
+		git_link: null
 	},
 	{
 		title: "Currency Converter",
@@ -429,7 +429,7 @@ export const tools = [
 		body: "Convert between different currencies with real-time rates...",
 		name: "Currency Converter",
 		href: "tools/cur-converter",
-		git_link: "https://github.com/Emjayi/Emjay-Portfolio/blob/main/app/tools/cur-converter/page.tsx"
+		git_link: null
 	},
 	{
 		title: "Expense Tracker",
@@ -442,7 +442,7 @@ export const tools = [
 		body: "Track your expenses and manage your budget effectively...",
 		name: "Expense Tracker",
 		href: "tools/exp-tracker",
-		git_link: "https://github.com/Emjayi/Emjay-Portfolio/blob/main/app/tools/exp-tracker/page.tsx"
+		git_link: null
 	},
 	{
 		title: "Markdown Previewer",
@@ -455,7 +455,7 @@ export const tools = [
 		body: "Write and preview markdown content in real-time...",
 		name: "Markdown Previewer",
 		href: "tools/markdown-previewer",
-		git_link: "https://github.com/Emjayi/Emjay-Portfolio/blob/main/app/tools/markdown-previewer/page.tsx"
+		git_link: null
 	},
 	{
 		title: "Pomodoro Timer",
@@ -468,7 +468,7 @@ export const tools = [
 		body: "Boost your productivity with the Pomodoro Technique...",
 		name: "Pomodoro Timer",
 		href: "tools/pomodoro",
-		git_link: "https://github.com/Emjayi/Emjay-Portfolio/blob/main/app/tools/pomodoro/page.tsx"
+		git_link: null
 	},
 	{
 		title: "Color Picker",
@@ -481,7 +481,7 @@ export const tools = [
 		body: "Pick and convert colors in multiple formats...",
 		name: "Color Picker",
 		href: "tools/color-picker",
-		git_link: "https://github.com/Emjayi/Emjay-Portfolio/blob/main/app/tools/color-picker/page.tsx"
+		git_link: null
 	},
 	{
 		title: "JSON Formatter",
@@ -494,7 +494,7 @@ export const tools = [
 		body: "Format and validate your JSON data with ease...",
 		name: "JSON Formatter",
 		href: "tools/json-formatter",
-		git_link: "https://github.com/Emjayi/Emjay-Portfolio/blob/main/app/tools/json-formatter/page.tsx"
+		git_link: null
 	},
 	{
 		title: "QR Code Generator",
@@ -507,7 +507,7 @@ export const tools = [
 		body: "Generate QR codes for any content or URL...",
 		name: "QR Code Generator",
 		href: "tools/qr-code-gen",
-		git_link: "https://github.com/Emjayi/Emjay-Portfolio/blob/main/app/tools/qr-code-gen/page.tsx"
+		git_link: null
 	},
 	{
 		title: "Lorem Ipsum Generator",
@@ -520,7 +520,7 @@ export const tools = [
 		body: "Generate placeholder text for your design projects...",
 		name: "Lorem Ipsum Generator",
 		href: "tools/lorem-ipsum-gen",
-		git_link: "https://github.com/Emjayi/Emjay-Portfolio/blob/main/app/tools/lorem-ipsum-gen/page.tsx"
+		git_link: null
 	},
 	{
 		title: "Regular Expression Tester",
@@ -533,7 +533,7 @@ export const tools = [
 		body: "Test and debug your regular expressions with real-time feedback...",
 		name: "Regular Expression Tester",
 		href: "tools/regex-tester",
-		git_link: "https://github.com/Emjayi/Emjay-Portfolio/blob/main/app/tools/regex-tester/page.tsx"
+		git_link: null
 	},
 	{
 		title: "CSS Gradient Generator",
@@ -546,7 +546,7 @@ export const tools = [
 		body: "Create beautiful CSS gradients with our interactive generator...",
 		name: "CSS Gradient Generator",
 		href: "tools/css-gradient-gen",
-		git_link: "https://github.com/Emjayi/Emjay-Portfolio/blob/main/app/tools/css-gradient-gen/page.tsx"
+		git_link: null
 	}
 ];
 

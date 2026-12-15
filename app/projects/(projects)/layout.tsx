@@ -36,7 +36,7 @@ export default function Layout({ children }: { children: ReactNode }) {
         </Link>
         <section className={styles.intro} aria-labelledby="experiment-title">
           <div className={styles.kicker}><span />{fa ? "آزمایشگاه تعاملی" : "INTERACTIVE LAB"}</div>
-          <h1 data-page-title id="experiment-title">{title ?? (fa ? "آزمایش‌ها" : "Experiments")}</h1>
+          <h1 key={path} data-page-title id="experiment-title">{title ?? (fa ? "آزمایش‌ها" : "Experiments")}</h1>
           <div className={styles.actions}>
             <SectionLink href="#experiment-preview"><ArrowDown size={16} aria-hidden="true" />{fa ? "امتحان کنید" : "Try it"}</SectionLink>
             {source && <a href={source} target="_blank" rel="noopener noreferrer">
