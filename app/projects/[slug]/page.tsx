@@ -20,10 +20,9 @@ import { PortfolioPage } from "@/app/components/Main/Hero"
 import { CaseStudyGallery } from "./project-gallery"
 import { ProjectMotionPreview, ProjectMotionPoster } from "@/app/components/project-motion-preview"
 import { CaseStudyHeroMotion } from "./project-motion"
-import { projectDateLabel } from "./project-date"
 import type { CSSProperties } from "react"
 import styles from "./project.module.css"
-import { ProjectStackMark } from "./project-stack-mark"
+import { hasProjectStackBrand, ProjectStackMark } from "./project-stack-mark"
 
 const journalByProject: Record<string, string> = {
   "torghabe-bazar": "torghabe-bazar-mobile-cart-design",
@@ -76,7 +75,7 @@ export default function ProjectPage({ params }: Props) {
   const study = (fa ? caseStudiesFa : caseStudies)[project.slug]
   const detail = caseDetails[project.slug]?.[locale]
   const relatedPost = journalByProject[project.slug] ? getPostBySlug(journalByProject[project.slug], locale) : null
-  const recordedDate = projectDateLabel(project.date, locale)
+  const techLogos = (study?.stack ?? project.tags.split(",").map(tag => tag.trim())).filter(hasProjectStackBrand)
   const title = projectName(project.slug, project.title, fa)
   const category = projectCategory(project.category, fa)
   const hideExternalLinks = project.slug === "sol-studio"
@@ -94,7 +93,7 @@ export default function ProjectPage({ params }: Props) {
     ...(study?.highlights.length ? [{ id: "decisions", name: t("Design decisions", "تصمیم‌های طراحی") }] : []),
     ...(detail ? [{ id: "implementation", name: t("Process", "مسیر پروژه") }] : []),
     ...(shots.length ? [{ id: "gallery-title", name: t("Gallery", "گالری") }] : []),
-    { id: "technology", name: t("Technology", "فناوری") },
+    ...(techLogos.length ? [{ id: "technology", name: t("Technology", "فناوری") }] : []),
   ]
   const schema = [
     {
@@ -227,11 +226,15 @@ export default function ProjectPage({ params }: Props) {
                   <dt>{t("Project type", "نوع پروژه")}</dt>
                   <dd>{study?.status ?? t("Web project", "پروژهٔ وب")}</dd>
                 </div>
-                {recordedDate && (
-                  <div>
-                    <dt>{t("Portfolio date", "تاریخ ثبت")}</dt>
+                {techLogos.length > 0 && (
+                  <div id="technology" className={styles.techFacts}>
+                    <dt>{t("Tech stack", "فناوری‌ها")}</dt>
                     <dd>
-                      <time dateTime={project.date}>{recordedDate}</time>
+                      <ul className={styles.techLogos} aria-label={t("Tech stack", "فناوری‌ها")}>
+                        {techLogos.map(tag => (
+                          <li key={tag} title={tag}><ProjectStackMark tag={tag} /><span className="sr-only">{tag}</span></li>
+                        ))}
+                      </ul>
                     </dd>
                   </div>
                 )}
@@ -313,22 +316,11 @@ export default function ProjectPage({ params }: Props) {
             </section>
           )}
           {shots.length > 0 && (
-            <section className={styles.section} aria-labelledby="gallery-title">
+            <section className={`${styles.section} ${styles.gallerySection}`} aria-labelledby="gallery-title">
               <h2 id="gallery-title">{t("Inside the project", "از نزدیک")}</h2>
               <CaseStudyGallery shots={shots} fa={fa} />
             </section>
           )}
-          <section className={styles.section} id="technology">
-            <h2>{t("Technology & focus", "فناوری و حوزهٔ کار")}</h2>
-            <ul className={styles.stack}>
-              {(study?.stack ?? project.tags.split(",").map((tag) => tag.trim())).map((tag) => (
-                <li key={tag}>
-                  <ProjectStackMark tag={tag} />
-                  <bdi>{tag}</bdi>
-                </li>
-              ))}
-            </ul>
-          </section>
           {relatedPost && (
             <aside className={styles.journalLink} aria-label={t("Related article", "مقالهٔ مرتبط")}>
               <p>{t("Related article", "مقالهٔ مرتبط")}</p>

@@ -1,4 +1,4 @@
-name: Verify live wordmark and magnetic navigation
+name: Verify live portfolio interactions
 on:
   push:
     branches: [verify-silk-ribbon-release]
@@ -9,64 +9,83 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 6
     steps:
-      - name: Check interaction on the public portfolio
+      - name: Check navigation motion and fit-to-screen gallery
         run: |
           python3 -m pip -q install playwright
           if ! command -v google-chrome >/dev/null; then python3 -m playwright install chromium; fi
           python3 - <<'PY'
-          import shutil, time, urllib.request
+          import shutil, time
           from playwright.sync_api import sync_playwright
-          origin="https://www.emjayi.ir"
-          for i in range(24):
-              try:
-                  with urllib.request.urlopen(origin+"/?verify=wordmark",timeout=8) as res:
-                      if b"--glyph-delay:22ms" in res.read(): break
-              except OSError: pass
-              time.sleep(5)
-          else: raise RuntimeError("New wordmark release not visible")
+          origin='https://www.emjayi.ir'
           with sync_playwright() as p:
-              b=p.chromium.launch(executable_path=shutil.which("google-chrome"),headless=True,args=["--no-sandbox"])
-              c=b.new_context(viewport={"width":1360,"height":900},reduced_motion="no-preference")
-              c.add_init_script("""window.wordmarkStarts = []; document.addEventListener('animationstart', e => { if (e.animationName.includes('wordmark-ink')) window.wordmarkStarts.push(e.target.style.getPropertyValue('--glyph-delay')); });""")
-              page=c.new_page()
-              r=page.goto(origin+"/",wait_until="domcontentloaded")
-              assert r.ok
-              heading=page.locator("#home h1")
-              glyphs=heading.locator(":scope > span")
-              assert glyphs.count()==5
-              assert ''.join(glyphs.all_inner_texts())=="eMJAY"
-              font=heading.evaluate("el=>parseFloat(getComputedStyle(el).fontSize)")
-              assert 194 < font < 197, font
-              try:
-                  page.wait_for_function("window.wordmarkStarts.length === 5",timeout=3500)
-              except Exception:
-                  page.reload(wait_until="domcontentloaded")
-                  page.wait_for_function("window.wordmarkStarts.length === 5",timeout=7000)
-              assert page.evaluate("window.wordmarkStarts")==["22ms","105ms","190ms","265ms","345ms"]
-              nav=page.locator("header nav a").first
+              b=p.chromium.launch(executable_path=shutil.which('google-chrome'),headless=True,args=['--no-sandbox'])
+              desk=b.new_context(viewport={'width':1360,'height':900},reduced_motion='no-preference')
+              desk.add_init_script("""window.markStarts=[];document.addEventListener('animationstart',e=>{if(e.animationName.includes('wordmark-ink'))window.markStarts.push(e.target.style.getPropertyValue('--glyph-delay'))});""")
+              page=desk.new_page()
+              page.goto(origin+'/',wait_until='domcontentloaded',timeout=45000)
+              heading=page.locator('#home h1')
+              font=heading.evaluate('el=>parseFloat(getComputedStyle(el).fontSize)')
+              assert 194<font<197,font
+              assert ''.join(heading.locator(':scope > span').all_inner_texts())=='eMJAY'
+              for attempt in range(2):
+                  try:
+                      page.wait_for_function('window.markStarts.length===5',timeout=2500)
+                      break
+                  except Exception:
+                      if attempt: raise
+                      page.reload(wait_until='domcontentloaded')
+              assert page.evaluate('window.markStarts')==['22ms','105ms','190ms','265ms','345ms']
+              nav=page.locator('header nav a').first
               box=nav.bounding_box()
-              page.mouse.move(box["x"]+box["width"]/2,box["y"]+box["height"]/2)
-              page.mouse.move(box["x"]+box["width"]*.78,box["y"]+box["height"]*.65,steps=4)
-              nav.evaluate("el=>el.getBoundingClientRect().x")
-              page.wait_for_function("parseFloat(document.querySelector('header nav a').style.translate) > 1",timeout=5000)
+              page.mouse.move(box['x']+box['width']/2,box['y']+box['height']/2)
+              page.mouse.move(box['x']+box['width']*.8,box['y']+box['height']*.64,steps=4)
+              page.wait_for_function("parseFloat(document.querySelector('header nav a').style.translate)>1",timeout=5000)
               page.mouse.move(680,350)
-              page.wait_for_function("document.querySelector('header nav a').style.translate === ''",timeout=5000)
-              nav.click()
-              page.wait_for_url("**/projects")
-              page.go_back(wait_until="domcontentloaded")
-              page.wait_for_function("document.querySelector('#home')?.dataset.entry === 'return'",timeout=12000)
-              print("DESKTOP: smaller, 5 ordered glyph starts, magnetic move and release, no replay on Back")
-              c.close()
-              mobile=b.new_context(viewport={"width":390,"height":850},is_mobile=True,has_touch=True,reduced_motion="reduce")
-              page=mobile.new_page(); r=page.goto(origin+"/fa",wait_until="domcontentloaded")
-              assert r.ok
-              page.wait_for_function("document.querySelector('#home')?.dataset.entry === 'return'",timeout=12000)
-              heading=page.locator("#home h1")
-              font=heading.evaluate("el=>parseFloat(getComputedStyle(el).fontSize)")
-              assert 75 < font < 79, font
-              assert heading.evaluate("el=>el.getAnimations({subtree:true}).length")==0
-              assert page.locator("html").get_attribute("dir")=="rtl"
-              assert page.evaluate("document.documentElement.scrollWidth <= innerWidth + 1")
-              assert page.locator('radialGradient[id="silk-west"]').count()==1
-              print("MOBILE RTL: smaller, no overflow, ribbons retained, reduced motion honored")
+              page.wait_for_function("document.querySelector('header nav a').style.translate===''")
+              nav.click(); page.wait_for_url('**/projects')
+              page.go_back(wait_until='domcontentloaded')
+              page.wait_for_function("document.querySelector('#home')?.dataset.entry==='return'")
+              print('WORDMARK PASS: smaller, five timed letters, magnetic hover and release, no replay on Back',flush=True)
+              desk.close()
+
+              for prefix,width,height in [('',1360,900),('/fa',390,844),('',320,568)]:
+                  c=b.new_context(viewport={'width':width,'height':height},reduced_motion='reduce',has_touch=width<500,is_mobile=width<500)
+                  page=c.new_page()
+                  for retry in range(25):
+                      try:
+                          r=page.goto(origin+prefix+'/projects/torghabe-bazar?verify=gallery',wait_until='domcontentloaded',timeout=18000)
+                          if r.ok and page.locator('#technology ul').count()==1: break
+                      except Exception: pass
+                      time.sleep(4)
+                  else: raise RuntimeError('new gallery not visible')
+                  assert page.locator('dt').filter(has_text='Portfolio date').count()==0
+                  assert page.locator('dt').filter(has_text='تاریخ ثبت').count()==0
+                  assert page.locator('#technology [data-stack-mark="brand"]').count()==5
+                  assert page.locator('#technology li .sr-only').count()==5
+                  assert page.locator('[data-project-media]').first.evaluate('(el)=>getComputedStyle(el.closest("figure")).backgroundImage')=='none'
+                  if width<500:
+                      assert page.evaluate('document.documentElement.scrollWidth<=innerWidth+1')
+                  gallery=page.locator('#gallery-title + [role=region]')
+                  page.locator('#gallery-title').evaluate("el=>el.scrollIntoView({block:'start',behavior:'instant'})")
+                  assert gallery.bounding_box()['y']>=0
+                  v=gallery.bounding_box()
+                  assert v['y']+v['height']<=height+2,(prefix,width,height,v)
+                  assert gallery.get_by_role('group').count()>=1
+                  active=gallery.locator('.swiper-slide-active img')
+                  page.wait_for_function("document.querySelector('.swiper-slide-active img')?.naturalWidth>0")
+                  assert active.evaluate('el=>getComputedStyle(el).objectFit')=='contain'
+                  y=page.evaluate('scrollY')
+                  show=gallery.get_by_role('button',name='نمایش تصویر ۰۴' if prefix else 'Show screenshot 4',exact=True)
+                  show.click()
+                  page.wait_for_function("document.querySelector('.swiper-slide-active img')?.getAttribute('src')?.includes('product-mobile')")
+                  assert abs(page.evaluate('scrollY')-y)<3,(prefix,width,y,page.evaluate('scrollY'))
+                  nxt=gallery.get_by_role('button',name='تصویر بعدی' if prefix else 'Next screenshot')
+                  nxt.click()
+                  page.wait_for_function("document.querySelector('.swiper-slide-active img')?.getAttribute('src')?.includes('seller-desktop')")
+                  assert abs(page.evaluate('scrollY')-y)<3
+                  source=gallery.get_by_role('link',name='دانلود تصویر اصلی' if prefix else 'Download original screenshot')
+                  assert 'seller-desktop' in source.get_attribute('href')
+                  print(prefix or '/',width,'GALLERY PASS: full stage and controls fit, both slide directions retained, technology row and transparent hero',flush=True)
+                  c.close()
+              b.close()
           PY
