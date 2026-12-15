@@ -52,6 +52,7 @@ export function AboutStarPortrait({ src, alt }: { src: string; alt: string }) {
     if (!restCtx) return
     const motion = window.matchMedia("(prefers-reduced-motion: no-preference)")
     const pointer = window.matchMedia(pointerPreference)
+    const mobileReveal = window.matchMedia("(max-width: 760px)")
     let visible = typeof IntersectionObserver === "undefined"
     let hovered = false
     let leg: IdleLeg | null = null
@@ -120,7 +121,7 @@ export function AboutStarPortrait({ src, alt }: { src: string; alt: string }) {
       lastIdleDraw = now
       idleClock += elapsed
       if (!leg) {
-        const start = nextLeg()
+        const start = mobileReveal.matches ? { toX: extent * .57, toY: extent * .40 } : nextLeg()
         leg = nextLeg(at.alpha ? at.x : start.toX, at.alpha ? at.y : start.toY)
       }
       leg.elapsed += elapsed
@@ -155,7 +156,8 @@ export function AboutStarPortrait({ src, alt }: { src: string; alt: string }) {
       const stretch = Math.max(-.12, Math.min(1.13, at.alpha))
 
       // Repaint only the changed patch, then lift real stars out of the base.
-      const radius = Math.min(238, Math.max(166, 130 / scale))
+      const automaticReveal = !hovered && mobileReveal.matches
+      const radius = automaticReveal ? Math.min(270, Math.max(202, 154 / scale)) : Math.min(238, Math.max(166, 130 / scale))
       const pad = radius + 82
       const patch = {
         left: Math.max(0, Math.floor(at.x - pad)), top: Math.max(0, Math.floor(at.y - pad)),
@@ -224,20 +226,21 @@ export function AboutStarPortrait({ src, alt }: { src: string; alt: string }) {
         }
       }
       ctx!.globalCompositeOperation = "destination-out"
-      if (hovered && cyberReady && response > .012) {
-        const revealRadius = lens * 1.04
+      if ((hovered || automaticReveal) && cyberReady && response > .012) {
+        const revealRadius = lens * (automaticReveal ? 1.13 : 1.04)
+        const reveal = automaticReveal ? Math.min(.74, response * 1.68) : response
         const feather = ctx!.createRadialGradient(at.x, at.y, 0, at.x, at.y, revealRadius)
         feather.addColorStop(0, "rgba(0,0,0,.97)")
         feather.addColorStop(.33, "rgba(0,0,0,.87)")
         feather.addColorStop(.70, "rgba(0,0,0,.25)")
         feather.addColorStop(1, "rgba(0,0,0,0)")
         ctx!.fillStyle = feather
-        ctx!.globalAlpha = response
+        ctx!.globalAlpha = reveal
         ctx!.fillRect(at.x-revealRadius, at.y-revealRadius, revealRadius*2, revealRadius*2)
         cyber!.style.setProperty("--cyber-x", `${at.x / extent * 100}%`)
         cyber!.style.setProperty("--cyber-y", `${at.y / extent * 100}%`)
         cyber!.style.setProperty("--cyber-radius", `${revealRadius * scale}px`)
-        cyber!.style.setProperty("--cyber-strength", String(response))
+        cyber!.style.setProperty("--cyber-strength", String(automaticReveal ? Math.min(.82, reveal * 1.17) : reveal))
         wrapper!.dataset.portraitReveal = "true"
       } else {
         delete wrapper!.dataset.portraitReveal
@@ -327,18 +330,20 @@ export function AboutStarPortrait({ src, alt }: { src: string; alt: string }) {
       hovered = true
       if (!at.alpha) { at.x = x; at.y = y }
       target.x = x; target.y = y; target.alpha = 1
-      if (!cyberRequested) {
-        cyberRequested = true
-        cyber!.src = cyberPortrait
-        cyber!.decode()
-          .then(() => {
-            if (controller.signal.aborted) return
-            cyberReady = true
-            if (hovered) wake()
-          })
-          .catch(() => { /* Keep the original hover if the optional layer is unavailable. */ })
-      }
+      loadCyber()
       loadField()
+    }
+    function loadCyber() {
+      if (cyberRequested || !cyber) return
+      cyberRequested = true
+      cyber.src = cyberPortrait
+      cyber.decode()
+        .then(() => {
+          if (controller.signal.aborted) return
+          cyberReady = true
+          wake()
+        })
+        .catch(() => { /* Keep the original portrait if the optional layer is unavailable. */ })
     }
     function leave() {
       if (!hovered) return
@@ -360,7 +365,10 @@ export function AboutStarPortrait({ src, alt }: { src: string; alt: string }) {
         lastIdleDraw = 0
         return
       }
-      if (fit()) loadField()
+      if (fit()) {
+        if (mobileReveal.matches) loadCyber()
+        loadField()
+      }
     }
     const observer = typeof IntersectionObserver === "undefined" ? undefined : new IntersectionObserver(([entry]) => {
       visible = entry.isIntersecting && entry.intersectionRatio >= .18
@@ -372,6 +380,7 @@ export function AboutStarPortrait({ src, alt }: { src: string; alt: string }) {
     control.current = { move, leave }
     motion.addEventListener("change", sync)
     pointer.addEventListener("change", sync)
+    mobileReveal.addEventListener("change", sync)
     photo.addEventListener("load", sync)
     document.addEventListener("visibilitychange", sync)
     document.addEventListener("portfolio:scrollstate", sync)
@@ -384,6 +393,7 @@ export function AboutStarPortrait({ src, alt }: { src: string; alt: string }) {
       resizer?.disconnect()
       motion.removeEventListener("change", sync)
       pointer.removeEventListener("change", sync)
+      mobileReveal.removeEventListener("change", sync)
       photo.removeEventListener("load", sync)
       document.removeEventListener("visibilitychange", sync)
       document.removeEventListener("portfolio:scrollstate", sync)
@@ -400,8 +410,8 @@ export function AboutStarPortrait({ src, alt }: { src: string; alt: string }) {
 
   return <div className={styles.portraitArt} ref={art} onPointerEnter={track} onPointerMove={track} onPointerLeave={() => control.current.leave()}>
     <Image className={styles.portraitBase} ref={source} src={src} alt={alt} width={extent} height={extent}
-      sizes="(max-width: 760px) 90vw, (max-width: 1152px) 55vw, 672px" quality={86} priority />
-    {/* Loaded by the pointer handler only; decorative and absent at rest. */}
+      sizes="(max-width: 760px) 94vw, (max-width: 1152px) 55vw, 672px" quality={86} priority />
+    {/* Decorative; loaded on desktop hover or for a visible mobile portrait. */}
     {/* eslint-disable-next-line @next/next/no-img-element */}
     <img className={styles.portraitUnderlay} ref={underlay} data-cyber-layer
       alt="" aria-hidden="true" width={extent} height={extent} draggable={false} />
