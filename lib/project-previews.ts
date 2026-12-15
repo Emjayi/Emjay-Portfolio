@@ -1,3 +1,5 @@
+import { curatedShowcases, showcaseAsset } from "./showcase-curation"
+
 export interface MotionAsset {
   src: string
   webm: string
@@ -27,15 +29,15 @@ const clips: Clip[] = [
   {
     slug: "torghabe-bazar", portrait: true,
     description: {
-      en: "Scroll the storefront in its native dark theme. The phone preview closes in on the floating cart bar.",
-      fa: "مرور ویترین در حالت تیره؛ در نسخهٔ موبایل، نمای نزدیک نوار سبد خرید را هم می‌بینید.",
+      en: "Browse the live dark catalog on desktop and see the floating purchase controls as the phone product page scrolls.",
+      fa: "مرور کاتالوگ واقعی در حالت تیره و نمایش نوار شناور خرید هنگام پیمایش صفحهٔ محصول در موبایل.",
     },
   },
   {
     slug: "chapsense", portrait: true,
     description: {
-      en: "Scroll through the print-order homepage to see how it introduces the QR workflow.",
-      fa: "مرور صفحهٔ سفارش چاپ و معرفی مراحل ثبت سفارش با کد QR.",
+      en: "The public homepage and phone walkthrough show how ChapSense introduces QR print orders.",
+      fa: "صفحهٔ عمومی و راهنمای موبایل مراحل سفارش چاپ با کد QR را نشان می‌دهند.",
     },
   },
   {
@@ -79,7 +81,7 @@ const clips: Clip[] = [
   },
   {
     slug: "alirezas-portfolio", portrait: true, kind: "screenshots",
-    description: { en: "Photography from the homepage and public work gallery, with live menu browsing in the phone version.", fa: "نمای صفحهٔ اصلی عکاسی و گالری نمونه‌کارها؛ در نسخهٔ موبایل، منو را هم می‌بینید." },
+    description: { en: "Native scrolling through Alireza Rafaei’s commercial photography gallery on both screens.", fa: "مرور طبیعی گالری عکاسی تجاری علیرضا رفایی در دسکتاپ و موبایل." },
   },
   {
     slug: "morph-architects", portrait: true,
@@ -91,7 +93,7 @@ const clips: Clip[] = [
   },
   {
     slug: "takfazkala", portrait: true, kind: "screenshots",
-    description: { en: "A close-up of the specialist product grid on desktop, with real storefront scrolling in the phone version.", fa: "نمای نزدیک محصولات تخصصی در دسکتاپ و مرور واقعی فروشگاه در نسخهٔ موبایل." },
+    description: { en: "The specialist catalog on desktop, and a scroll through a real circuit-breaker product page on the phone.", fa: "نمای کاتالوگ تخصصی در دسکتاپ و مرور صفحهٔ واقعی کلید مینیاتوری در موبایل." },
   },
   {
     slug: "guard-home", portrait: true, kind: "archive",
@@ -110,9 +112,11 @@ const darkCuts = new Set(["torghabe-bazar", "kerpino-mvp", "rayler", "smart-cafe
 const asset = (slug: string): MotionAsset => {
   const folder = `/video/projects/${slug}`
   const project = slug.replace(/-mobile$/, "")
+  const side = slug.endsWith("-mobile") ? "mobile" : "desktop"
+  const showcase = curatedShowcases[project]?.[side]
   const interaction = project === "pooladsazeh" || project === "morph-architects"
   const newPortrait = (project === "alirezas-portfolio" || project === "takfazkala" || project === "guard-home") && slug.endsWith("-mobile")
-  const version = project === "petros" ? "?cut=slow-study" :
+  const version = showcase?.motion ? "?cut=curated" : project === "petros" ? "?cut=slow-study" :
     interaction || newPortrait ? "?cut=native" :
     darkCuts.has(project) ? "?cut=dark" : scrollCuts.has(project) ? "?cut=scroll" : ""
   const posterVersion = project === "petros" ? "?cut=scroll" :
@@ -120,7 +124,7 @@ const asset = (slug: string): MotionAsset => {
   return {
     src: `${folder}.mp4${version}`,
     webm: `${folder}.webm${version}`,
-    poster: `${folder}.webp${posterVersion}`,
+    poster: showcase?.poster ? showcaseAsset(project,side) : `${folder}.webp${posterVersion}`,
   }
 }
 

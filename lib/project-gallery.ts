@@ -1,3 +1,5 @@
+import { curatedShowcases, showcaseAsset } from "./showcase-curation"
+
 export type ProjectShot = { src: string; caption: string; alt: string; width: number; height: number; kind?: "detail" | "mobile" | "desktop" }
 export const projectGalleries: Record<string, ProjectShot[]> = {
   "torghabe-bazar": [
@@ -416,4 +418,20 @@ export const projectGalleries: Record<string, ProjectShot[]> = {
       "kind": "desktop"
     }
   ]
+}
+
+
+for (const [slug, selection] of Object.entries(curatedShowcases)) {
+  const front: ProjectShot[] = [], support: ProjectShot[] = []
+  for (const side of ["desktop", "mobile"] as const) {
+    const item = selection[side]
+    if (!item) continue
+    const shot: ProjectShot = {
+      src: showcaseAsset(slug, side), caption: item.en, alt: item.en, kind: side,
+      width: side === "mobile" ? 400 : 1280, height: 800,
+    }
+    if (item.leading) front.push(shot)
+    else support.push(shot)
+  }
+  projectGalleries[slug] = [...front, ...(projectGalleries[slug] ?? []), ...support]
 }

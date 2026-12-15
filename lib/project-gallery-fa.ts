@@ -1,3 +1,4 @@
+import { curatedShowcases } from "./showcase-curation"
 import type { ProjectShot } from "./project-gallery"
 
 const captions: Record<string, string> = {
@@ -55,6 +56,8 @@ const captions: Record<string, string> = {
 }
 
 export function localizedShot(shot: ProjectShot, fa: boolean): ProjectShot {
-  const caption = fa ? captions[shot.src.replace("/images/case-studies/", "")] : undefined
+  const pick = /\/([^/]+)\/showcase-(desktop|mobile)\.webp$/.exec(shot.src)
+  const fresh = pick ? curatedShowcases[pick[1]]?.[pick[2] as "desktop" | "mobile"]?.fa : undefined
+  const caption = fa ? fresh ?? captions[shot.src.replace("/images/case-studies/", "")] : undefined
   return caption ? { ...shot, caption, alt: caption } : shot
 }
