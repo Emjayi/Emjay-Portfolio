@@ -195,7 +195,7 @@ export function AboutStarPortrait({ src, alt }: { src: string; alt: string }) {
       }
       ctx!.globalAlpha = 1
       wrapper!.dataset.portraitActive = "true"
-      if (Math.abs(at.x - target.x) + Math.abs(at.y - target.y) > .32 ||
+      if (!target.alpha || Math.abs(at.x - target.x) + Math.abs(at.y - target.y) > .32 ||
         Math.abs(at.alpha - target.alpha) > .009 || Math.abs(amplitudeVelocity) > .007 ||
         Math.abs(driftX) + Math.abs(driftY) > .22) wake()
     }
