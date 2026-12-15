@@ -1,0 +1,31 @@
+.footer {
+  background-color: #0b0b0e;
+}
+.reveal { position: relative; }
+
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .footer {
+      clip-path: inset(0);
+      view-timeline: --footer-reveal block;
+    }
+    .reveal:not(:focus-within) {
+      animation: footer-under-page linear both;
+      animation-timeline: --footer-reveal;
+      animation-range: entry 0% entry 100%;
+    }
+  }
+}
+
+/* Cancel the footer's ordinary travel during entry. The preceding page
+   slides over the pinned content; the footer continues normally afterward. */
+@keyframes footer-under-page {
+  from { transform: translateY(max(-100vh, -100%)); }
+  to   { transform: translateY(0); }
+}
+@supports (height: 100dvh) {
+  @keyframes footer-under-page {
+    from { transform: translateY(max(-100dvh, -100%)); }
+    to   { transform: translateY(0); }
+  }
+}

@@ -4,6 +4,7 @@ import Link from "next/link";
 import { ArrowLeft, ArrowUpIcon, Github, Linkedin, PhoneCall } from "lucide-react";
 import { usePathname } from "next/navigation";
 import { ContactForm } from "../contact-panel";
+import styles from "./footer.module.css";
 import Script from "next/script";
 import { useLocale } from "@/app/components/locale-provider";
 import { LanguageSwitcher } from "@/app/components/language-switcher";
@@ -58,24 +59,26 @@ export default function Footer({ locale: requestedLocale }: { locale?: Locale } 
 		</Link>
 	);
 	return (
-		<footer id="contacts" tabIndex={-1} aria-label={fa ? "راه‌های تماس" : "Contact"} className="relative scroll-mt-4 px-4 pt-20 pb-8 sm:px-12 sm:pt-28">
-			<div className="mx-auto w-fit max-w-full">
-				<div className="mb-6 text-center sm:hidden">
-					<div className="mb-5 text-zinc-300">{back}</div>
-					<h2>{fa ? "به توسعه‌دهندهٔ فول‌استک نیاز دارید؟" : "Need a full-stack developer?"}</h2>
-					<p className="mt-1 text-sm text-zinc-400">{fa ? "با من تماس بگیرید." : "Give me a call."}</p>
+		<footer id="contacts" tabIndex={-1} aria-label={fa ? "راه‌های تماس" : "Contact"} className={`${styles.footer} relative scroll-mt-4`}>
+			<div className={`${styles.reveal} px-4 pt-20 pb-8 sm:px-12 sm:pt-28`}>
+				<div className="mx-auto w-fit max-w-full">
+					<div className="mb-6 text-center sm:hidden">
+						<div className="mb-5 text-zinc-300">{back}</div>
+						<h2>{fa ? "به توسعه‌دهندهٔ فول‌استک نیاز دارید؟" : "Need a full-stack developer?"}</h2>
+						<p className="mt-1 text-sm text-zinc-400">{fa ? "با من تماس بگیرید." : "Give me a call."}</p>
+					</div>
+					<Nav locale={locale} />
+					<div className="mt-4">
+						<ContactForm locale={locale} />
+					</div>
 				</div>
-				<Nav locale={locale} />
-				<div className="mt-4">
-					<ContactForm locale={locale} />
+				<div className="relative mt-8 text-center text-sm text-zinc-400">
+					{!isHome && <LanguageSwitcher />}
+					<p>
+						{fa ? "تمام حقوق محفوظ است." : "All rights reserved."} <br /> <Link href={localPath("/", locale)} className="hover:text-zinc-100">{fa ? "محمدجواد سپاهی" : "Emjay Sepahi"}</Link> <bdi dir="ltr">©{copyrightYear}</bdi>
+					</p>
+					<div className="absolute bottom-0 end-0 hidden sm:block">{back}</div>
 				</div>
-			</div>
-			<div className="relative mt-8 text-center text-sm text-zinc-400">
-				{!isHome && <LanguageSwitcher />}
-				<p>
-					{fa ? "تمام حقوق محفوظ است." : "All rights reserved."} <br /> <Link href={localPath("/", locale)} className="hover:text-zinc-100">{fa ? "محمدجواد سپاهی" : "Emjay Sepahi"}</Link> <bdi dir="ltr">©{copyrightYear}</bdi>
-				</p>
-				<div className="absolute bottom-0 end-0 hidden sm:block">{back}</div>
 			</div>
 		</footer>
 	);
