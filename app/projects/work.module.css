@@ -128,4 +128,3 @@
 }
 @keyframes card-in {from {transform:translateY(12px);opacity:.6}}
 
-.copy .motionBadge {display:inline-flex;align-items:center;gap:5px;margin-inline-start:9px;padding:1px 7px;border:1px solid #ffffff30;border-radius:99px;color:#e8e5ef;white-space:nowrap;font-size:.68rem}

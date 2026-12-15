@@ -1,11 +1,11 @@
 import Link from "next/link"
-import { ArrowUpRight, Github } from "lucide-react"
+import { ArrowUpRight, Download } from "lucide-react"
 import { PortfolioPage } from "@/app/components/Main/Hero"
 import { ResourceArchive, ResourceCard } from "@/app/components/resource-library"
 import { getLocale } from "@/lib/locale-server"
 import { localPath } from "@/lib/locale"
 import { generateMetadata as seo } from "@/lib/seo-utils"
-import { featuredSkill, installPrompt, skillArt, skillPath, skillRepo } from "./featured"
+import { featuredSkill, installPrompt, skillArt, skillPath, skillDownload } from "./featured"
 import blog from "@/app/blog/blog.module.css"
 import library from "@/app/components/resource-library/library.module.css"
 import CopyPrompt from "./copy"
@@ -24,7 +24,7 @@ export default function SkillsPage() {
       description="Reusable workflows for the part of AI-assisted work you do more than once."
       actions={<>
         <Link href={localPath("/tools",locale)}>Browse tools<ArrowUpRight size={16} aria-hidden/></Link>
-        <a href={skillRepo}><Github size={16} aria-hidden/>GitHub repository</a>
+        <a href={skillDownload}><Download size={16} aria-hidden/>Download SKILL.md</a>
       </>}>
       <div className={`${blog.gallery} ${library.gallery}`}>
         <ResourceCard href={localPath(skillPath,locale)} art={skillArt} title={featuredSkill.title}

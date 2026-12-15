@@ -1,11 +1,11 @@
 import Link from "next/link"
-import { Download, Github } from "lucide-react"
+import { Download, FileText } from "lucide-react"
 import { PortfolioPage } from "@/app/components/Main/Hero"
 import { ResourceLead } from "@/app/components/resource-library"
 import { getLocale } from "@/lib/locale-server"
 import { localPath } from "@/lib/locale"
 import { generateMetadata as seo } from "@/lib/seo-utils"
-import { featuredSkill, installPrompt, skillArt, skillPath, skillSource } from "../featured"
+import { featuredSkill, installPrompt, skillArt, skillPath, skillSource, skillDownload } from "../featured"
 import CopyPrompt from "../copy"
 import blog from "@/app/blog/blog.module.css"
 import library from "@/app/components/resource-library/library.module.css"
@@ -24,7 +24,7 @@ export default function SkillPage() {
         title={featuredSkill.title} description={featuredSkill.desc}
         actions={<>
           <CopyPrompt value={installPrompt} fa={false}/>
-          <a href={skillSource} className={library.action}><Github size={17} aria-hidden/>View source</a>
+          <a href={skillSource} className={library.action}><FileText size={17} aria-hidden/>View source</a>
         </>}/>
       <div className={blog.reading}>
         <article className={`${blog.panel} ${blog.articlePanel} ${library.steps}`}>
@@ -50,7 +50,7 @@ export default function SkillPage() {
           <h2 id="install-manual">Install manually</h2>
           <p>For Codex, put SKILL.md in this project folder, then ask Codex to use the skill by name:</p>
           <code dir="ltr" className="break-all text-sm">.agents/skills/context-handoff/SKILL.md</code>
-          <a href="/skills/files/context-handoff"><span className="inline-flex items-center gap-2"><Download size={15} aria-hidden/>Download SKILL.md</span></a>
+          <a href={skillDownload}><span className="inline-flex items-center gap-2"><Download size={15} aria-hidden/>Download SKILL.md</span></a>
           <Link href={localPath("/tools/context-pack",locale)}>Related tool: AI Context Pack Builder</Link>
         </aside>
       </div>
