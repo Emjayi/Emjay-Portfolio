@@ -9,6 +9,7 @@ import { siteOrigin } from "@/lib/site"
 import styles from "./about.module.css"
 
 const portrait = "/images/about/emjay-portrait.webp"
+const starPortrait = "/images/about/emjay-star-portrait.webp"
 const name = { en: "Emjay Sepahi", fa: "محمدجواد سپاهی" }
 const linkedin = "https://www.linkedin.com/in/emjayi/"
 const github = "https://github.com/Emjayi"
@@ -53,11 +54,15 @@ export default function AboutPage() {
               <Link className={styles.secondary} href={path("/projects")}>{t("Selected work","منتخب پروژه‌ها")}<ArrowUpRight size={17} aria-hidden /></Link>
             </div>
           </div>
-          <figure className={styles.photo}>
-            <div className={styles.photoFrame}><div className={styles.photoLayer}>
-              <Image src={portrait} alt={t("Portrait of Emjay Sepahi","پرترهٔ محمدجواد سپاهی")} fill sizes="(max-width: 760px) 90vw, 36vw" priority unoptimized />
-            </div></div>
-            <figcaption>{t("Emjay Sepahi","محمدجواد سپاهی")}<span aria-hidden /></figcaption>
+          <figure className={styles.portrait}>
+            <Image
+              src={starPortrait}
+              alt={t("Star-point portrait of Emjay Sepahi","پرترهٔ ستاره‌ای محمدجواد سپاهی")}
+              width={900}
+              height={900}
+              sizes="(max-width: 760px) 96vw, (max-width: 1152px) 55vw, 640px"
+              priority
+            />
           </figure>
         </section>
 

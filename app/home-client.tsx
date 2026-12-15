@@ -3,7 +3,7 @@ import { useEffect, useRef, useState } from "react"
 import { barePath, type Locale } from "@/lib/locale"
 import "./portfolio.css"
 import Projects from "@/app/components/Main/projects"
-import { ContactPanel } from "@/app/components/contact-panel"
+import Footer from "@/app/components/Footer"
 import Hero from "@/app/components/Main/Hero"
 import Tools from "@/app/components/Tools"
 import Experience from "@/app/components/Main/Experience"
@@ -143,7 +143,7 @@ export default function Home({ locale }: { locale: Locale }) {
           <Experience locale={locale} />
         </div>
       </main>
-      <ContactPanel locale={locale} />
+      <Footer locale={locale} />
     </>
   )
 }

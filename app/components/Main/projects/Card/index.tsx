@@ -25,17 +25,17 @@ const Card = memo(({ title, projectTitle, description, src, link, git_link, colo
 	}
 
 	return (
-		<div style={{ top: `${16+i*8}px` }} className={styles.cardContainer}>
+		<div style={{ top: `calc(-5vh + ${i * 25}px)` }} className={styles.cardContainer}>
 			<div
 				className={styles.card}
 			>
 				<SpotlightCard className="custom-spotlight-card h-full" spotlightColor={color}>
 					<ProjectLink href={localPath(`/projects/${projectSlug(title)}`, locale)} className="absolute inset-0 z-10 rounded-3xl focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white"><span className="sr-only">{fa ? `دیدن جزئیات پروژهٔ ${projectTitle}` : `View ${projectTitle} project details`}</span></ProjectLink>
-					<h3><small aria-hidden="true">{String(i+1).padStart(2,"0")}</small>{projectTitle}<span aria-hidden="true">↗</span></h3>
+					<h3 className={styles.title}>{projectTitle}</h3>
 					<div className={styles.body}>
 						<div className={styles.description}>
 							<p lang={locale} className="text-zinc-200">{description}</p>
-							<div className="relative z-20 mt-5 flex flex-wrap gap-2 w-fit">
+							<div className="relative z-20 mt-4 flex flex-wrap gap-3 w-fit">
 								{link && link !== "#" && (
 									<Button
 										variant="outline"
