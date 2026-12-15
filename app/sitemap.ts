@@ -7,7 +7,7 @@ import { toolbox } from "@/lib/toolbox/catalog"
 
 export default function sitemap(): MetadataRoute.Sitemap {
   const paths = [
-    "/", "/projects", "/tools", "/blog", "/about", "/skills", "/developers",
+    "/", "/projects", "/tools", "/blog", "/about", "/skills", "/skills/context-handoff", "/developers",
     ...workProjects.map(project => "/projects/" + project.slug),
     ...experiments.map(experiment => experiment.link),
     ...toolbox.map(tool => "/tools/" + tool.id),

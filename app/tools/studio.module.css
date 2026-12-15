@@ -18,8 +18,8 @@
 .search{display:flex;align-items:center;gap:9px;padding-inline:13px;border:1px solid var(--rule);background:#111117;border-radius:12px;min-height:44px;flex:0 1 300px;color:var(--muted)}
 .search input{width:100%;min-height:42px;background:none;color:var(--ink);border:0;font-size:.9rem}
 .segments{display:flex;flex-wrap:wrap;gap:5px}
-.segments button,.quiet,.paneHead button{border:1px solid var(--rule);border-radius:9px;background:#19191f;color:var(--ink);padding:7px 10px;min-height:40px;font-size:.82rem;display:inline-flex;gap:6px;align-items:center;text-align:start}
-.segments button[aria-pressed=true],.segments button:hover,.quiet:hover,.paneHead button:hover{color:var(--amber);border-color:#ffc56c70}
+.quiet,.paneHead button{border:1px solid var(--rule);border-radius:9px;background:#19191f;color:var(--ink);padding:7px 10px;min-height:40px;font-size:.82rem;display:inline-flex;gap:6px;align-items:center;text-align:start}
+.quiet:hover,.paneHead button:hover{color:var(--amber);border-color:#ffc56c70}
 .cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;list-style:none}
 .cards li{display:flex}
 .card{display:flex;flex-direction:column;flex:1;min-width:0;min-height:218px;padding:20px;background:#101016;border:1px solid var(--rule);border-radius:17px;overflow-wrap:anywhere}
@@ -78,3 +78,12 @@
 .mediaPreview{display:block;width:100%;max-height:420px;object-fit:contain;background:#08080c;border:1px solid var(--rule);border-radius:12px}
 .matchList{border:1px solid var(--rule);border-radius:10px;background:#08080c;color:var(--ink);overflow:auto;max-height:340px;padding:10px 31px;font: .9rem/1.6 ui-monospace,monospace}
 .matchList li{padding-block:3px;overflow-wrap:anywhere}
+
+.embedded {padding:0;max-width:none}
+.privacyLine {margin-block:0 12px;display:flex;gap:8px;align-items:center;color:#c4c0cb;font-size:.84rem}
+.privacyLine svg {color:var(--gold);flex:none}
+.root:lang(fa) .embedded {font-family:inherit}
+.notes {background:#0e0e15ef}
+.notes article {background:none;border:0;border-inline-start:1px solid #ffffff22;border-radius:0;padding-block:0}
+.notes article:first-child {border-inline-start:0}
+@media(max-width:650px){.notes article {border-inline-start:0;border-block-start:1px solid #ffffff22;padding-block-start:12px}.notes article:first-child {border-block-start:0;padding-block-start:0}}
