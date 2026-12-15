@@ -101,7 +101,7 @@ export function ProjectMotionPreview({ clip, hero = false, fa = false }: {
     // Cards are unattended teasers. Keep longer loops on the case page,
     // where the user has an explicit pause control.
     const onCardTime = () => {
-      if (el.currentTime < 4.6) return
+      if (el.currentTime < (clip.teaserSeconds ?? 4.6)) return
       complete = true
       el.pause()
     }

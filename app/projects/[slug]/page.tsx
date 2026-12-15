@@ -83,7 +83,9 @@ export default function ProjectPage({ params }: Props) {
   const shots = (projectGalleries[project.slug] ?? []).map((shot) => localizedShot(shot, fa))
   const storyShotFile = storyShotByProject[project.slug]
   const storyShot = (storyShotFile && shots.find((shot) => shot.src.endsWith("/" + storyShotFile))) || shots[0]
-  const mobile = shots.find((shot) => shot.kind === "mobile")
+  const mobile = project.slug === "baroque" && preview?.mobile
+    ? { src: preview.mobile.poster, width: 400, height: 800, alt: t("Baroque 10 facade at blue hour", "نمای باروک ۱۰ در گرگ‌ومیش") }
+    : shots.find((shot) => shot.kind === "mobile")
   const next = workProjects[(index + 1) % workProjects.length]
   const summary = study?.summary ?? project.description
   const isCollaboration = caseStudies[project.slug]?.status === "Collaboration"
@@ -170,7 +172,7 @@ export default function ProjectPage({ params }: Props) {
                 >
                   {preview ? (
                     <div className={styles.heroShot}>
-                      <ProjectMotionPoster clip={preview} alt={shots[0]?.alt ?? title} eager />
+                      <ProjectMotionPoster clip={preview} alt={project.slug === "baroque" ? t("Baroque architecture preview", "پیش‌نمایش معماری باروک") : shots[0]?.alt ?? title} eager />
                       <ProjectMotionPreview clip={preview} hero fa={fa} />
                     </div>
                   ) : <CaseStudyHeroMotion>

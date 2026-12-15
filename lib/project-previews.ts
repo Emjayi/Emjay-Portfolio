@@ -6,6 +6,7 @@ export interface MotionAsset {
 
 export interface ProjectPreview extends MotionAsset {
   mobile?: MotionAsset
+  teaserSeconds?: number
   kind?: "screenshots" | "archive"
   description: { en: string; fa: string }
 }
@@ -13,6 +14,7 @@ export interface ProjectPreview extends MotionAsset {
 interface Clip {
   slug: string
   portrait?: boolean
+  teaserSeconds?: number
   kind?: "screenshots" | "archive"
   description: ProjectPreview["description"]
 }
@@ -46,15 +48,15 @@ const clips: Clip[] = [
   {
     slug: "baroque", portrait: true,
     description: {
-      en: "Follow Baroque’s horizontal project gallery, with a closer look at the architecture cards on desktop.",
-      fa: "مرور گالری افقی پروژه‌های باروک؛ در نسخهٔ دسکتاپ کارت‌های معماری از نزدیک دیده می‌شوند.",
+      en: "The mobile cover shows the Baroque 10 building at blue hour. The video follows the real horizontal project gallery.",
+      fa: "جلد موبایل، نمای باروک ۱۰ را در گرگ‌ومیش نشان می‌دهد. ویدیو مرور گالری افقی واقعی پروژه‌هاست.",
     },
   },
   {
-    slug: "petros", portrait: true,
+    slug: "petros", portrait: true, teaserSeconds: 8,
     description: {
-      en: "An unhurried ten-second pass through Petros’s About page shows the 3D models in motion. The shop is not shown.",
-      fa: "مرور آرام ده‌ثانیه‌ای صفحهٔ دربارهٔ پطروس و حرکت مدل‌های سه‌بعدی؛ فروشگاه نمایش داده نمی‌شود.",
+      en: "A slow, continuous pass through Petros’s About page shows the 3D models in motion. The shop is not shown.",
+      fa: "مرور آرام صفحهٔ دربارهٔ پطروس و حرکت مدل‌های سه‌بعدی، بدون نمایش فروشگاه.",
     },
   },
   {
@@ -110,10 +112,11 @@ const asset = (slug: string): MotionAsset => {
   const project = slug.replace(/-mobile$/, "")
   const interaction = project === "pooladsazeh" || project === "morph-architects"
   const newPortrait = (project === "alirezas-portfolio" || project === "takfazkala" || project === "guard-home") && slug.endsWith("-mobile")
-  const version = project === "petros" ? "?cut=slow" :
+  const version = project === "petros" ? "?cut=slow-study" :
     interaction || newPortrait ? "?cut=native" :
     darkCuts.has(project) ? "?cut=dark" : scrollCuts.has(project) ? "?cut=scroll" : ""
-  const posterVersion = project === "petros" ? "?cut=scroll" : version
+  const posterVersion = project === "petros" ? "?cut=scroll" :
+    slug === "baroque-mobile" ? "?cut=baroque10-portrait" : version
   return {
     src: `${folder}.mp4${version}`,
     webm: `${folder}.webm${version}`,
