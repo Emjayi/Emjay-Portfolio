@@ -1,9 +1,15 @@
-/* Shared entrance, matched to the original Projects index title. */
+/* Projects' rising title, shared by every interior page. Measure the rise
+   in ems so smaller headings show the same motion as the Projects heading. */
 @media (prefers-reduced-motion: no-preference) {
   h1[data-page-title] {
-    animation: portfolio-page-title-in .68s cubic-bezier(.18,.8,.24,1);
+    transform-origin:50% 100%;
+    animation: portfolio-page-title-rise .72s cubic-bezier(.17,.72,.25,1) .055s backwards;
   }
 }
-@keyframes portfolio-page-title-in {
-  from { transform: perspective(900px) rotateX(-20deg) translateY(14px); opacity: .4; }
+@keyframes portfolio-page-title-rise {
+  from {
+    transform:perspective(760px) translate3d(0,.44em,0) rotateX(-52deg);
+    opacity:.48;
+  }
+  to {transform:perspective(760px) translate3d(0,0,0) rotateX(0deg);opacity:1}
 }
