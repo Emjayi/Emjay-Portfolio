@@ -21,9 +21,10 @@
   min-block-size:100svh;
   grid-template-rows:minmax(min-content,1fr) auto;
   --footer-inner-pad:1rem;
+  padding-block:1.5rem;
   padding-inline:calc(var(--portfolio-footer-gutter, 0px) + var(--footer-inner-pad));
 }
-@media(min-width:640px){.reveal{--footer-inner-pad:3rem}}
+@media(min-width:640px){.reveal{--footer-inner-pad:3rem;padding-block:2.5rem}}
 
 
 @supports (animation-timeline: view()) {
