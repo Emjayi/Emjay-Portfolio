@@ -173,25 +173,3 @@
 @keyframes reveal {from{opacity:.12;transform:scale(1.09)}}
 @keyframes turn {from{opacity:.1;transform:translateY(15%) rotateX(-68deg)}}
 @keyframes recede {to{transform:perspective(950px) rotateX(21deg) translateZ(-160px);opacity:.2}}
-
-/* Different linework families share a dark stage, not a silhouette. */
-.art {position:absolute;inset:0;opacity:.86}
-.artWest {color:var(--left)}
-.artEast {color:var(--right)}
-.field[data-hero-art="3"] {background:radial-gradient(ellipse at 7% 55%,color-mix(in srgb,var(--left) 15%,transparent),transparent 40%),radial-gradient(ellipse at 93% 35%,color-mix(in srgb,var(--right) 12%,transparent),transparent 46%)}
-.field[data-hero-art="4"] {background:linear-gradient(110deg,color-mix(in srgb,var(--left) 8%,transparent),transparent 39%,transparent 61%,color-mix(in srgb,var(--right) 9%,transparent))}
-@media(max-width:800px) {
-  .art {opacity:.72}
-  .field[data-hero-art]::after {background:linear-gradient(var(--ink) 3%,transparent 24%,#050508da 41%,#050508da 59%,transparent 78%,var(--ink) 98%)}
-}
-@media(prefers-reduced-motion:no-preference) {
-  .field[data-hero-art] {animation:none}
-  .field[data-hero-art="0"] .art,.field[data-hero-art="5"] .art {animation:art-drift 32s ease-in-out infinite}
-  .field[data-hero-art="3"] .art,.field[data-hero-art="6"] .art {animation:art-breathe 13s ease-in-out infinite}
-}
-@keyframes art-drift {50%{transform:translateY(-1.15%) scale(1.02)}}
-@keyframes art-breathe {50%{opacity:.63}}
-@media(max-width:800px) {
-  .art {opacity:.9}
-  .art :is(path,ellipse,circle) {vector-effect:non-scaling-stroke}
-}
