@@ -1,0 +1,56 @@
+.dock,.anchor {display:none}
+
+@media(max-width:800px) {
+  .anchor {display:block;height:43px;margin-block-end:8px;pointer-events:none}
+  .dock {
+    position:fixed;
+    z-index:30;
+    inset:auto 0 max(10px, env(safe-area-inset-bottom, 0px)) 0;
+    margin-inline:auto;
+    width:max-content;
+    max-width:calc(100% - 16px);
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    gap:clamp(1px,1vw,7px);
+    padding:2px clamp(5px,2vw,12px);
+    color:#f4eff8;
+    font-size:clamp(.68rem,2.7vw,.86rem);
+    font-weight:600;
+    white-space:nowrap;
+    border:1px solid #ffffff28;
+    border-radius:999px;
+    background:#17171c;
+    box-shadow:0 8px 28px #0008;
+  }
+  .dock a {
+    display:flex;align-items:center;justify-content:center;
+    padding-inline:clamp(3px,1.35vw,8px);min-block-size:44px;border-radius:999px;
+  }
+  .dock a:is(:hover,:focus-visible,[aria-current]) {color:#ffce65}
+  .dock[data-home]:not([data-ready]) {visibility:hidden}
+  .dock[data-home]:not([data-pinned]) {
+    translate:0 var(--dock-travel,0px);
+    border-color:transparent;
+    background:transparent;
+    box-shadow:none;
+  }
+}
+
+@media(max-width:800px) and (prefers-reduced-motion:no-preference) {
+  @supports (animation-timeline: scroll()) and (animation-range: 0px 164px) {
+    .dock[data-home][data-ready] {
+      animation: dock-down 1ms cubic-bezier(.28,.62,.24,1) both;
+      animation-timeline:scroll(root block);
+      animation-range:0px 164px;
+    }
+  }
+  @supports not ((animation-timeline: scroll()) and (animation-range: 0px 164px)) {
+    .dock[data-ready] {transition:translate .26s cubic-bezier(.25,.75,.25,1),background-color .22s,border-color .22s,box-shadow .22s}
+  }
+}
+
+@keyframes dock-down {
+  from {translate:0 var(--dock-travel,0px);background:transparent;border-color:transparent;box-shadow:none}
+  to {translate:0 0;background:#17171c;border-color:#ffffff28;box-shadow:0 8px 28px #0008}
+}

@@ -45,7 +45,7 @@ export function ContactForm({ locale }: { locale: Locale }) {
   }
 
   return (
-    <form method="post" action="/api/contact" className={styles.form} aria-label={copy.form} onSubmit={submit} aria-busy={state === "sending"}>
+    <form method="post" action="/api/contact" className={`${styles.surface} ${styles.form}`} aria-label={copy.form} onSubmit={submit} aria-busy={state === "sending"}>
       <div className={styles.heading}>
         <span className={styles.mark}><MessageSquare size={16} aria-hidden /></span>
         <h2>{copy.heading}</h2>
@@ -54,7 +54,7 @@ export function ContactForm({ locale }: { locale: Locale }) {
         <label>{copy.name}<input name="name" autoComplete="name" required maxLength={90} dir="auto" /></label>
         <label>{copy.email}<input name="email" type="email" autoComplete="email" required maxLength={160} dir="ltr" /></label>
       </div>
-      <label>{copy.message}<textarea name="message" rows={3} required maxLength={2500} dir="auto" /></label>
+      <label className={styles.message}>{copy.message}<textarea name="message" rows={3} required maxLength={2500} dir="auto" /></label>
       <div className={styles.trap} aria-hidden="true"><label>Website<input name="website" tabIndex={-1} autoComplete="off" /></label></div>
       <div className={styles.actions}>
         <button type="submit" disabled={state === "sending"}>
