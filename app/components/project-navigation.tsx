@@ -22,90 +22,68 @@ export function ProjectNavigation({ children }: { children: ReactNode }) {
   const committedPath = useRef(pathname)
   const finishRouteMotion = useRef<(() => void) | null>(null)
 
-  // Keep a viewport transition layer alive across route commits. The outgoing
-  // page can be replaced by Next immediately, but the fade won't disappear.
+  // Move only the outgoing page. The shared background and the destination
+  // are never covered, and a route commit stops the motion before paint.
   useLayoutEffect(() => {
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)")
-    const veil = document.createElement("div")
-    veil.className = styles.exitVeil
-    veil.setAttribute("aria-hidden", "true")
-    document.body.append(veil)
-
-    let veilMotion: Animation | undefined
-    let exitMotion: Animation | undefined
+    let slide: Animation | undefined
     let routeTimer = 0
     let safetyTimer = 0
     let pendingLink: HTMLAnchorElement | undefined
     let replay: HTMLAnchorElement | undefined
-    let waitingForRoute = false
 
     function clear() {
       window.clearTimeout(routeTimer)
       window.clearTimeout(safetyTimer)
       pendingLink = undefined
-      waitingForRoute = false
-      veilMotion?.cancel()
-      exitMotion?.cancel()
-      veilMotion = undefined
-      exitMotion = undefined
+      slide?.cancel()
+      slide = undefined
     }
     function dispatch(link: HTMLAnchorElement) {
       if (!link.isConnected) return
       replay = link
       try { link.click() } finally { replay = undefined }
     }
-    function reveal() {
-      if (!waitingForRoute) return
-      const opacity = getComputedStyle(veil).opacity
-      clear()
-      veilMotion = veil.animate([{ opacity }, { opacity: 0 }], { duration: 190, easing: "ease-out" })
-      veilMotion.id = "portfolio-route-reveal"
-    }
-    finishRouteMotion.current = reveal
+    finishRouteMotion.current = clear
 
     function onLink(event: MouseEvent) {
-      if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || reduced.matches || document.hidden || !veil.animate) return
+      if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || reduced.matches || document.hidden) return
       const link = event.target instanceof Element ? event.target.closest<HTMLAnchorElement>("a[href]") : null
       if (!link || link === replay || link.hasAttribute("download") || (link.target && link.target !== "_self")) return
       const to = new URL(link.href)
       const from = window.location.pathname
       if (to.origin !== window.location.origin || to.pathname === from || to.pathname.startsWith("/language/")) return
 
+      const main = document.querySelector<HTMLElement>("main")
+      const footer = document.getElementById("contacts")
+      const content = main && footer && main.getBoundingClientRect().bottom < innerHeight * .4 ? footer : main
+      if (!content?.animate) return
       event.preventDefault()
       event.stopPropagation()
       if (pendingLink === link) return
       clear()
       pendingLink = link
 
-      const main = document.querySelector<HTMLElement>("main")
-      const footer = document.getElementById("contacts")
-      const content = main && footer && main.getBoundingClientRect().bottom < innerHeight * .4 ? footer : main
-      const ease = "cubic-bezier(.32,.05,.4,1)"
-      veilMotion = veil.animate([{ opacity: 0 }, { opacity: .46 }], { duration: 165, easing: ease, fill: "forwards" })
-      veilMotion.id = "portfolio-route-veil"
-      if (content) {
-        exitMotion = content.animate(
-          [{ opacity: 1, translate: "0 0" }, { opacity: .64, translate: "0 -8px" }],
-          { duration: 165, easing: ease, fill: "forwards" },
-        )
-        exitMotion.id = "portfolio-route-exit"
-      }
+      const step = Math.min(28, Math.max(18, innerHeight * .032))
+      const position = (factor: number) => `0 ${Math.round(step * factor)}px`
+      slide = content.animate([
+        { translate: "0 0", offset: 0, easing: "cubic-bezier(.2,.55,.35,1)" },
+        { translate: position(1), offset: .026, easing: "ease-out" },
+        { translate: position(2.5), offset: .10, easing: "ease-out" },
+        { translate: position(4.1), offset: .29, easing: "ease-out" },
+        { translate: position(5.8), offset: .57, easing: "ease-out" },
+        { translate: position(8), offset: 1 },
+      ], { duration: 5400, fill: "forwards" })
+      slide.id = "portfolio-route-slide-down"
+
+      // Let even a cached navigation show the first movement. After that,
+      // loading and the continued (slower) downward slide run together.
       routeTimer = window.setTimeout(() => {
         pendingLink = undefined
         if (window.location.pathname !== from || !link.isConnected) { clear(); return }
-        waitingForRoute = true
-        // Restore the current page if the destination is slow. Never hold a
-        // dim screen indefinitely or interfere with Next's project morph.
-        safetyTimer = window.setTimeout(reveal, 580)
+        safetyTimer = window.setTimeout(clear, 9000)
         dispatch(link)
-      }, 165)
-    }
-    function onHistory() {
-      clear()
-      if (reduced.matches || document.hidden || !veil.animate) return
-      // Back/Forward keeps native scroll restoration and is never delayed.
-      veilMotion = veil.animate([{ opacity: .36 }, { opacity: 0 }], { duration: 230, easing: "ease-out" })
-      veilMotion.id = "portfolio-history-reveal"
+      }, 132)
     }
     function onPreference() {
       const link = pendingLink
@@ -114,15 +92,14 @@ export function ProjectNavigation({ children }: { children: ReactNode }) {
     }
 
     document.addEventListener("click", onLink, true)
-    window.addEventListener("popstate", onHistory, true)
+    window.addEventListener("popstate", clear, true)
     window.addEventListener("pageshow", clear)
     reduced.addEventListener("change", onPreference)
     return () => {
       clear()
       finishRouteMotion.current = null
-      veil.remove()
       document.removeEventListener("click", onLink, true)
-      window.removeEventListener("popstate", onHistory, true)
+      window.removeEventListener("popstate", clear, true)
       window.removeEventListener("pageshow", clear)
       reduced.removeEventListener("change", onPreference)
     }
