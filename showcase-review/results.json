@@ -1,0 +1,185 @@
+[
+  {
+    "captured": {
+      "desktop": {
+        "height": 800,
+        "motion": true,
+        "path": "payload/public/images/case-studies/alirezas-portfolio/showcase-desktop.webp",
+        "url": "https://www.alirezarefaei.com/works/commercial",
+        "width": 1280
+      },
+      "mobile": {
+        "height": 800,
+        "motion": true,
+        "path": "payload/public/images/case-studies/alirezas-portfolio/showcase-mobile.webp",
+        "url": "https://www.alirezarefaei.com/works/commercial",
+        "width": 400
+      }
+    },
+    "retained": {},
+    "slug": "alirezas-portfolio"
+  },
+  {
+    "captured": {
+      "mobile": {
+        "height": 800,
+        "motion": false,
+        "path": "payload/public/images/case-studies/baroque/showcase-mobile.webp",
+        "url": "https://baroquegp.vercel.app/projects/baroque10",
+        "width": 400
+      }
+    },
+    "retained": {
+      "desktop": "No design image loaded in the captured viewport"
+    },
+    "slug": "baroque"
+  },
+  {
+    "captured": {
+      "desktop": {
+        "height": 800,
+        "motion": true,
+        "path": "payload/public/images/case-studies/chapsense/showcase-desktop.webp",
+        "url": "https://www.chapsense.ir/",
+        "width": 1280
+      },
+      "mobile": {
+        "height": 800,
+        "motion": true,
+        "path": "payload/public/images/case-studies/chapsense/showcase-mobile.webp",
+        "url": "https://www.chapsense.ir/#how-it-works",
+        "width": 400
+      }
+    },
+    "retained": {},
+    "slug": "chapsense"
+  },
+  {
+    "captured": {
+      "desktop": {
+        "height": 800,
+        "motion": false,
+        "path": "payload/public/images/case-studies/kerpino-mvp/showcase-desktop.webp",
+        "url": "https://kerpino.vercel.app/",
+        "width": 1280
+      },
+      "mobile": {
+        "height": 800,
+        "motion": false,
+        "path": "payload/public/images/case-studies/kerpino-mvp/showcase-mobile.webp",
+        "url": "https://planner.kerpino.io/",
+        "width": 400
+      }
+    },
+    "retained": {},
+    "slug": "kerpino-mvp"
+  },
+  {
+    "captured": {
+      "desktop": {
+        "height": 800,
+        "motion": false,
+        "path": "payload/public/images/case-studies/morph-architects/showcase-desktop.webp",
+        "url": "https://morph-architects.com/project/cafe-morph#slide-2",
+        "width": 1280
+      },
+      "mobile": {
+        "height": 800,
+        "motion": false,
+        "path": "payload/public/images/case-studies/morph-architects/showcase-mobile.webp",
+        "url": "https://morph-architects.com/project/cafe-morph#slide-2",
+        "width": 400
+      }
+    },
+    "retained": {},
+    "slug": "morph-architects"
+  },
+  {
+    "captured": {
+      "desktop": {
+        "height": 800,
+        "motion": true,
+        "path": "payload/public/images/case-studies/my-portfolio/showcase-desktop.webp",
+        "url": "https://www.emjayi.ir/projects/torghabe-bazar#gallery-title",
+        "width": 1280
+      },
+      "mobile": {
+        "height": 800,
+        "motion": true,
+        "path": "payload/public/images/case-studies/my-portfolio/showcase-mobile.webp",
+        "url": "https://www.emjayi.ir/projects/torghabe-bazar#gallery-title",
+        "width": 400
+      }
+    },
+    "retained": {},
+    "slug": "my-portfolio"
+  },
+  {
+    "captured": {},
+    "retained": {
+      "desktop": "Locator.click: Timeout 30000ms exceeded.\nCall log:\n  - waiting for get_by_role(\"button\", name=re.compile(r\"menu|navigation|\u0645\u0646\u0648\", re.IGNORECASE)).first\n    - locator resolved to <bu",
+      "mobile": "Locator.click: Timeout 30000ms exceeded.\nCall log:\n  - waiting for get_by_role(\"button\", name=re.compile(r\"menu|navigation|\u0645\u0646\u0648\", re.IGNORECASE)).first\n    - locator resolved to <bu"
+    },
+    "slug": "pooladsazeh"
+  },
+  {
+    "captured": {
+      "desktop": {
+        "height": 800,
+        "motion": true,
+        "path": "payload/public/images/case-studies/rayler/showcase-desktop.webp",
+        "url": "https://www.rayler.ir/studio/image",
+        "width": 1280
+      },
+      "mobile": {
+        "height": 800,
+        "motion": true,
+        "path": "payload/public/images/case-studies/rayler/showcase-mobile.webp",
+        "url": "https://www.rayler.ir/#rayler-workspace",
+        "width": 400
+      }
+    },
+    "retained": {},
+    "slug": "rayler"
+  },
+  {
+    "captured": {
+      "desktop": {
+        "height": 800,
+        "motion": true,
+        "path": "payload/public/images/case-studies/takfazkala/showcase-desktop.webp",
+        "url": "https://takfazkala.com/product-category/contactor/",
+        "width": 1280
+      },
+      "mobile": {
+        "height": 800,
+        "motion": true,
+        "path": "payload/public/images/case-studies/takfazkala/showcase-mobile.webp",
+        "url": "https://takfazkala.com/product/chinet-miniature-series-nb1/",
+        "width": 400
+      }
+    },
+    "retained": {},
+    "slug": "takfazkala"
+  },
+  {
+    "captured": {
+      "desktop": {
+        "height": 800,
+        "motion": true,
+        "path": "payload/public/images/case-studies/torghabe-bazar/showcase-desktop.webp",
+        "url": "https://www.torghabebazar.ir/shop",
+        "width": 1280
+      },
+      "mobile": {
+        "height": 800,
+        "motion": true,
+        "path": "payload/public/images/case-studies/torghabe-bazar/showcase-mobile.webp",
+        "url": "https://www.torghabebazar.ir/product/bath-soap/aloe-vera-soap-5880",
+        "width": 400
+      }
+    },
+    "retained": {},
+    "slug": "torghabe-bazar"
+  }
+]
