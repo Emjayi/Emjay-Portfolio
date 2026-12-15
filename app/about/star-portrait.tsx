@@ -12,6 +12,7 @@ type Star = { x: number; y: number; color: string; opacity: number; ray: boolean
 type Grid = Star[][]
 type Intent = { x: number; y: number; alpha: number }
 type Patch = { left: number; top: number; right: number; bottom: number }
+type Fragment = { sx: number; sy: number; x: number; y: number; side: number; opacity: number }
 type Flying = { point: Star; x: number; y: number; strength: number }
 
 function unpack(buffer: ArrayBuffer): Grid {
@@ -52,6 +53,9 @@ export function AboutStarPortrait({ src, alt }: { src: string; alt: string }) {
     let loading = false
     let failed = false
     let frame = 0
+    let amplitudeVelocity = 0
+    let driftX = 0
+    let driftY = 0
     let scale = 1
     let painted = false
     let oldPatch: Patch | null = null
@@ -60,6 +64,7 @@ export function AboutStarPortrait({ src, alt }: { src: string; alt: string }) {
       cancelAnimationFrame(frame)
       frame = 0
       at.alpha = 0
+      amplitudeVelocity = driftX = driftY = 0
       painted = false
       oldPatch = null
       delete wrapper!.dataset.portraitActive
@@ -83,14 +88,19 @@ export function AboutStarPortrait({ src, alt }: { src: string; alt: string }) {
     function render() {
       frame = 0
       if (!enabled.matches || document.hidden || !field || !photo?.complete || !photo.naturalWidth) return reset()
-      at.x += (target.x - at.x) * .20
-      at.y += (target.y - at.y) * .20
-      at.alpha += (target.alpha - at.alpha) * (target.alpha ? .25 : .16)
-      if (at.alpha < .015 && !target.alpha) return reset()
+      driftX = (driftX + (target.x - at.x) * .19) * .62
+      driftY = (driftY + (target.y - at.y) * .19) * .62
+      at.x += driftX
+      at.y += driftY
+      amplitudeVelocity = (amplitudeVelocity + (target.alpha - at.alpha) * .15) * .74
+      at.alpha += amplitudeVelocity
+      if (Math.abs(at.alpha) < .008 && Math.abs(amplitudeVelocity) < .008 && !target.alpha) return reset()
+      const response = Math.max(0, Math.min(1, at.alpha))
+      const stretch = Math.max(-.12, Math.min(1.13, at.alpha))
 
       // Repaint only the changed patch, then lift real stars out of the base.
-      const radius = Math.min(244, Math.max(170, 139 / scale))
-      const pad = radius + 72
+      const radius = Math.min(292, Math.max(205, 166 / scale))
+      const pad = radius + 108
       const patch = {
         left: Math.max(0, Math.floor(at.x - pad)), top: Math.max(0, Math.floor(at.y - pad)),
         right: Math.min(extent, Math.ceil(at.x + pad)), bottom: Math.min(extent, Math.ceil(at.y + pad)),
@@ -114,7 +124,30 @@ export function AboutStarPortrait({ src, alt }: { src: string; alt: string }) {
       const minCol = Math.max(0, Math.floor((at.x - radius) / tile))
       const maxCol = Math.min(tiles - 1, Math.floor((at.x + radius) / tile))
       const flying: Flying[] = []
+      const fragments: Fragment[] = []
+      const cell = 22
+      const lens = radius * .71
+      const lensStrain = Math.hypot(driftX, driftY)
+      const pxRatio = canvas!.width / extent
       ctx!.beginPath()
+      // Shift chunks from the real portrait, rather than just drawing sparks over it.
+      // A fixed lattice avoids flicker as the cursor moves across the face.
+      for (let sy = Math.max(0, Math.floor((at.y - lens) / cell) * cell); sy < Math.min(extent, at.y + lens); sy += cell) {
+        for (let sx = Math.max(0, Math.floor((at.x - lens) / cell) * cell); sx < Math.min(extent, at.x + lens); sx += cell) {
+          const dx = sx + cell / 2 - at.x, dy = sy + cell / 2 - at.y
+          const distance = Math.hypot(dx, dy), n = distance / lens
+          if (n > .98) continue
+          const weight = (1 - n) ** 1.32
+          const id = (sx / cell * 73 + sy / cell * 151) % 59
+          const jitter = (id - 29) / 29
+          const spin = stretch * weight * (.36 + jitter * .21)
+          const kick = stretch * weight * (94 + jitter * 26)
+          const side = cell - .65 - response * weight * 8
+          const x = sx + (dx * kick / Math.max(distance, 12) - dy * spin) - driftX * weight * .28
+          const y = sy + (dy * kick / Math.max(distance, 12) + dx * spin) - driftY * weight * .28
+          fragments.push({sx,sy,x,y,side,opacity: response * Math.min(1, (1 - n) * 2.30)})
+        }
+      }
       for (let row = minRow; row <= maxRow; row++) for (let col = minCol; col <= maxCol; col++) {
         for (const p of field[row * tiles + col]) {
           const dx = p.x - at.x, dy = p.y - at.y
@@ -122,9 +155,9 @@ export function AboutStarPortrait({ src, alt }: { src: string; alt: string }) {
           const n = distance / radius
           if (n >= .94) continue
           const strength = (1 - n) ** 1.24
-          const wave = 46 + Math.cos(n * 10.5) * 8
-          const spread = at.alpha * strength * wave / Math.max(distance, 9)
-          const swirl = at.alpha * strength * .085
+          const wave = 84 + Math.cos(n * 10.5) * 16 + Math.min(12, lensStrain * .16)
+          const spread = stretch * strength * wave / Math.max(distance, 9)
+          const swirl = stretch * strength * .27
           const x = p.x + dx * spread - dy * swirl, y = p.y + dy * spread + dx * swirl
           // Position and return movement are applied to the dots themselves, not a glow.
           flying.push({point:p,x,y,strength})
@@ -134,13 +167,25 @@ export function AboutStarPortrait({ src, alt }: { src: string; alt: string }) {
       }
       ctx!.globalCompositeOperation = "destination-out"
       ctx!.fillStyle = "#000"
-      ctx!.globalAlpha = at.alpha
+      ctx!.globalAlpha = response * .68
       ctx!.fill()
+      // Cut all source fragments before painting any sharded pieces, so overlap
+      // does not punch a hole in a fragment that has already flown out.
+      for (const {sx,sy,opacity} of fragments) {
+        ctx!.globalAlpha = opacity
+        ctx!.fillRect(sx, sy, cell + .35, cell + .35)
+      }
       ctx!.globalCompositeOperation = "source-over"
+      ctx!.imageSmoothingEnabled = false
+      for (const {sx,sy,x,y,side,opacity} of fragments) {
+        ctx!.globalAlpha = opacity * .92
+        ctx!.drawImage(rest, sx * pxRatio, sy * pxRatio, cell * pxRatio, cell * pxRatio, x, y, side, side)
+      }
+      ctx!.imageSmoothingEnabled = true
       for (const {point:p,x,y,strength} of flying) {
-        const dot = 1.48 + strength * at.alpha * 1.3
+        const dot = 1.48 + strength * response * 2.7
         ctx!.fillStyle = p.color
-        ctx!.globalAlpha = at.alpha * p.opacity * (.6 + .4 * strength)
+        ctx!.globalAlpha = response * p.opacity * (.55 + .45 * strength)
         ctx!.fillRect(x - dot / 2, y - dot / 2, dot, dot)
         if (p.ray && strength > .4) {
           const tail = 2.4 + strength * 3.5
@@ -151,7 +196,8 @@ export function AboutStarPortrait({ src, alt }: { src: string; alt: string }) {
       ctx!.globalAlpha = 1
       wrapper!.dataset.portraitActive = "true"
       if (Math.abs(at.x - target.x) + Math.abs(at.y - target.y) > .32 ||
-        Math.abs(at.alpha - target.alpha) > .012) wake()
+        Math.abs(at.alpha - target.alpha) > .009 || Math.abs(amplitudeVelocity) > .007 ||
+        Math.abs(driftX) + Math.abs(driftY) > .22) wake()
     }
 
     function wake() {
