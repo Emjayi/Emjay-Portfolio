@@ -56,16 +56,31 @@ export default function Particles({
 
 		const resize = () => {
 			const rect = layer.getBoundingClientRect()
-			width = Math.max(1, rect.width)
-			height = Math.max(1, rect.height)
-			compact = matchMedia("(pointer: coarse)").matches || width < 600
-			const pixelRatio = Math.min(window.devicePixelRatio || 1, compact ? 1 : 1.5, Math.sqrt(1_600_000 / (width * height)))
-			surface.width = Math.max(1, Math.round(width * pixelRatio))
-			surface.height = Math.max(1, Math.round(height * pixelRatio))
-			ctx.setTransform(surface.width / width, 0, 0, surface.height / height, 0, 0)
-			ctx.fillStyle = "#fff"
-			circles = Array.from({ length: compact ? Math.round(quantity * 0.85) : quantity }, newParticle)
+			const nextWidth = Math.max(1, rect.width)
+			const nextHeight = Math.max(1, rect.height)
+			const nextCompact = matchMedia("(pointer: coarse)").matches || nextWidth < 600
+			const pixelRatio = Math.min(window.devicePixelRatio || 1, nextCompact ? 1 : 1.5, Math.sqrt(1_600_000 / (nextWidth * nextHeight)))
+			const pixelWidth = Math.max(1, Math.round(nextWidth * pixelRatio))
+			const pixelHeight = Math.max(1, Math.round(nextHeight * pixelRatio))
 			needsResize = false
+			if (width === nextWidth && height === nextHeight && compact === nextCompact &&
+				surface.width === pixelWidth && surface.height === pixelHeight) return
+
+			// Preserve the field instead of recasting stars on a real resize.
+			if (width && height) for (const p of circles) {
+				p.x *= nextWidth / width
+				p.y *= nextHeight / height
+			}
+			width = nextWidth
+			height = nextHeight
+			compact = nextCompact
+			if (surface.width !== pixelWidth) surface.width = pixelWidth
+			if (surface.height !== pixelHeight) surface.height = pixelHeight
+			ctx.setTransform(pixelWidth / width, 0, 0, pixelHeight / height, 0, 0)
+			ctx.fillStyle = "#fff"
+			const count = compact ? Math.round(quantity * 0.85) : quantity
+			if (circles.length > count) circles.length = count
+			while (circles.length < count) circles.push(newParticle())
 		}
 
 		const render = (now: number) => {
