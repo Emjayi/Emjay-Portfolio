@@ -1,15 +1,14 @@
-/* Projects' rising title, shared by every interior page. Measure the rise
-   in ems so smaller headings show the same motion as the Projects heading. */
+/* A short, shallow 3D rise shared by the interior titles. */
 @media (prefers-reduced-motion: no-preference) {
   h1[data-page-title] {
     transform-origin:50% 100%;
-    animation: portfolio-page-title-rise .72s cubic-bezier(.17,.72,.25,1) .055s backwards;
+    animation:portfolio-page-title-rise .44s cubic-bezier(.22,.74,.30,1) .025s backwards;
   }
 }
 @keyframes portfolio-page-title-rise {
   from {
-    transform:perspective(760px) translate3d(0,.44em,0) rotateX(-52deg);
-    opacity:.48;
+    transform:perspective(960px) translate3d(0,clamp(4px,.12em,12px),0) rotateX(-15deg);
+    opacity:.82;
   }
-  to {transform:perspective(760px) translate3d(0,0,0) rotateX(0deg);opacity:1}
+  to {transform:perspective(960px) translate3d(0,0,0) rotateX(0deg);opacity:1}
 }
