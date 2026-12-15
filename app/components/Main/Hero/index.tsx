@@ -13,7 +13,6 @@ import Particles from "../../particles"
 import { heroMixCount, heroPalette, newHeroSeed } from "@/lib/hero-mix"
 import styles from "./entrance.module.css"
 import { MobilePortfolioNav } from "../../mobile-portfolio-nav"
-import mobileStyles from "../../mobile-portfolio-nav.module.css"
 import { useLocale } from "../../locale-provider"
 
 const Remix = createContext<() => void>(() => {})
@@ -66,7 +65,7 @@ function PortfolioHeader({ locale, section }: { locale: Locale; section?: Sectio
   const fa = locale === "fa"
   const jump = useSectionScroll()
   return (
-    <header className={styles.header} data-home-header={!section || undefined}>
+    <header className={styles.header} data-desktop-portfolio-header>
       <Link
         className={styles.brand}
         href={section ? localPath("/", locale) : "#home"}
@@ -133,7 +132,6 @@ export default function Hero({ locale, entry }: { locale: Locale; entry: "pendin
       <PortfolioHeader locale={locale} />
 
       <div className={styles.center} data-home-exit-piece="">
-        <div id="hero-nav-anchor" aria-hidden="true" className={mobileStyles.anchor} />
         <h1 dir="ltr" aria-label={fa ? "محمدجواد سپاهی | Emjay" : "Emjay Sepahi"}
           className={`z-10 font-tel text-6xl text-transparent bg-white font-display sm:text-6xl md:text-9xl whitespace-nowrap bg-clip-text ${styles.classicTitle}`}>
           <span className="linear-wipe-fir lowercase">E</span><span>M</span><span>J</span><span>A</span><span>Y</span>
