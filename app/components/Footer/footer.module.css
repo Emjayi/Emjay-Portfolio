@@ -82,7 +82,7 @@
   .channel {min-height:58px}
 }
 @media(max-width:800px){
-  .reveal {padding-block-end:calc(64px + env(safe-area-inset-bottom,0px))}
+  .reveal {padding-block-end:calc(var(--mobile-dock-clearance,104px) + env(safe-area-inset-bottom,0px))}
 }
 @media(max-width:619px){
   .reveal {padding-block-start:16px}
