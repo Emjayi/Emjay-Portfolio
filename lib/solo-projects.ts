@@ -1,6 +1,8 @@
 import { projects } from "@/content/data"
 
 export function projectSlug(title: string) {
+  // Preserve the published case-study URL and media keys when the title changes.
+  if (title === "Kerpino") return "kerpino-mvp"
   return title.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/['’]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "")
 }
 
@@ -23,6 +25,7 @@ export const collaborations = other_projects.filter(project => project.link.star
 // Preserve the editorial order of all other projects. This works on both
 // the combined archive and the two separate home page sections.
 const closingProjectOrder = [
+  "kerpino-mvp",
   "petros",
   "sol-studio",
   "takfazkala",

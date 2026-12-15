@@ -1,12 +1,12 @@
 ---
-title: "Kerpino MVP"
+title: "Kerpino"
 description: "Immersive Unreal Pixel Streaming Platform: A Cutting-Edge Virtual Showroom for Interactive Interior Design Experiences. Plan floor image to 3D interactive unrela engine world."
 date: "2024-01-20"
 author: "Emjay Sepahi"
 category: "3D Platform"
 tags: "unreal-engine, 3d, streaming, interior-design, virtual-showroom"
 image: "/images/kerpo.jpg"
-body: "Kerpino MVP represents a breakthrough in virtual interior design experiences..."
+body: "Kerpino represents a breakthrough in virtual interior design experiences..."
 src: "kerpo.jpg"
 images: []
 link: "https://kerpino.vercel.app/"
@@ -14,11 +14,11 @@ color: "#008b8b"
 git_link: null
 ---
 
-# Kerpino MVP
+# Kerpino
 
 ## Project Overview
 
-Kerpino MVP represents a breakthrough in virtual interior design experiences. This cutting-edge platform combines the power of Unreal Engine with pixel streaming technology to create immersive 3D virtual showrooms that revolutionize how interior design is presented and experienced.
+Kerpino represents a breakthrough in virtual interior design experiences. This cutting-edge platform combines the power of Unreal Engine with pixel streaming technology to create immersive 3D virtual showrooms that revolutionize how interior design is presented and experienced.
 
 ## Key Features
 
@@ -168,7 +168,7 @@ Kerpino MVP represents a breakthrough in virtual interior design experiences. Th
 
 ## Conclusion
 
-Kerpino MVP successfully demonstrates the potential of combining Unreal Engine with web technologies to create powerful, accessible 3D design tools. The project showcases how modern web technologies can deliver professional-grade 3D experiences without requiring specialized hardware.
+Kerpino successfully demonstrates the potential of combining Unreal Engine with web technologies to create powerful, accessible 3D design tools. The project showcases how modern web technologies can deliver professional-grade 3D experiences without requiring specialized hardware.
 
 The platform's success in the interior design market validates the approach of using pixel streaming for complex 3D applications, opening up possibilities for similar applications in architecture, product design, and other 3D-intensive industries.
 
