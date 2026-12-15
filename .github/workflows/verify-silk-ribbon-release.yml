@@ -1,31 +1,44 @@
-name: Verify ribbon release snapshot
+name: Verify live ribbon motion
 on:
   push:
     branches: [verify-silk-ribbon-release]
 permissions:
   contents: read
 jobs:
-  catalog:
+  browser:
     runs-on: ubuntu-latest
-    strategy:
-      matrix:
-        part: [0, 1, 2, 3]
+    timeout-minutes: 5
     steps:
-      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
-        with:
-          persist-credentials: false
-      - name: Hash public site source
-        env:
-          SHARD: ${{ matrix.part }}
+      - name: Verify visible motion and stable first frame
         run: |
+          python3 -m pip -q install playwright
+          if ! command -v google-chrome >/dev/null; then python3 -m playwright install chromium; fi
           python3 - <<'PY'
-          import hashlib, json, os, subprocess
-          from pathlib import Path
-          prefix = '.github/workflows/verify-silk-ribbon-release.yml'
-          files = [f for f in subprocess.check_output(['git','ls-files','-z']).decode().split('\0') if f and f != prefix]
-          assert len(files) == 605
-          for i, path in enumerate(sorted(files)):
-              if i % 4 == int(os.environ['SHARD']):
-                  data = Path(path).read_bytes()
-                  print("PORTFOLIO_SOURCE " + json.dumps(dict(file=path, sha=hashlib.sha1(data).hexdigest(), size=len(data)), separators=(',',':')))
+          import re, shutil
+          from playwright.sync_api import sync_playwright
+          with sync_playwright() as p:
+              chrome=shutil.which("google-chrome")
+              browser=p.chromium.launch(executable_path=chrome,headless=True,args=["--no-sandbox"])
+              shapes=set()
+              for path,width in [("/",1360),("/fa",390)]:
+                  ctx=browser.new_context(viewport={"width":width,"height":900},reduced_motion="no-preference")
+                  page=ctx.new_page()
+                  res=page.goto("https://www.emjayi.ir"+path+"?verify=live-silk",wait_until="domcontentloaded",timeout=35000)
+                  assert res.ok
+                  content=res.text()
+                  mix=re.search(r'data-mix="([0-6])"',content)[1]
+                  paths=page.locator('path[stroke="url(#silk-west)"]')
+                  paths.first.wait_for(timeout=7000)
+                  assert paths.count()==2
+                  shapes.add(paths.first.get_attribute("d"))
+                  selector='div:has(>svg radialGradient#silk-west)'
+                  page.wait_for_function("(sel)=>document.querySelector(sel)?.getAnimations().some(a=>a.playState==='running')",arg=selector)
+                  before=page.locator(selector).evaluate("el=>getComputedStyle(el).transform")
+                  page.wait_for_function("([sel,before])=>getComputedStyle(document.querySelector(sel)).transform!==before",arg=[selector,before])
+                  assert page.locator("[data-mix]").first.get_attribute("data-mix")==mix
+                  page.emulate_media(reduced_motion="reduce")
+                  page.wait_for_function("(sel)=>document.querySelector(sel)?.getAnimations().length===0",arg=selector)
+                  print(path, "two silk bundles, moving, first frame stable, reduced motion honored")
+                  ctx.close()
+              assert len(shapes)==2
           PY
