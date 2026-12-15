@@ -107,7 +107,7 @@ export const caseStudiesFa = Object.fromEntries(
 ) as Record<string, CaseStudy>
 
 const projectNames: Record<string, string> = {
-  rayler: "رایلر", petros: "پطروس", "torghabe-bazar": "طرقبه بازار", "kerpino-mvp": "کرپینو", baroque: "باروک",
+  rayler: "ریلر", petros: "پطروس", "torghabe-bazar": "طرقبه بازار", "kerpino-mvp": "کرپینو", baroque: "باروک",
   "my-portfolio": "سایت شخصی", "guard-home": "خانه گارد", chapsense: "چاپ‌سنس", "smart-cafe-menu": "منوی هوشمند کافی‌شاپ",
   "alirezas-portfolio": "سایت شخصی علیرضا رفایی", takfazkala: "تک‌فاز کالا", "sol-studio": "سل استودیو", "morph-architects": "مورف", pooladsazeh: "پولاد سازه",
   "music-player": "پخش‌کنندهٔ موسیقی", "todo-list": "فهرست کارها", "color-palette": "سازندهٔ پالت رنگ", "habit-tracker": "پیگیری عادت‌ها",
