@@ -94,9 +94,11 @@ export function ProjectNavigation({ children }: { children: ReactNode }) {
       let requested = false
 
       if (useMotion && content && bounds) {
-        // Reverse the title's bottom-hinged entrance. Anchor the hinge to the
-        // visible screen, not the bottom of a potentially very long document.
-        const origin = `50% ${Math.round(Math.max(0, Math.min(bounds.height, innerHeight - bounds.top)))}px`
+        // Reverse the title's tilt around the visible middle of the page.
+        // A viewport-centered hinge keeps the top edge moving down too.
+        const visibleMiddle = (Math.max(0, bounds.top) + Math.min(innerHeight, bounds.bottom)) / 2
+        const pivot = Math.max(0, Math.min(bounds.height, visibleMiddle - bounds.top))
+        const origin = `50% ${Math.round(pivot)}px`
         const previousOrigin = content.style.getPropertyValue("transform-origin")
         const previousPriority = content.style.getPropertyPriority("transform-origin")
         content.style.setProperty("transform-origin", origin)
@@ -104,7 +106,7 @@ export function ProjectNavigation({ children }: { children: ReactNode }) {
           if (previousOrigin) content.style.setProperty("transform-origin", previousOrigin, previousPriority)
           else content.style.removeProperty("transform-origin")
         }
-        const perspective = Math.max(1040, innerHeight * 1.42)
+        const perspective = Math.max(2100, innerHeight * 2.9)
         const step = Math.min(10, Math.max(6, innerHeight * .011))
         const duration = 5000
         // Sample one continuous position/tilt curve. Linear interpolation
