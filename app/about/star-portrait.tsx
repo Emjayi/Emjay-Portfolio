@@ -11,6 +11,8 @@ const motionPreference = "(any-hover: hover) and (any-pointer: fine) and (prefer
 type Star = { x: number; y: number; color: string; opacity: number; ray: boolean }
 type Grid = Star[][]
 type Intent = { x: number; y: number; alpha: number }
+type Patch = { left: number; top: number; right: number; bottom: number }
+type Flying = { point: Star; x: number; y: number; strength: number }
 
 function unpack(buffer: ArrayBuffer): Grid {
   if (buffer.byteLength % 8 || buffer.byteLength > 120_000) return []
@@ -30,11 +32,15 @@ function unpack(buffer: ArrayBuffer): Grid {
 
 export function AboutStarPortrait({ src, alt }: { src: string; alt: string }) {
   const surface = useRef<HTMLCanvasElement>(null)
+  const source = useRef<HTMLImageElement>(null)
+  const art = useRef<HTMLDivElement>(null)
   const control = useRef({ move: (_x: number, _y: number) => {}, leave: () => {} })
   useEffect(() => {
     const canvas = surface.current
+    const photo = source.current
+    const wrapper = art.current
     const ctx = canvas?.getContext("2d")
-    if (!canvas || !ctx) return
+    if (!canvas || !ctx || !photo || !wrapper) return
     const enabled = window.matchMedia(motionPreference)
     const controller = new AbortController()
     const target: Intent = { x: 0, y: 0, alpha: 0 }
@@ -44,48 +50,94 @@ export function AboutStarPortrait({ src, alt }: { src: string; alt: string }) {
     let failed = false
     let frame = 0
     let scale = 1
+    let painted = false
+    let oldPatch: Patch | null = null
 
     function reset() {
       cancelAnimationFrame(frame)
       frame = 0
       at.alpha = 0
+      painted = false
+      oldPatch = null
+      delete wrapper!.dataset.portraitActive
       ctx!.clearRect(0, 0, extent, extent)
+    }
+
+    function restore(patch: Patch) {
+      const { left, top, right, bottom } = patch
+      const w = right - left, h = bottom - top
+      const sx = photo!.naturalWidth / extent, sy = photo!.naturalHeight / extent
+      ctx!.clearRect(left, top, w, h)
+      ctx!.drawImage(photo!, left * sx, top * sy, w * sx, h * sy, left, top, w, h)
     }
 
     function render() {
       frame = 0
-      if (!enabled.matches || document.hidden || !field || !canvas) return reset()
-      at.x += (target.x - at.x) * .22
-      at.y += (target.y - at.y) * .22
-      at.alpha += (target.alpha - at.alpha) * (target.alpha ? .22 : .17)
-      ctx!.clearRect(0, 0, extent, extent)
-      if (at.alpha < .012 && target.alpha === 0) { at.alpha = 0; return }
-      const radius = Math.min(175, Math.max(102, 84 / scale))
+      if (!enabled.matches || document.hidden || !field || !photo?.complete || !photo.naturalWidth) return reset()
+      at.x += (target.x - at.x) * .20
+      at.y += (target.y - at.y) * .20
+      at.alpha += (target.alpha - at.alpha) * (target.alpha ? .25 : .16)
+      if (at.alpha < .015 && !target.alpha) return reset()
+
+      // Repaint only the changed patch, then lift real stars out of the base.
+      const radius = Math.min(244, Math.max(170, 139 / scale))
+      const pad = radius + 72
+      const patch = {
+        left: Math.max(0, Math.floor(at.x - pad)), top: Math.max(0, Math.floor(at.y - pad)),
+        right: Math.min(extent, Math.ceil(at.x + pad)), bottom: Math.min(extent, Math.ceil(at.y + pad)),
+      }
+      if (!painted) {
+        restore({left:0,top:0,right:extent,bottom:extent})
+        painted = true
+      } else if (oldPatch) {
+        restore({
+          left:Math.min(oldPatch.left,patch.left),top:Math.min(oldPatch.top,patch.top),
+          right:Math.max(oldPatch.right,patch.right),bottom:Math.max(oldPatch.bottom,patch.bottom),
+        })
+      }
+      oldPatch = patch
+
       const minRow = Math.max(0, Math.floor((at.y - radius) / tile))
       const maxRow = Math.min(tiles - 1, Math.floor((at.y + radius) / tile))
       const minCol = Math.max(0, Math.floor((at.x - radius) / tile))
       const maxCol = Math.min(tiles - 1, Math.floor((at.x + radius) / tile))
+      const flying: Flying[] = []
+      ctx!.beginPath()
       for (let row = minRow; row <= maxRow; row++) for (let col = minCol; col <= maxCol; col++) {
         for (const p of field[row * tiles + col]) {
           const dx = p.x - at.x, dy = p.y - at.y
           const distance = Math.hypot(dx, dy)
-          if (distance >= radius) continue
-          const closeness = (1 - distance / radius) ** 1.45
-          const scatter = Math.sin(distance * .061) * 2.8 + 4.4
-          const shift = at.alpha * closeness * scatter / Math.max(distance, 10)
-          const x = p.x + dx * shift, y = p.y + dy * shift
-          const dot = 1.1 + closeness * .85
-          ctx!.fillStyle = p.color
-          ctx!.globalAlpha = at.alpha * p.opacity * (.12 + .88 * closeness)
-          ctx!.fillRect(x - dot / 2, y - dot / 2, dot, dot)
-          if (p.ray && closeness > .38) {
-            const ray = 3 + closeness * 3.8
-            ctx!.fillRect(x - ray, y - .35, ray * 2, .7)
-            ctx!.fillRect(x - .35, y - ray, .7, ray * 2)
-          }
+          const n = distance / radius
+          if (n >= .94) continue
+          const strength = (1 - n) ** 1.24
+          const wave = 52 + Math.cos(n * 10.5) * 10
+          const spread = at.alpha * strength * wave / Math.max(distance, 9)
+          const swirl = at.alpha * strength * .085
+          const x = p.x + dx * spread - dy * swirl, y = p.y + dy * spread + dx * swirl
+          // Position and return movement are applied to the dots themselves, not a glow.
+          flying.push({point:p,x,y,strength})
+          ctx!.moveTo(p.x + 1.65, p.y)
+          ctx!.arc(p.x, p.y, 1.65, 0, Math.PI * 2)
+        }
+      }
+      ctx!.globalCompositeOperation = "destination-out"
+      ctx!.fillStyle = "#000"
+      ctx!.globalAlpha = at.alpha
+      ctx!.fill()
+      ctx!.globalCompositeOperation = "source-over"
+      for (const {point:p,x,y,strength} of flying) {
+        const dot = 1.48 + strength * at.alpha * 1.3
+        ctx!.fillStyle = p.color
+        ctx!.globalAlpha = at.alpha * p.opacity * (.6 + .4 * strength)
+        ctx!.fillRect(x - dot / 2, y - dot / 2, dot, dot)
+        if (p.ray && strength > .4) {
+          const tail = 2.4 + strength * 3.5
+          ctx!.fillRect(x - tail, y - .35, tail * 2, .7)
+          ctx!.fillRect(x - .35, y - tail, .7, tail * 2)
         }
       }
       ctx!.globalAlpha = 1
+      wrapper!.dataset.portraitActive = "true"
       if (Math.abs(at.x - target.x) + Math.abs(at.y - target.y) > .32 ||
         Math.abs(at.alpha - target.alpha) > .012) wake()
     }
@@ -94,12 +146,14 @@ export function AboutStarPortrait({ src, alt }: { src: string; alt: string }) {
       if (!frame && enabled.matches && !document.hidden && field) frame = requestAnimationFrame(render)
     }
     function move(x: number, y: number) {
-      if (!enabled.matches || document.hidden || failed || !canvas) return
+      if (!enabled.matches || document.hidden || failed || !canvas || !photo?.complete || !photo.naturalWidth) return
       const width = canvas.clientWidth
       if (!width) return
       scale = width / extent
       const pixels = Math.min(extent * 1.25, Math.round(width * Math.min(devicePixelRatio, 1.75)))
-      if (canvas.width !== pixels) {
+      if (canvas.width !== pixels || canvas.height !== pixels) {
+        painted = false
+        oldPatch = null
         canvas.width = canvas.height = pixels
         ctx!.setTransform(pixels / extent, 0, 0, pixels / extent, 0, 0)
       }
@@ -137,8 +191,8 @@ export function AboutStarPortrait({ src, alt }: { src: string; alt: string }) {
     control.current.move((event.clientX - rect.left) / rect.width * extent, (event.clientY - rect.top) / rect.height * extent)
   }
 
-  return <div className={styles.portraitArt} onPointerEnter={track} onPointerMove={track} onPointerLeave={() => control.current.leave()}>
-    <Image src={src} alt={alt} width={extent} height={extent}
+  return <div className={styles.portraitArt} ref={art} onPointerEnter={track} onPointerMove={track} onPointerLeave={() => control.current.leave()}>
+    <Image ref={source} src={src} alt={alt} width={extent} height={extent}
       sizes="(max-width: 760px) 90vw, (max-width: 1152px) 55vw, 672px" quality={86} priority />
     <canvas className={styles.portraitSparks} aria-hidden="true" ref={surface} data-portrait-sparks />
   </div>
