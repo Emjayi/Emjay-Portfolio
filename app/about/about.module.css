@@ -1,4 +1,4 @@
-.page{--gold:#ffdf80;--muted:#b3b0bd;--line:#ffffff22;--panel:#111118;width:min(100% - 3.25rem,69rem);margin-inline:auto;color:#f5f3f8;padding-block:clamp(.75rem,3.2svh,2.1rem) 2rem}
+.page{--gold:#ffdf80;--muted:#b3b0bd;--line:#ffffff22;width:min(100% - 3.25rem,69rem);margin-inline:auto;color:#f5f3f8;padding-block:clamp(.75rem,3.2svh,2.1rem) 2rem}
 .page a:focus-visible{outline:2px solid var(--gold);outline-offset:5px}
 .hero{display:grid;grid-template-columns:minmax(0,.92fr) minmax(0,1.08fr);align-items:center;isolation:isolate;gap:clamp(1.25rem,3vw,3.25rem);min-height:0;padding-bottom:clamp(3rem,8vw,8rem)}
 .intro{min-width:0}
@@ -42,12 +42,11 @@
   }
 }
 @keyframes star-drift{from{transform:translateY(1%)}to{transform:translateY(-5%)}}
-.section{padding-block:clamp(2rem,4vw,4rem);border-top:1px solid var(--line)}
+.section{padding-block:clamp(2rem,4vw,4rem)}
 .section h2,.cv h2{font-size:clamp(1.55rem,3.8vw,3rem);line-height:1.2;font-weight:650;margin:0 0 1.55rem;letter-spacing:-.035em;text-wrap:balance}
 .section h2:lang(fa),.cv h2:lang(fa){letter-spacing:normal;line-height:1.4}
-.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.8rem}
-.card{border-radius:1.15rem;border:1px solid var(--line);background:var(--panel);padding:clamp(1rem,2.5vw,1.7rem)}
-.card svg{color:var(--gold);margin-bottom:1.2rem}
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(1.25rem,4vw,3.25rem)}
+.card svg{color:var(--gold);margin-bottom:.8rem}
 .card h3{margin:0 0 .5rem;font-size:1.05rem}
 .card p,.cv p:not(.kicker){margin:0;font-size:.92rem}
 .projectList{display:grid;gap:.65rem}
@@ -56,7 +55,7 @@
 .project strong,.project small{display:block}
 .project small{color:var(--muted);margin-top:.25rem;line-height:1.65}
 .project svg{flex:none;color:var(--gold)}
-.cv{scroll-margin-top:2rem;margin-top:1rem;display:grid;grid-template-columns:1fr auto;align-items:center;gap:1.5rem;border:1px solid var(--line);border-radius:1.3rem;background:radial-gradient(ellipse at 84% 110%,#b2633224,transparent 64%),var(--panel);padding:clamp(1.2rem,4vw,2.3rem)}
+.cv{scroll-margin-top:2rem;display:grid;grid-template-columns:1fr auto;align-items:center;gap:1.5rem;padding-block:clamp(2rem,4vw,4rem)}
 .cv h2{margin-bottom:.55rem}
 .downloads{display:flex;flex-wrap:wrap;gap:.55rem}
 .downloads small{font-size:.64rem;border:1px solid #ffffff27;border-radius:4px;padding:.1rem .24rem;color:var(--muted);margin-inline-start:.3rem}
@@ -75,6 +74,6 @@
   .hero .identity h1:lang(fa){font-size:clamp(1.7rem,7.9vw,3rem)}
   .portrait,.portrait:dir(rtl){width:min(100%,32rem,max(13rem,calc(100svh - 13.7rem)));margin-inline:auto;grid-row:2}
   .details{grid-row:3}
-  .grid{grid-template-columns:1fr}
+  .grid{grid-template-columns:1fr;gap:1.65rem}
   .card svg{margin-bottom:.65rem}
 }

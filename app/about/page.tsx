@@ -37,7 +37,7 @@ export default function AboutPage() {
     ["chapsense",t("ChapSense","چاپ‌سنس"),t("From a customer’s QR scan to a print order on Windows.","از اسکن QR توسط مشتری تا ثبت سفارش چاپ در ویندوز.")],
     ["rayler",t("Rayler","ریلر"),t("Distinct dashboard and storefront experiences for businesses.","داشبورد مدیریت و ویترین مجزا برای کسب‌وکارها.")],
   ]
-  const cvs = locale === "fa" ? ["fa","en"] : ["en","fa"]
+  const cvHref = `/cv/emjay-sepahi-cv-${locale}.pdf`
   return (
     <PortfolioPage locale={locale} section="about">
       <main className={styles.page}>
@@ -82,9 +82,11 @@ export default function AboutPage() {
           <div><p className={styles.kicker}>{t("Résumé","سوابق حرفه‌ای")}</p>
             <h2 id="cv-title">{t("Download my CV","دانلود رزومه")}</h2>
             <p>{t("A one-page summary of my experience, projects and technical skills.","خلاصه‌ای یک‌صفحه‌ای از تجربه، پروژه‌ها و مهارت‌های فنی من.")}</p></div>
-          <div className={styles.downloads}>{cvs.map(lang => <a href={`/cv/emjay-sepahi-cv-${lang}.pdf`} download key={lang} className={styles.secondary}>
-            <span lang={lang}>{lang === "fa" ? "رزومهٔ فارسی" : "English CV"} <small dir="ltr">PDF</small></span><ArrowDownToLine size={17} aria-hidden />
-          </a>)}</div>
+          <div className={styles.downloads}>
+            <a href={cvHref} download className={styles.secondary}>
+              <span lang={locale}>{t("English CV","رزومهٔ فارسی")} <small dir="ltr">PDF</small></span><ArrowDownToLine size={17} aria-hidden />
+            </a>
+          </div>
         </section>
         <footer className={styles.footer}>
           <span>{name[locale]}</span><div><a href={github}>GitHub</a><a href={linkedin}>LinkedIn</a><Link href={path("/")+"#contacts"}><Mail size={16} aria-hidden />{t("Contact","تماس")}</Link></div>
