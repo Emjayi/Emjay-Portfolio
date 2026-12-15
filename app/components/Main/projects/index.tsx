@@ -6,7 +6,7 @@ import Link from "next/link"
 import CardCollab from "./CardCollab"
 import { localPath, type Locale } from "@/lib/locale"
 import { projectCopyFa } from "./home-project-copy"
-import { projectSlug } from "@/lib/solo-projects"
+import { orderPortfolioProjects, projectSlug } from "@/lib/solo-projects"
 
 export default function Projects({ locale }: { locale: Locale }) {
   const fa = locale === "fa"
@@ -16,7 +16,7 @@ export default function Projects({ locale }: { locale: Locale }) {
       <Link href={localPath("/projects", locale)} prefetch={false} className="mx-auto mb-24 mt-5 block w-fit rounded-full border border-zinc-500/40 px-5 py-3 text-sm">
         {fa ? "همهٔ مطالعه‌های موردی" : "Explore all case studies"}
       </Link>
-      {projects.map((project, i) => <Card
+      {orderPortfolioProjects(projects).map((project, i) => <Card
         key={project.title}
         {...project}
         i={i}
@@ -28,7 +28,7 @@ export default function Projects({ locale }: { locale: Locale }) {
     <section id="collaborations" className="mobile-project-stack">
       <h2 className="text-3xl text-center mb-10">{fa ? "همکاری‌ها و پروژه‌های آزمایشی" : "Collaborations & experiments"}</h2>
       <div className="mobile-collab-grid grid sm:grid-cols-2 lg:grid-cols-3 gap-5">
-        {other_projects.map((project, i) => <CardCollab
+        {orderPortfolioProjects(other_projects).map((project, i) => <CardCollab
           key={project.title}
           {...project}
           i={i}
