@@ -109,8 +109,8 @@ const Nav = ({ locale }: { locale: Locale }) => {
 				}}
 			/>
 			<div className={styles.cards}>
-				<div className="min-w-0 flex flex-col gap-2">
-					<div className="">
+				<div className={styles.primaryContacts}>
+					<div className={styles.primaryCard}>
 						<Card>
 							<Link
 								href="tel:+989332643163"
@@ -135,7 +135,7 @@ const Nav = ({ locale }: { locale: Locale }) => {
 							</Link>
 						</Card>
 					</div>
-					<div className="grid grid-cols-3 gap-2 sm:gap-4">
+					<div className={`${styles.socials} grid grid-cols-3 gap-2 sm:gap-4`}>
 						{socials.map((s, index) => (
 							<Card key={index}>
 								<Link
@@ -160,7 +160,7 @@ const Nav = ({ locale }: { locale: Locale }) => {
 						))}
 					</div>
 				</div>
-				<div className="flex flex-col gap-2">
+				<div className={styles.secondaryContact}>
 					<Card>
 						<Link
 							href="https://www.linkedin.com/in/emjayi/"
