@@ -8,22 +8,22 @@ import Hero from "@/app/components/Main/Hero"
 import Tools from "@/app/components/Tools"
 import Experience from "@/app/components/Main/Experience"
 import Script from "next/script"
-import Preloader from "@/app/components/Preloader"
 import Skills from "./components/Main/Skills"
 
-const INTRO_KEY = "emjayi-home-intro-v1"
+// Keep the existing session key so returning visitors do not replay the title.
+const HERO_ENTRY_KEY = "emjayi-home-intro-v1"
 let startedInDocument = false
 let homeMountedInDocument = false
 type HomeEntry = "pending" | "first" | "return"
 
-function claimIntro(): boolean {
+function claimFirstHeroMotion(): boolean {
   if (startedInDocument || window.location.hash || matchMedia("(prefers-reduced-motion: reduce)").matches) return false
   const navigation = performance.getEntriesByType("navigation")[0] as PerformanceNavigationTiming | undefined
   if (navigation?.type === "back_forward") return false
   startedInDocument = true
   try {
-    if (sessionStorage.getItem(INTRO_KEY)) return false
-    sessionStorage.setItem(INTRO_KEY, "1")
+    if (sessionStorage.getItem(HERO_ENTRY_KEY)) return false
+    sessionStorage.setItem(HERO_ENTRY_KEY, "1")
   } catch {
     // Module state still prevents a replay on in-page Back navigation.
   }
@@ -93,11 +93,10 @@ function useHomeReturnMotion(root: { current: HTMLElement | null }) {
 export default function Home({ locale }: { locale: Locale }) {
   const [entry, setEntry] = useState<HomeEntry>(() => startedInDocument ? "return" : "pending")
   const chosen = useRef<"first" | "return">()
-  const [introRevealed, setIntroRevealed] = useState(false)
   const root = useRef<HTMLElement>(null)
   useHomeReturnMotion(root)
   useEffect(() => {
-    chosen.current ??= claimIntro() ? "first" : "return"
+    chosen.current ??= claimFirstHeroMotion() ? "first" : "return"
     setEntry(chosen.current)
   }, [])
   return (
@@ -126,9 +125,8 @@ export default function Home({ locale }: { locale: Locale }) {
         }}
       />
 
-      {entry === "first" && <Preloader locale={locale} onReveal={setIntroRevealed} />}
       <main className="portfolio" ref={root}>
-        <Hero locale={locale} entry={entry === "first" && !introRevealed ? "pending" : entry} />
+        <Hero locale={locale} entry={entry} />
         <div className="portfolio-content" data-home-exit-piece="">
           <Projects locale={locale} />
           <div id="skills" className="mx-auto max-w-5xl">
