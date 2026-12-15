@@ -29,3 +29,25 @@
     to   { transform: translateY(0); }
   }
 }
+
+.content{width:min(100%,71rem);margin-inline:auto;display:grid;gap:12px;align-items:center}
+.cards{display:grid;gap:8px;min-width:0}
+.primaryContacts{display:grid;gap:8px;min-width:0}
+@media(min-width:620px){.cards{grid-template-columns:minmax(0,2fr) minmax(0,1fr)}.cards>div:last-child>div{height:100%}.cards>div:last-child a{height:100%}}
+@media(min-width:920px){.content{grid-template-columns:minmax(0,1.6fr) minmax(250px,1fr);gap:18px}}
+@media(max-width:619px){
+  .reveal{padding-block:16px}
+  .content{gap:8px}
+  .mobileIntro{margin-bottom:0;font-size:.85rem}
+  .mobileIntro h2,.mobileIntro p{font-size:.85rem;line-height:1.35}
+  .cards{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+  .primaryContacts{display:contents}
+  .primaryCard{grid-area:1/1}
+  .secondaryContact{grid-area:1/2}
+  .primaryCard>div,.secondaryContact>div{height:100%}
+  .socials{grid-area:2/1/3/3;gap:6px}
+  .cards a{height:100%;min-height:52px;padding:6px;gap:3px}
+  .cards a>span:first-child{width:29px;height:29px;flex:none}
+  .cards a>span:first-child svg{width:16px;height:16px}
+  .cards a span+div span{font-size:.74rem;line-height:1.2;margin-block-start:2px;text-align:center}
+}

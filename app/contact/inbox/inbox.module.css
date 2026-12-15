@@ -1,0 +1,19 @@
+.inbox{max-width:760px;margin:0 auto;min-height:62svh;padding:clamp(2rem,6vw,6rem) 0 3rem;color:#f4f3f6}
+.inbox header,.messageHeader,.delivery{display:flex;justify-content:space-between;align-items:flex-start;gap:.75rem;flex-wrap:wrap}
+.inbox header p{color:#ffd178;font-size:.8rem}
+.inbox h1{font-size:clamp(2.2rem,6vw,4.3rem);line-height:1.1;margin:.35rem 0 1.4rem}
+.inbox h2{font-size:1.15rem;font-weight:650;margin:0;color:white}
+.inbox p,.inbox time,.delivery span{color:#bebac6}
+.auth,.messages article{border:1px solid #ffffff24;background:#101014;border-radius:16px;padding:1rem}
+.auth{max-width:31rem;display:grid;gap:.72rem}
+.auth form{display:grid;gap:.55rem}
+.auth label{display:grid;gap:.35rem;font-size:.9rem}
+.auth input{width:100%;border:1px solid #ffffff45;background:#08080b;border-radius:8px;padding:.55rem}
+.inbox button{border:1px solid #ffffff46;border-radius:100px;padding:.42rem .82rem;min-height:38px;width:fit-content}
+.inbox button:disabled{opacity:.65;cursor:wait}
+.inbox button:hover,.inbox a:hover{color:#ffd178;border-color:#ffd178}
+.inbox :is(button,a,input):focus-visible{outline:2px solid #ffd178;outline-offset:2px}
+.inbox .error{color:#ff9a9e}
+.messages{display:grid;gap:.75rem;margin-top:1rem}
+.body{white-space:pre-wrap;overflow-wrap:anywhere;margin:1.1rem 0}
+.messageHeader a,.inbox time,.delivery{font-size:.83rem;overflow-wrap:anywhere}

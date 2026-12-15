@@ -37,7 +37,7 @@ export function PortfolioScene({ children, initialSeed }: { children: ReactNode;
   )
 }
 
-type Section = "projects" | "tools" | "blog" | "about" | "skills"
+type Section = "projects" | "tools" | "blog" | "about" | "skills" | "inbox"
 
 export function PortfolioPage({
   locale,
