@@ -47,6 +47,10 @@ const topicIcons: Partial<Record<string, LucideIcon>> = {
   "Corporate website": Building2,
 }
 
+export function hasProjectStackBrand(tag: string) {
+  return Object.prototype.hasOwnProperty.call(brandMarks, tag)
+}
+
 export function ProjectStackMark({ tag }: { tag: string }) {
   const mark = brandMarks[tag]
   if (mark) {
