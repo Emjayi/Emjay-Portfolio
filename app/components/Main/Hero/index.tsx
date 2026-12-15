@@ -5,7 +5,7 @@ import { ArrowDown, ArrowUpRight, Github, Instagram, Linkedin, Shuffle } from "l
 import Link from "next/link"
 import { barePath, localPath, type Locale } from "@/lib/locale"
 import { usePathname } from "next/navigation"
-import { ContactPanel } from "@/app/components/contact-panel"
+import Footer from "@/app/components/Footer"
 import { LanguageSwitcher } from "../../language-switcher"
 import { useSectionScroll } from "@/app/theme-provider"
 import { LightField } from "./LightField"
@@ -53,7 +53,7 @@ export function PortfolioPage({
     <div className={styles.interior}>
       <PortfolioHeader locale={locale} section={section} />
       {children}
-      <ContactPanel locale={locale} />
+      <Footer locale={locale} />
     </div>
   )
 }
@@ -94,7 +94,11 @@ function PortfolioHeader({ locale, section }: { locale: Locale; section?: Sectio
             {fa ? "وبلاگ" : "Blog"}
           </Link>
         </Magnetic>
-        {section === "about" && <Magnetic spring><Link href={localPath("/about", locale)} aria-current="page">{fa ? "دربارهٔ من" : "About"}</Link></Magnetic>}
+        <Magnetic spring>
+          <Link href={localPath("/about", locale)} aria-current={section === "about" ? "page" : undefined}>
+            {fa ? "دربارهٔ من" : "About"}
+          </Link>
+        </Magnetic>
       </nav>
       <div className={styles.actions}>
         <LanguageSwitcher className={styles.language} />

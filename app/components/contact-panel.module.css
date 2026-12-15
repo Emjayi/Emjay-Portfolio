@@ -1,15 +1,4 @@
-.panel{background:#09090d;border-block-start:1px solid #ffffff20;scroll-margin-top:16px;padding:clamp(36px,7vw,76px) 5vw;color:#f5f3f7}
-.inner{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,.82fr);max-width:1130px;margin:auto;gap:clamp(24px,6vw,84px);align-items:start}
-.copy .kicker{color:#ffba26;margin:0 0 9px;font-size:.84rem;font-weight:650}
-.copy h2{font-size:clamp(2.55rem,5.5vw,5.1rem);line-height:1.12;letter-spacing:-.025em;text-wrap:balance}
-.panel:lang(en) h2{font-family:var(--font-calsans),sans-serif}
-.panel:lang(fa) h2{font-weight:680;line-height:1.38;letter-spacing:0}
-.copy h2 span{color:#ffba26}
-.copy p{max-width:47ch;color:#c5c2cd;line-height:1.7;margin-top:12px}
-.links{display:flex;flex-wrap:wrap;gap:8px;margin-top:20px}
-.links a{display:inline-flex;align-items:center;min-height:40px;gap:6px;color:#e7e3ea;border:1px solid #ffffff28;border-radius:99px;padding:7px 11px;font-size:.83rem}
-.links a:hover,.draft a:hover{color:#ffba26;border-color:#ffba26}
-.form{display:grid;gap:10px;padding:clamp(14px,2vw,24px);border:1px solid #ffffff22;border-radius:16px;background:#101016}
+.form{display:grid;gap:10px;padding:clamp(14px,2vw,24px);border:1px solid #ffffff22;border-radius:12px}
 .form label{display:grid;gap:5px;font-size:.87rem;color:#d7d3dc;min-width:0}
 .form input,.form textarea{color:#faf9ff;background:#08080d;padding:8px 10px;border:1px solid #ffffff30;border-radius:7px;min-height:39px;min-width:0}
 .form textarea{resize:vertical}
@@ -19,5 +8,4 @@
 .draft{display:flex;flex-wrap:wrap;gap:10px;align-items:center;font-size:.8rem;color:#ffcf7a}
 .draft button,.draft a{text-decoration:underline;text-underline-offset:3px}
 .draft label{width:100%}
-.panel :is(a,button,input,textarea):focus-visible{outline:2px solid #ffba26;outline-offset:3px}
-@media(max-width:700px){.inner{grid-template-columns:1fr}.panel{padding-block:28px 36px}}
+.form :is(a,button,input,textarea):focus-visible{outline:2px solid #ffba26;outline-offset:3px}

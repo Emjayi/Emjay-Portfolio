@@ -3,7 +3,6 @@
   display:block;height:100%;
   >div {padding:1rem;background:#141416;border-color:#ffffff20}
   h2 {font-size:1.15rem;font-weight:500;margin:.25rem .25rem 1rem}
-  h2::after {content:"↗";float:inline-end;color:#aaa}
 }
 .imageContainer {position:relative;aspect-ratio: 4/3;overflow:hidden;border-radius:12px}
 .inner {height:100%;img{object-fit:cover;object-position:top}}

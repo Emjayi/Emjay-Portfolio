@@ -1,11 +1,9 @@
 "use client";
-import React from "react";
 import { Card } from "../card";
 import Link from "next/link";
 import { ArrowLeft, ArrowUpIcon, Github, Linkedin, PhoneCall } from "lucide-react";
 import { usePathname } from "next/navigation";
-import { useInView } from "framer-motion";
-import BackForFooter from "./back";
+import { ContactForm } from "../contact-panel";
 import Script from "next/script";
 import { useLocale } from "@/app/components/locale-provider";
 import { LanguageSwitcher } from "@/app/components/language-switcher";
@@ -45,100 +43,48 @@ export default function Footer({ locale: requestedLocale }: { locale?: Locale } 
 	const locale = requestedLocale ?? contextLocale;
 	const fa = locale === "fa";
 	const isHome = ["/", "/fa", "/fa/", "/en", "/en/"].includes(pathName);
-	const ref = React.useRef(null);
-	const inView = useInView(ref, { margin: "15% 0px" });
-	return (
-		<footer
-			id="contacts"
-			aria-label={fa ? "راه‌های تماس" : "Contact"}
-			ref={ref}
-			className="relative h-screen "
-			style={{ clipPath: "polygon(0% 0, 100% 0%, 100% 100%, 0 100%)" }}
-		>
-			<h2 className="sr-only">{fa ? "تماس با من" : "Get in touch"}</h2>
-			{inView && <BackForFooter locale={locale} />}
-			<div className="relative h-[calc(100vh+100vh)] -top-[100vh]">
-				<div className="h-[800px] sticky top-[calc(100vh-95vh)]">
-					<div className=" bg-gradient-to-tl from-zinc-900/0 via-zinc-300/20 dark:via-zinc-900/80 to-zinc-900/50 dark:to-zinc-900/0 py-8 sm:px-12 h-full w-full flex flex-col justify-between items-center">
-						<Section1 locale={locale} isHome={isHome} />
-						{isHome && (
-							<a
-								href="#home" onClick={scrollToHome}
-								className="absolute hidden lg:flex items-center gap-2 bottom-16 end-16 cursor-pointer text-xl duration-500 p-2 text-zinc-600 text-zinc-500 hover:text-zinc-300"
-							>
-								<ArrowUpIcon width={22} height={22} />
-								<p>{fa ? "بازگشت به بالا" : "Back to top"}</p>
-							</a>
-						)}
-						{!isHome && (
-							<>
-								<Link
-									href={localPath("/", locale)}
-									className="absolute hidden lg:flex items-center gap-2 bottom-16 lg:end-16 cursor-pointer text-xl duration-500 p-2 text-zinc-600 text-zinc-500 hover:text-zinc-300"
-								>
-									<ArrowLeft width={22} height={22} className="rtl:rotate-180" />
-									<p>{fa ? "بازگشت به صفحهٔ اصلی" : "Back to home"}</p>
-								</Link>
-							</>
-						)}
-
-					</div>
-				</div>
-			</div>
-		</footer>
-	);
-}
-
-const Section1 = ({ locale, isHome }: { locale: Locale; isHome: boolean }) => {
-	const scrollToHome = useSectionScroll();
-	const fa = locale === "fa";
 	const copyrightYear = new Intl.DateTimeFormat(fa ? "fa-IR-u-ca-persian-nu-arabext" : "en-US", {
 		year: "numeric", timeZone: "Asia/Tehran",
 	}).format(new Date());
+	const back = isHome ? (
+		<a href="#home" onClick={scrollToHome} className="inline-flex items-center gap-2 transition-colors hover:text-zinc-200">
+			<ArrowUpIcon width={22} height={22} aria-hidden />
+			<span>{fa ? "بازگشت به بالا" : "Back to top"}</span>
+		</a>
+	) : (
+		<Link href={localPath("/", locale)} className="inline-flex items-center gap-2 transition-colors hover:text-zinc-200">
+			<ArrowLeft width={22} height={22} className="rtl:rotate-180" aria-hidden />
+			<span>{fa ? "بازگشت به صفحهٔ اصلی" : "Back to home"}</span>
+		</Link>
+	);
 	return (
-		<div className="flex flex-col sm:h-screen sm:justify-center justify-between items-center">
-			{isHome && (
-				<a
-					href="#home" onClick={scrollToHome}
-					className="absolute flex gap-2 justify-center sm:hidden w-[100vw] text-center right-0 top-32"
-				>
-					<ArrowUpIcon width={22} height={22} />
-					<p>{fa ? "بازگشت به بالا" : "Back to top"}</p>
-				</a>
-			)}
-			{!isHome && (
-				<>
-					<Link
-						href={localPath("/", locale)}
-						className="absolute flex gap-2 justify-center sm:hidden w-[100dvw] text-center right-0 top-32"
-					>
-						<ArrowLeft width={22} height={22} className="rtl:rotate-180" />
-						<p>{fa ? "بازگشت به صفحهٔ اصلی" : "Back to home"}</p>
-					</Link>
-				</>
-			)}
-			<h2 className="absolute block sm:hidden w-[100vw] text-center right-0 top-48">
-				{fa ? "به توسعه‌دهندهٔ فول‌استک نیاز دارید؟" : "Need a full-stack developer?"}
-			</h2>
-			<p className="absolute block sm:hidden w-[100vw] text-zinc-400 text-sm text-center right-0 top-56">
-				{fa ? "با من تماس بگیرید." : "Give me a call."}
-			</p>
-			<Nav locale={locale} />
-			<div className=" -mt-6 sm:absolute sm:bottom-8 w-full text-zinc-400  text-sm text-center mx-auto">
-				{!isHome && <LanguageSwitcher />}
-				<p className="hidden sm:block">
-					{fa ? "تمام حقوق محفوظ است." : "All rights reserved."} <br className="hidden sm:block" /> <Link href={localPath("/", locale)} className="hover:text-zinc-100">{fa ? "محمدجواد سپاهی" : "Emjay Sepahi"}</Link> <bdi dir="ltr">©{copyrightYear}</bdi>
-				</p>
+		<footer id="contacts" tabIndex={-1} aria-label={fa ? "راه‌های تماس" : "Contact"} className="relative scroll-mt-4 px-4 pt-20 pb-8 sm:px-12 sm:pt-28">
+			<div className="mx-auto w-fit max-w-full">
+				<div className="mb-6 text-center sm:hidden">
+					<div className="mb-5 text-zinc-300">{back}</div>
+					<h2>{fa ? "به توسعه‌دهندهٔ فول‌استک نیاز دارید؟" : "Need a full-stack developer?"}</h2>
+					<p className="mt-1 text-sm text-zinc-400">{fa ? "با من تماس بگیرید." : "Give me a call."}</p>
+				</div>
+				<Nav locale={locale} />
+				<div className="mt-4">
+					<ContactForm locale={locale} />
+				</div>
 			</div>
-		</div>
+			<div className="relative mt-8 text-center text-sm text-zinc-400">
+				{!isHome && <LanguageSwitcher />}
+				<p>
+					{fa ? "تمام حقوق محفوظ است." : "All rights reserved."} <br /> <Link href={localPath("/", locale)} className="hover:text-zinc-100">{fa ? "محمدجواد سپاهی" : "Emjay Sepahi"}</Link> <bdi dir="ltr">©{copyrightYear}</bdi>
+				</p>
+				<div className="absolute bottom-0 end-0 hidden sm:block">{back}</div>
+			</div>
+		</footer>
 	);
 };
-
 
 const Nav = ({ locale }: { locale: Locale }) => {
 	const fa = locale === "fa";
 	return (
-		<div className="flex shrink-0 gap-20 mt-32">
+		<div className="flex min-w-0">
 			<Script
 				id="structured-data-organization"
 				type="application/ld+json"
@@ -159,7 +105,7 @@ const Nav = ({ locale }: { locale: Locale }) => {
 					}),
 				}}
 			/>
-			<div className="flex flex-col lg:flex-row w-full sm:items-stretch justify-start gap-2 mt-32 mb-12 sm:mb-0 sm:mt-0 lg:gap-2">
+			<div className="flex w-full min-w-0 flex-col justify-start gap-2 sm:items-stretch lg:flex-row">
 				<div className="flex flex-col lg:w-[40vw] gap-2 ">
 					<div className="">
 						<Card>
@@ -186,13 +132,13 @@ const Nav = ({ locale }: { locale: Locale }) => {
 							</Link>
 						</Card>
 					</div>
-					<div className="grid grid-cols-3 gap-4">
+					<div className="grid grid-cols-3 gap-2 sm:gap-4">
 						{socials.map((s, index) => (
 							<Card key={index}>
 								<Link
 									href={s.href}
 									target="_blank"
-									className="p-4 relative flex flex-col  items-center  duration-700 group lg:p-8"
+									className="px-2 py-4 relative flex flex-col items-center duration-700 group sm:px-4 lg:p-8"
 								>
 									{/* <span
 									className="absolute w-px h-2/3 bg-gradient-to-b from-zinc-200 via-zinc-200/80 dark:from-zinc-500 dark:via-zinc-500/50 to-transparent"
