@@ -44,13 +44,17 @@ export default function AboutPage() {
         <script type="application/ld+json" dangerouslySetInnerHTML={{__html: JSON.stringify(person).replace(/</g,"\\u003c")}} />
         <section className={styles.hero} aria-labelledby="about-title">
           <div className={styles.intro}>
-            <p className={styles.kicker}>{t("About me","دربارهٔ من")}</p>
-            <h1 id="about-title">{name[locale]}<span aria-hidden>.</span></h1>
-            <h2>{t("Full-stack developer & product designer","توسعه‌دهندهٔ فول‌استک و طراح محصول")}</h2>
+            <div className={styles.identity}>
+              <p className={styles.kicker}>{t("About me","دربارهٔ من")}</p>
+              <h1 id="about-title">{name[locale]}<span aria-hidden>.</span></h1>
+            </div>
+            <div className={styles.details}>
+              <h2>{t("Full-stack developer & product designer","توسعه‌دهندهٔ فول‌استک و طراح محصول")}</h2>
             <p className={styles.lead}>{t("I design and build digital products around the work people actually need to do. That might be a faster checkout, a seller dashboard, or a print job that starts on a phone and ends on Windows.","محصولات دیجیتال را بر اساس کاری که آدم‌ها واقعاً باید انجام بدهند طراحی و پیاده‌سازی می‌کنم؛ از خرید راحت‌تر و پنل فروشنده تا سفارشی که از گوشی شروع می‌شود و به چاپ در ویندوز می‌رسد.")}</p>
             <div className={styles.actions}>
               <a className={styles.primary} href="#cv">{t("Download CV","دریافت رزومه")}<ArrowDownToLine size={17} aria-hidden /></a>
               <Link className={styles.secondary} href={path("/projects")}>{t("Selected work","منتخب پروژه‌ها")}<ArrowUpRight size={17} aria-hidden /></Link>
+            </div>
             </div>
           </div>
           <figure className={styles.portrait}>
