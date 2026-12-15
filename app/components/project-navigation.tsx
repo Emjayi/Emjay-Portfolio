@@ -27,17 +27,40 @@ export function ProjectNavigation({ children }: { children: ReactNode }) {
   useLayoutEffect(() => {
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)")
     let slide: Animation | undefined
+    let restorePivot: (() => void) | undefined
     let routeTimer = 0
     let safetyTimer = 0
+    let noticeTimer = 0
     let pendingLink: HTMLAnchorElement | undefined
     let replay: HTMLAnchorElement | undefined
 
+    const notice = document.createElement("div")
+    notice.className = styles.navigationError
+    notice.setAttribute("role", "alert")
+    notice.setAttribute("dir", locale === "fa" ? "rtl" : "ltr")
+    document.body.append(notice)
+
+    function hideNotice() {
+      window.clearTimeout(noticeTimer)
+      notice.textContent = ""
+    }
+    function showTimeout() {
+      notice.textContent = locale === "fa"
+        ? "صفحه باز نشد. اتصال اینترنت را بررسی کنید و دوباره تلاش کنید."
+        : "Couldn’t load the page. Check your internet connection and try again."
+      noticeTimer = window.setTimeout(hideNotice, 9000)
+    }
+    function stopVisual() {
+      slide?.cancel()
+      slide = undefined
+      restorePivot?.()
+      restorePivot = undefined
+    }
     function clear() {
       window.clearTimeout(routeTimer)
       window.clearTimeout(safetyTimer)
       pendingLink = undefined
-      slide?.cancel()
-      slide = undefined
+      stopVisual()
     }
     function dispatch(link: HTMLAnchorElement) {
       if (!link.isConnected) return
@@ -47,48 +70,111 @@ export function ProjectNavigation({ children }: { children: ReactNode }) {
     finishRouteMotion.current = clear
 
     function onLink(event: MouseEvent) {
-      if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || reduced.matches || document.hidden) return
+      if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || document.hidden) return
       const link = event.target instanceof Element ? event.target.closest<HTMLAnchorElement>("a[href]") : null
       if (!link || link === replay || link.hasAttribute("download") || (link.target && link.target !== "_self")) return
       const to = new URL(link.href)
       const from = window.location.pathname
+      const currentHref = from + window.location.search + window.location.hash
       if (to.origin !== window.location.origin || to.pathname === from || to.pathname.startsWith("/language/")) return
 
       const main = document.querySelector<HTMLElement>("main")
       const footer = document.getElementById("contacts")
-      const content = main && footer && main.getBoundingClientRect().bottom < innerHeight * .4 ? footer : main
-      if (!content?.animate) return
+      const mainBounds = main?.getBoundingClientRect()
+      const atFooter = !!footer && !!mainBounds && mainBounds.bottom < innerHeight * .4
+      const content = atFooter ? footer : main
+      const bounds = atFooter ? footer?.getBoundingClientRect() : mainBounds
+      const useMotion = !reduced.matches && !!content?.animate && !!bounds
       event.preventDefault()
       event.stopPropagation()
       if (pendingLink === link) return
       clear()
+      hideNotice()
       pendingLink = link
+      let requested = false
 
-      const step = Math.min(28, Math.max(18, innerHeight * .032))
-      const position = (factor: number) => `0 ${Math.round(step * factor)}px`
-      slide = content.animate([
-        { translate: "0 0", offset: 0, easing: "cubic-bezier(.2,.55,.35,1)" },
-        { translate: position(1), offset: .026, easing: "ease-out" },
-        { translate: position(2.5), offset: .10, easing: "ease-out" },
-        { translate: position(4.1), offset: .29, easing: "ease-out" },
-        { translate: position(5.8), offset: .57, easing: "ease-out" },
-        { translate: position(8), offset: 1 },
-      ], { duration: 5400, fill: "forwards" })
-      slide.id = "portfolio-route-slide-down"
+      if (useMotion && content && bounds) {
+        // Reverse the title's bottom-hinged entrance. Anchor the hinge to the
+        // visible screen, not the bottom of a potentially very long document.
+        const origin = `50% ${Math.round(Math.max(0, Math.min(bounds.height, innerHeight - bounds.top)))}px`
+        const previousOrigin = content.style.getPropertyValue("transform-origin")
+        const previousPriority = content.style.getPropertyPriority("transform-origin")
+        content.style.setProperty("transform-origin", origin)
+        restorePivot = () => {
+          if (previousOrigin) content.style.setProperty("transform-origin", previousOrigin, previousPriority)
+          else content.style.removeProperty("transform-origin")
+        }
+        const perspective = Math.max(1040, innerHeight * 1.42)
+        const step = Math.min(10, Math.max(6, innerHeight * .011))
+        const duration = 5000
+        // Sample one continuous position/tilt curve. Linear interpolation
+        // between samples avoids repeated ease-outs (brief stops), and the
+        // browser animates a single composited transform without a JS loop.
+        const times = [0]
+        for (let ms = 20; ms < 600; ms += 20) times.push(ms)
+        for (let ms = 600; ms < 2000; ms += 70) times.push(ms)
+        for (let ms = 2000; ms < duration; ms += 260) times.push(ms)
+        times.push(duration)
+        slide = content.animate(times.map(ms => {
+          const time = ms / 1000
+          const down = 1.75 * step * -Math.expm1(-time / .28) + 4.2 * time / (1 + time / 7)
+          const tilt = 9 * Math.expm1(-time / .26)
+          return {
+            offset: ms / duration,
+            transform: `translate3d(0,${down.toFixed(3)}px,0) perspective(${perspective}px) rotateX(${tilt.toFixed(3)}deg)`,
+          }
+        }), { duration, easing: "linear", fill: "forwards" })
+        slide.id = "portfolio-route-slide-down"
+      }
 
-      // Let even a cached navigation show the first movement. After that,
-      // loading and the continued (slower) downward slide run together.
-      routeTimer = window.setTimeout(() => {
+      safetyTimer = window.setTimeout(() => {
+        if (window.location.pathname !== from || committedPath.current !== from) { clear(); return }
+        const position = slide && content ? getComputedStyle(content).transform : "none"
+        slide?.cancel()
+        slide = undefined
+        const currentProject = pending.current
+        if (currentProject) {
+          window.clearTimeout(currentProject.timer)
+          window.clearTimeout(currentProject.indicator)
+          pending.current = null
+          setLoading(false)
+        }
+        // A new navigation supersedes the still-pending Next router action.
+        // Its late response cannot pull the visitor away after the timeout.
+        if (requested) router.replace(currentHref, { scroll: false })
+        if (content && position !== "none" && !reduced.matches) {
+          const recovery = content.animate(
+            [{ transform: position }, { transform: "none" }],
+            { duration: 360, easing: "cubic-bezier(.23,.72,.28,1)" },
+          )
+          recovery.id = "portfolio-route-slide-back"
+          slide = recovery
+          void recovery.finished.then(() => {
+            if (slide !== recovery) return
+            slide = undefined
+            restorePivot?.()
+            restorePivot = undefined
+          }, () => {})
+        } else {
+          restorePivot?.()
+          restorePivot = undefined
+        }
+        showTimeout()
+      }, 5000)
+
+      const openDestination = () => {
         pendingLink = undefined
         if (window.location.pathname !== from || !link.isConnected) { clear(); return }
-        safetyTimer = window.setTimeout(clear, 9000)
+        if (!navigator.onLine) return
+        requested = true
         dispatch(link)
-      }, 132)
+      }
+      // Give cached pages a visible departure without holding reduced motion.
+      if (useMotion) routeTimer = window.setTimeout(openDestination, 132)
+      else openDestination()
     }
     function onPreference() {
-      const link = pendingLink
-      clear()
-      if (link) dispatch(link)
+      if (reduced.matches) stopVisual()
     }
 
     document.addEventListener("click", onLink, true)
@@ -98,12 +184,14 @@ export function ProjectNavigation({ children }: { children: ReactNode }) {
     return () => {
       clear()
       finishRouteMotion.current = null
+      hideNotice()
+      notice.remove()
       document.removeEventListener("click", onLink, true)
       window.removeEventListener("popstate", clear, true)
       window.removeEventListener("pageshow", clear)
       reduced.removeEventListener("change", onPreference)
     }
-  }, [])
+  }, [locale, router])
 
   useLayoutEffect(() => {
     if (committedPath.current === pathname) return
