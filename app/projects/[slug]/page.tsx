@@ -323,6 +323,17 @@ export default function ProjectPage({ params }: Props) {
               <CaseStudyGallery shots={shots} fa={fa} />
             </section>
           )}
+          {project.slug === "petros" && (
+            <details className={styles.petrosStudy}>
+              <summary>{t("See the About page’s 3D motion", "دیدن حرکت سه‌بعدی صفحهٔ دربارهٔ پطروس")}</summary>
+              <video controls playsInline muted preload="none" poster="/images/case-studies/petros/about-3d-desktop.webp" aria-label={t("Petros About page motion study", "مرور موشن صفحهٔ دربارهٔ پطروس")}>
+                <source src="/video/projects/petros-mobile.webm?cut=slow-study" media="(max-width: 700px)" type="video/webm" />
+                <source src="/video/projects/petros-mobile.mp4?cut=slow-study" media="(max-width: 700px)" type="video/mp4" />
+                <source src="/video/projects/petros.webm?cut=slow-study" type="video/webm" />
+                <source src="/video/projects/petros.mp4?cut=slow-study" type="video/mp4" />
+              </video>
+            </details>
+          )}
           {relatedPost && (
             <aside className={styles.journalLink} aria-label={t("Related article", "مقالهٔ مرتبط")}>
               <p>{t("Related article", "مقالهٔ مرتبط")}</p>
