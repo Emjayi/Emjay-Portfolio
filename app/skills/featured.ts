@@ -4,7 +4,7 @@ import { skills } from "./content"
 
 export const featuredSkill = skills[0]
 export const skillPath = "/skills/" + featuredSkill.slug
-export const skillRepo = "https://github.com/Emjayi/agent-workbench"
-export const skillSource = skillRepo + "/tree/main/skills/" + featuredSkill.slug
+export const skillRepo = "https://github.com/Emjayi/Emjay-Portfolio/tree/main/skills"
+export const skillSource = skillRepo + "/" + featuredSkill.slug
 export const installPrompt = "Install the Context Handoff skill from " + skillSource
 export const skillArt:Art = {icon:Layers3,mark:"SKILL.MD / HANDOFF",tone:"jade",lines:["Verified state","Open risks","Next action"]}

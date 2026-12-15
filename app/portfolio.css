@@ -16,7 +16,7 @@
   overflow:clip;
   background:linear-gradient(transparent, #050508a8 24vh);
 }
-.portfolio + #contacts {background:#050508a8}
+.portfolio + #contacts {background:#09090d}
 .portfolio:lang(en) :is(#projects,#collaborations,#experiences,#skills>div)>h2 {letter-spacing:-.04em}
 .portfolio #projects>a {margin-bottom:3rem;background:var(--ink)}
 .portfolio #projects>a:hover {background:var(--paper);color:var(--ink)}
