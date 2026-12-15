@@ -40,8 +40,13 @@ export function sameOrigin(request: Request) {
   } catch { return false }
 }
 
-export async function readJson(request: Request) {
-  if (!request.headers.get("content-type")?.startsWith("application/json")) return null
+export function isNativePost(request: Request) {
+  return request.headers.get("content-type")?.startsWith("application/x-www-form-urlencoded") ?? false
+}
+
+export async function readSubmission(request: Request) {
+  const native = isNativePost(request)
+  if (!native && !request.headers.get("content-type")?.startsWith("application/json")) return null
   const reader = request.body?.getReader()
   if (!reader) return null
   const decoder = new TextDecoder()
@@ -55,7 +60,9 @@ export async function readJson(request: Request) {
       if (size > 16_384) { await reader.cancel(); return null }
       body += decoder.decode(chunk.value, { stream: true })
     }
-    const result = JSON.parse(body + decoder.decode())
+    body += decoder.decode()
+    if (native) return Object.fromEntries(new URLSearchParams(body))
+    const result = JSON.parse(body)
     return result && typeof result === "object" && !Array.isArray(result) ? result as Record<string, unknown> : null
   } catch { return null }
   finally { reader.releaseLock() }

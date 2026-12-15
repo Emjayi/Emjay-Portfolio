@@ -42,7 +42,8 @@ export function InboxLogin() {
     <p>This inbox is private. Request a one-time code to the site owner’s email.</p>
     <button type="button" onClick={requestCode} disabled={state !== "idle"}>{state === "send" ? "Sending…" : sent ? "Send another code" : "Email me a code"}</button>
     {sent && <p role="status">Code sent. It expires in 15 minutes.</p>}
-    <form onSubmit={signIn}>
+    <form method="post" action="/api/contact-inbox" onSubmit={signIn}>
+      <input name="action" value="login" type="hidden" />
       <label>Sign-in code<input type="text" autoComplete="one-time-code" autoCapitalize="none" spellCheck={false} name="code"
         required minLength={16} maxLength={16} value={code} onChange={event => setCode(event.target.value.trim())} /></label>
       <button type="submit" disabled={state !== "idle"}>{state === "verify" ? "Checking…" : "Sign in"}</button>
