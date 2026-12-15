@@ -12,7 +12,8 @@
   color:var(--paper);
 }
 .interior {
-  padding:clamp(20px,4vh,58px) 5vw 0;
+  --portfolio-footer-gutter:5vw;
+  padding:clamp(20px,4vh,58px) var(--portfolio-footer-gutter) 0;
   /* Keep the shared atmosphere visible without competing with the page. */
   background:#09090daf;
   min-height:100svh;

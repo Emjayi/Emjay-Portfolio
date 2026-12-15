@@ -60,7 +60,7 @@ export default function Footer({ locale: requestedLocale }: { locale?: Locale } 
 	);
 	return (
 		<footer id="contacts" tabIndex={-1} aria-label={fa ? "راه‌های تماس" : "Contact"} className={`${styles.footer} relative scroll-mt-4`}>
-			<div className={`${styles.reveal} px-4 py-6 sm:px-12 sm:py-10`}>
+			<div className={`${styles.reveal} py-6 sm:py-10`}>
 				<div className={styles.content}>
 					<div className={`${styles.mobileIntro} mb-3 text-center sm:hidden`}>
 						<div className="mb-2 text-zinc-300">{back}</div>
