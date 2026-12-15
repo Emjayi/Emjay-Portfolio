@@ -3,6 +3,8 @@ const nextConfig = {
   // Both editorial collections are used by standalone server builds, including Persian deep links.
   experimental: {
     outputFileTracingIncludes: {
+      "/skills/files/*": ["./skills/*/SKILL.md"],
+      "/skills/bundle": ["./skills/README.md", "./skills/*/SKILL.md"],
       "/blog": ["./app/_posts/**/*.md", "./app/_posts-fa/**/*.md"],
       "/blog/*": ["./app/_posts/**/*.md", "./app/_posts-fa/**/*.md"],
       "/fa/blog": ["./app/_posts/**/*.md", "./app/_posts-fa/**/*.md"],

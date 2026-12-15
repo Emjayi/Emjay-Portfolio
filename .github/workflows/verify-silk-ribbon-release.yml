@@ -1,4 +1,4 @@
-name: Verify live portfolio interactions
+name: Verify curated portfolio and navigation
 on:
   push:
     branches: [verify-silk-ribbon-release]
@@ -7,85 +7,96 @@ permissions:
 jobs:
   browser:
     runs-on: ubuntu-latest
-    timeout-minutes: 6
+    timeout-minutes: 7
     steps:
-      - name: Check navigation motion and fit-to-screen gallery
+      - name: Verify restored hero, page contact, skills, and recaptured media
         run: |
           python3 -m pip -q install playwright
           if ! command -v google-chrome >/dev/null; then python3 -m playwright install chromium; fi
           python3 - <<'PY'
-          import shutil, time
+          import io, shutil, time, urllib.parse, zipfile
           from playwright.sync_api import sync_playwright
-          origin='https://www.emjayi.ir'
+          origin="https://www.emjayi.ir"
           with sync_playwright() as p:
-              b=p.chromium.launch(executable_path=shutil.which('google-chrome'),headless=True,args=['--no-sandbox'])
-              desk=b.new_context(viewport={'width':1360,'height':900},reduced_motion='no-preference')
-              desk.add_init_script("""window.markStarts=[];document.addEventListener('animationstart',e=>{if(e.animationName.includes('wordmark-ink'))window.markStarts.push(e.target.style.getPropertyValue('--glyph-delay'))});""")
-              page=desk.new_page()
-              page.goto(origin+'/',wait_until='domcontentloaded',timeout=45000)
-              heading=page.locator('#home h1')
-              font=heading.evaluate('el=>parseFloat(getComputedStyle(el).fontSize)')
-              assert 194<font<197,font
-              assert ''.join(heading.locator(':scope > span').all_inner_texts())=='eMJAY'
-              for attempt in range(2):
+              browser=p.chromium.launch(executable_path=shutil.which("google-chrome"),headless=True,args=["--no-sandbox"])
+              ctx=browser.new_context(viewport={"width":1360,"height":900},reduced_motion="no-preference")
+              ctx.add_init_script("""window.returnCount=0;const original=Element.prototype.animate;Element.prototype.animate=function(...args){const a=original.apply(this,args);queueMicrotask(()=>{if(a.id==='portfolio-home-return')window.returnCount++});return a;}""")
+              page=ctx.new_page()
+              for attempt in range(25):
                   try:
-                      page.wait_for_function('window.markStarts.length===5',timeout=2500)
-                      break
-                  except Exception:
-                      if attempt: raise
-                      page.reload(wait_until='domcontentloaded')
-              assert page.evaluate('window.markStarts')==['22ms','105ms','190ms','265ms','345ms']
-              nav=page.locator('header nav a').first
+                      r=page.goto(origin+"/?qa=restored",wait_until="domcontentloaded",timeout=12000)
+                      if r.ok and page.locator('#contacts form').count()==1 and page.get_by_text("Design.",exact=True).count()==1:
+                          break
+                  except Exception: pass
+                  time.sleep(4)
+              else: raise RuntimeError("New release did not reach production")
+              # Use the non-query canonical home history entry for the Back check.
+              page.goto(origin+"/",wait_until="domcontentloaded")
+              page.locator('#home canvas').wait_for(timeout=15000)
+              assert 125<page.locator('#home h1').evaluate("el=>parseFloat(getComputedStyle(el).fontSize)")<130
+              assert page.get_by_text("Develop.",exact=True).is_visible() and page.get_by_text("Create.",exact=True).is_visible()
+              logo=page.locator('#home header > a').first
+              box=logo.bounding_box()
+              page.mouse.move(box["x"]+box["width"]*.75,box["y"]+box["height"]*.75)
+              assert logo.evaluate("(el)=>el.style.translate")== ""
+              nav=page.locator('#home header nav a').first
               box=nav.bounding_box()
-              page.mouse.move(box['x']+box['width']/2,box['y']+box['height']/2)
-              page.mouse.move(box['x']+box['width']*.8,box['y']+box['height']*.64,steps=4)
-              page.wait_for_function("parseFloat(document.querySelector('header nav a').style.translate)>1",timeout=5000)
-              page.mouse.move(680,350)
-              page.wait_for_function("document.querySelector('header nav a').style.translate===''")
-              nav.click(); page.wait_for_url('**/projects')
-              page.go_back(wait_until='domcontentloaded')
-              page.wait_for_function("document.querySelector('#home')?.dataset.entry==='return'")
-              print('WORDMARK PASS: smaller, five timed letters, magnetic hover and release, no replay on Back',flush=True)
-              desk.close()
+              page.mouse.move(box["x"]+box["width"]*.50,box["y"]+box["height"]*.50)
+              page.mouse.move(box["x"]+box["width"]*.83,box["y"]+box["height"]*.62,steps=4)
+              page.wait_for_function("parseFloat(document.querySelector('#home header nav a').style.translate)>1")
+              page.mouse.move(800,300)
+              page.wait_for_function("document.querySelector('#home header nav a').style.translate===''",timeout=3500)
+              link=page.locator(".portfolio-content a[href='/projects/torghabe-bazar']").first
+              link.scroll_into_view_if_needed()
+              y=page.evaluate("scrollY")
+              link.click()
+              page.wait_for_url("**/projects/torghabe-bazar")
+              page.go_back(wait_until="domcontentloaded")
+              page.wait_for_function("window.returnCount>0")
+              assert abs(page.evaluate("scrollY")-y)<35,(y,page.evaluate("scrollY"))
+              assert page.locator('[data-home-preloader]').count()==0
+              print("HERO PASS: original size and copy, stars, stationary logo, spring nav, return fade with restored scroll",flush=True)
 
-              for prefix,width,height in [('',1360,900),('/fa',390,844),('',320,568)]:
-                  c=b.new_context(viewport={'width':width,'height':height},reduced_motion='reduce',has_touch=width<500,is_mobile=width<500)
-                  page=c.new_page()
-                  for retry in range(25):
-                      try:
-                          r=page.goto(origin+prefix+'/projects/torghabe-bazar?verify=gallery',wait_until='domcontentloaded',timeout=18000)
-                          if r.ok and page.locator('#technology ul').count()==1: break
-                      except Exception: pass
-                      time.sleep(4)
-                  else: raise RuntimeError('new gallery not visible')
-                  assert page.locator('dt').filter(has_text='Portfolio date').count()==0
-                  assert page.locator('dt').filter(has_text='تاریخ ثبت').count()==0
-                  assert page.locator('#technology [data-stack-mark="brand"]').count()==5
-                  assert page.locator('#technology li .sr-only').count()==5
-                  assert page.locator('[data-project-media]').first.evaluate('(el)=>getComputedStyle(el.closest("figure")).backgroundImage')=='none'
-                  if width<500:
-                      assert page.evaluate('document.documentElement.scrollWidth<=innerWidth+1')
-                  gallery=page.locator('#gallery-title + [role=region]')
-                  page.locator('#gallery-title').evaluate("el=>el.scrollIntoView({block:'start',behavior:'instant'})")
-                  assert gallery.bounding_box()['y']>=0
-                  v=gallery.bounding_box()
-                  assert v['y']+v['height']<=height+2,(prefix,width,height,v)
-                  assert gallery.get_by_role('group').count()>=1
-                  active=gallery.locator('.swiper-slide-active img')
-                  page.wait_for_function("document.querySelector('.swiper-slide-active img')?.naturalWidth>0")
-                  assert active.evaluate('el=>getComputedStyle(el).objectFit')=='contain'
-                  y=page.evaluate('scrollY')
-                  show=gallery.get_by_role('button',name='نمایش تصویر ۰۴' if prefix else 'Show screenshot 4',exact=True)
-                  show.click()
-                  page.wait_for_function("document.querySelector('.swiper-slide-active img')?.getAttribute('src')?.includes('product-mobile')")
-                  assert abs(page.evaluate('scrollY')-y)<3,(prefix,width,y,page.evaluate('scrollY'))
-                  nxt=gallery.get_by_role('button',name='تصویر بعدی' if prefix else 'Next screenshot')
-                  nxt.click()
-                  page.wait_for_function("document.querySelector('.swiper-slide-active img')?.getAttribute('src')?.includes('seller-desktop')")
-                  assert abs(page.evaluate('scrollY')-y)<3
-                  source=gallery.get_by_role('link',name='دانلود تصویر اصلی' if prefix else 'Download original screenshot')
-                  assert 'seller-desktop' in source.get_attribute('href')
-                  print(prefix or '/',width,'GALLERY PASS: full stage and controls fit, both slide directions retained, technology row and transparent hero',flush=True)
-                  c.close()
-              b.close()
+              r=ctx.request.get(origin+"/skills/files/context-handoff")
+              assert r.ok
+              download=ctx.request.get(origin+"/skills/bundle")
+              assert download.ok
+              bundle=zipfile.ZipFile(io.BytesIO(download.body()))
+              raw=ctx.request.get("https://raw.githubusercontent.com/Emjayi/Emjay-Portfolio/main/skills/context-handoff/SKILL.md")
+              assert raw.ok and raw.text()==r.text()==bundle.read("skills/context-handoff/SKILL.md").decode()
+              page.goto(origin+"/skills/context-handoff",wait_until="domcontentloaded")
+              assert page.locator("main a[href='https://github.com/Emjayi/Emjay-Portfolio/tree/main/skills/context-handoff']").count()>=1
+              print("SKILLS PASS: portfolio source matches every downloadable Context Handoff copy",flush=True)
+
+              reduced=browser.new_context(viewport={"width":390,"height":844},is_mobile=True,has_touch=True,reduced_motion="reduce")
+              a=reduced.new_page()
+              for route,anchor_text in [("/projects","Contact"),("/fa/tools/context-pack","تماس"),("/skills","Contact"),("/about","Contact")]:
+                  a.goto(origin+route,wait_until="domcontentloaded")
+                  assert a.locator("#contacts").count()==1
+                  link=a.get_by_role("link",name=anchor_text,exact=True).first
+                  assert link.get_attribute("href")=="#contacts"
+                  link.click()
+                  a.wait_for_function("document.querySelector('#contacts').getBoundingClientRect().top<innerHeight")
+                  assert urllib.parse.urlparse(a.url).path==route
+                  assert a.locator('radialGradient[id="silk-west"]').count()==0
+              a.get_by_label("Name",exact=True).fill("Test visitor")
+              a.get_by_label("Your email",exact=True).fill("visitor@example.test")
+              a.get_by_label("Message",exact=True).fill("Demo draft fixture, nothing sent.")
+              a.get_by_role("button",name="Open email app").click()
+              draft=a.get_by_role("link",name="Reopen the email draft").get_attribute("href")
+              assert draft.startswith("mailto:hello@emjayi.ir?") and "visitor%40example.test" in draft
+              print("CONTACT PASS: local section on four routes; truthful email draft; no interior ribbons",flush=True)
+
+              a.goto(origin+"/projects/baroque",wait_until="domcontentloaded")
+              poster=a.locator('[data-project-media="baroque"] picture img').first
+              a.wait_for_function("document.querySelector('[data-project-media=baroque] picture img')?.naturalWidth===400")
+              assert 'baroque10-portrait' in poster.evaluate("el=>el.currentSrc")
+              a.goto(origin+"/projects/petros",wait_until="domcontentloaded")
+              a.get_by_role("button",name="Play preview").first.click()
+              a.wait_for_function("document.querySelector('[data-motion-preview=hero] video')?.duration>21")
+              assert "slow-study" in a.locator('[data-motion-preview="hero"] video').evaluate("el=>el.currentSrc")
+              for slug in ["alirezas-portfolio","chapsense","torghabe-bazar","morph-architects","takfazkala","rayler","kerpino-mvp","my-portfolio"]:
+                  r=ctx.request.get(origin+"/projects/"+slug)
+                  assert r.ok and "showcase-" in r.text(),slug
+              print("MEDIA PASS: Baroque portrait, Petros over 21 seconds, and eight curated project galleries",flush=True)
           PY
