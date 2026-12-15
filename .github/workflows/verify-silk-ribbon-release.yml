@@ -1,0 +1,31 @@
+name: Verify ribbon release snapshot
+on:
+  push:
+    branches: [verify-silk-ribbon-release]
+permissions:
+  contents: read
+jobs:
+  catalog:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        part: [0, 1, 2, 3]
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Hash public site source
+        env:
+          SHARD: ${{ matrix.part }}
+        run: |
+          python3 - <<'PY'
+          import hashlib, json, os, subprocess
+          from pathlib import Path
+          prefix = '.github/workflows/verify-silk-ribbon-release.yml'
+          files = [f for f in subprocess.check_output(['git','ls-files','-z']).decode().split('\0') if f and f != prefix]
+          assert len(files) == 605
+          for i, path in enumerate(sorted(files)):
+              if i % 4 == int(os.environ['SHARD']):
+                  data = Path(path).read_bytes()
+                  print("PORTFOLIO_SOURCE " + json.dumps(dict(file=path, sha=hashlib.sha1(data).hexdigest(), size=len(data)), separators=(',',':')))
+          PY
