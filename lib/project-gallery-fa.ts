@@ -2,6 +2,10 @@ import { curatedShowcases } from "./showcase-curation"
 import type { ProjectShot } from "./project-gallery"
 
 const captions: Record<string, string> = {
+  "rakhtrooz/home-desktop.webp": "کالکشن فصلی و ناوبری فروشگاه در دسکتاپ.",
+  "rakhtrooz/shop-desktop.webp": "فهرست محصولات و فیلترهای فروشگاه.",
+  "rakhtrooz/home-mobile.webp": "صفحهٔ اصلی فروشگاه و نوار ناوبری موبایل.",
+  "rakhtrooz/product-mobile.webp": "صفحهٔ محصول، انتخاب سایز و افزودن به سبد در موبایل.",
   "sol-studio/landing-desktop.webp": "تصویر آرشیوی صفحهٔ عمومی سل استودیو در دسکتاپ، با معرفی برند و راهنمای خدمات.",
   "sol-studio/landing-mobile.webp": "تصویر آرشیوی صفحهٔ عمومی موبایل، با ناوبری واکنش‌گرا و دکمهٔ اقدام.",
 

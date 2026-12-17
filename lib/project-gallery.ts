@@ -2,6 +2,12 @@ import { curatedShowcases, showcaseAsset } from "./showcase-curation"
 
 export type ProjectShot = { src: string; caption: string; alt: string; width: number; height: number; kind?: "detail" | "mobile" | "desktop" }
 export const projectGalleries: Record<string, ProjectShot[]> = {
+  rakhtrooz: [
+    { src: "/images/case-studies/rakhtrooz/home-desktop.webp", caption: "Seasonal campaign and storefront navigation.", alt: "Seasonal campaign and storefront navigation.", width: 1440, height: 900, kind: "desktop" },
+    { src: "/images/case-studies/rakhtrooz/shop-desktop.webp", caption: "Fashion catalog and product filters.", alt: "Fashion catalog and product filters.", width: 1440, height: 900, kind: "desktop" },
+    { src: "/images/case-studies/rakhtrooz/home-mobile.webp", caption: "Mobile storefront and compact navigation.", alt: "Mobile storefront and compact navigation.", width: 390, height: 844, kind: "mobile" },
+    { src: "/images/case-studies/rakhtrooz/product-mobile.webp", caption: "Mobile product view with sizing and cart controls.", alt: "Mobile product view with sizing and cart controls.", width: 390, height: 844, kind: "mobile" },
+  ],
   "torghabe-bazar": [
     {
       "src": "/images/case-studies/torghabe-bazar/home-desktop.webp",
