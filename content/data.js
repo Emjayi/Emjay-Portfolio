@@ -37,6 +37,21 @@ export const posts = [
 
 // Projects collection - Main portfolio projects
 export const projects = [
+  {
+    title: "Rakhtrooz",
+    description: "A Persian, single-seller fashion storefront with seasonal collections, responsive product pages and a demo checkout.",
+    date: "2026-12-17",
+    author: "Emjay Sepahi",
+    category: "Ecommerce",
+    tags: "persian ecommerce, fashion storefront, rtl, nextjs, responsive design",
+    image: "/images/projects/rakhtrooz.webp",
+    body: "Rakhtrooz is a Persian RTL fashion store demo. The experience covers product discovery, category filters, size selection and cart without collecting real orders or payments.",
+    src: "rakhtrooz.webp",
+    images: [],
+    link: "https://rakhtrooz.vercel.app/",
+    color: "#49332b",
+    git_link: null
+  },
 {
 	title: "Rayler",
 	description:

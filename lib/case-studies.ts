@@ -7,6 +7,13 @@ export type CaseStudy = {
   status: string
 }
 export const caseStudies: Record<string, CaseStudy> = {
+  rakhtrooz: {
+    summary: "A Persian RTL fashion storefront built for a single retailer, from seasonal campaigns through size selection and the shopping cart.",
+    challenge: "An adaptable commerce starter needed to feel like a fashion brand without carrying over the navigation or seller workflows of a marketplace.",
+    approach: "I paired original brand and campaign visuals with a narrow shopping flow. Categories, search and cart stay accessible on mobile, while sizing and the purchase action share the first view on product pages.",
+    highlights: [["Seasonal collections", "Campaign imagery leads into clothing, shoes and accessories."], ["RTL navigation", "Desktop category menus and mobile sheets make subcategories, search and cart available without crowding the page."], ["Product decisions", "Photography, size selection and the cart action sit together. The public demo does not take real orders or payments."]],
+    stack: ["Next.js", "React", "TypeScript", "Tailwind CSS"], status: "Interactive demo",
+  },
   rayler: {
     summary: "A multi-tenant workspace that connects a small business’s public website with the tools it uses to run day to day.",
     challenge: "Small teams often manage their website, catalog and internal operations in separate systems. Rayler needed to bring those jobs together without making every business use the same workflow.",
