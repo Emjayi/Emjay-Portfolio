@@ -196,3 +196,20 @@
 .petrosStudy summary {width:fit-content;cursor:pointer;color:var(--accent);font-size:.91rem}
 .petrosStudy summary:focus-visible {outline:2px solid var(--accent);outline-offset:4px}
 .petrosStudy video {display:block;width:100%;max-height:65svh;object-fit:contain;margin-block-start:13px;background:#09090d;border-radius:9px}
+
+/* Real screen recordings are opt-in and only load when played on the case-study page. */
+.walkthroughIntro { color:var(--muted);font-size:1rem;line-height:1.8;max-width:70ch;margin-block:14px 26px;text-wrap:pretty }
+.walkthroughGrid { display:grid;grid-template-columns:minmax(0,1fr) minmax(180px,25%);align-items:start;gap:clamp(14px,2.6vw,32px) }
+.walkthroughGrid figure { min-width:0;margin:0 }
+.walkthroughGrid video { display:block;inline-size:100%;block-size:auto;object-fit:contain;object-position:center;background:#09090d;border:1px solid var(--rule);border-radius:clamp(13px,1.5vw,20px);overflow:hidden;box-shadow:0 12px 36px #0003 }
+.walkthroughDesktop video { aspect-ratio:16/9 }
+.walkthroughMobile video { aspect-ratio:9/16 }
+.walkthroughMobile { max-inline-size:300px;inline-size:100%;justify-self:center }
+.walkthroughGrid figcaption { display:flex;justify-content:space-between;align-items:center;gap:12px;color:var(--ink);font-size:.9rem;font-weight:600;padding-block:10px 0 }
+.walkthroughGrid figcaption small { color:var(--muted);font-size:.75rem;font-weight:400;font-variant-numeric:tabular-nums }
+.walkthroughGrid video:focus-visible { outline:2px solid var(--accent);outline-offset:4px }
+@media(max-width:700px) {
+  .walkthroughGrid { grid-template-columns:minmax(0,1fr);gap:28px }
+  .walkthroughMobile { max-inline-size:min(100%,300px) }
+  .walkthroughIntro { font-size:.91rem;margin-block:10px 20px }
+}

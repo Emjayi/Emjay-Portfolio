@@ -90,8 +90,10 @@ export default function ProjectPage({ params }: Props) {
   const summary = study?.summary ?? project.description
   const isCollaboration = caseStudies[project.slug]?.status === "Collaboration"
   const url = siteOrigin + path("/projects/" + project.slug)
+  const hasRakhtroozWalkthrough = project.slug === "rakhtrooz"
   const sections = [
     { id: "overview", name: t("Overview", "معرفی") },
+    ...(hasRakhtroozWalkthrough ? [{ id: "walkthrough", name: t("Walkthrough", "پیمایش فروشگاه") }] : []),
     ...(study?.highlights.length ? [{ id: "decisions", name: t("Design decisions", "تصمیم‌های طراحی") }] : []),
     ...(detail ? [{ id: "implementation", name: t("Process", "مسیر پروژه") }] : []),
     ...(shots.length ? [{ id: "gallery-title", name: t("Gallery", "گالری") }] : []),
@@ -253,6 +255,34 @@ export default function ProjectPage({ params }: Props) {
               </div>
             </div>
           </section>
+          {hasRakhtroozWalkthrough && (
+            <section className={`${styles.section} ${styles.walkthrough}`} id="walkthrough" aria-labelledby="walkthrough-title">
+              <p className={styles.storyEyebrow}>{t("Real storefront", "نمای واقعی فروشگاه")}</p>
+              <h2 id="walkthrough-title">{t("Rakhtrooz in motion", "رخت‌روز در حرکت")}</h2>
+              <p className={styles.walkthroughIntro}>{t(
+                "Two complete native homepage recordings — desktop and mobile, from the opening campaign to the footer.",
+                "دو ضبط واقعی و کامل از صفحهٔ اصلی، در دسکتاپ و موبایل؛ از بنر آغازین تا فوتر فروشگاه."
+              )}</p>
+              <div className={styles.walkthroughGrid}>
+                <figure className={styles.walkthroughDesktop} data-rakhtrooz-recording="desktop">
+                  <video controls playsInline muted preload="none" poster="/video/projects/rakhtrooz-home-desktop.webp"
+                    aria-label={t("Rakhtrooz desktop homepage recording", "ویدیوی صفحهٔ اصلی رخت‌روز در دسکتاپ")}
+                    width={1920} height={1080}>
+                    <source src="/video/projects/rakhtrooz-home-desktop.mp4" type="video/mp4" />
+                  </video>
+                  <figcaption><span>{t("Desktop", "دسکتاپ")}</span><small dir="ltr">16:9 · 0:28</small></figcaption>
+                </figure>
+                <figure className={styles.walkthroughMobile} data-rakhtrooz-recording="mobile">
+                  <video controls playsInline muted preload="none" poster="/video/projects/rakhtrooz-home-mobile.webp"
+                    aria-label={t("Rakhtrooz mobile homepage recording", "ویدیوی صفحهٔ اصلی رخت‌روز در موبایل")}
+                    width={1080} height={1920}>
+                    <source src="/video/projects/rakhtrooz-home-mobile.mp4" type="video/mp4" />
+                  </video>
+                  <figcaption><span>{t("Mobile", "موبایل")}</span><small dir="ltr">9:16 · 0:26</small></figcaption>
+                </figure>
+              </div>
+            </section>
+          )}
           {study && study.highlights.length > 0 && (
             <section className={styles.section} id="decisions">
               <h2>{isCollaboration ? t("Project highlights", "نکته‌های پروژه") : t("What I built", "آنچه ساختم")}</h2>
