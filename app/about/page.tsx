@@ -6,9 +6,9 @@ import { localPath } from "@/lib/locale"
 import { generateMetadata as seo } from "@/lib/seo-utils"
 import { siteOrigin } from "@/lib/site"
 import styles from "./about.module.css"
-import { AboutStarPortrait } from "./star-portrait"
+import Image from "next/image"
 
-const starPortrait = "/images/about/emjay-portrait-stars-v2.webp"
+const portrait = "/images/about/emjay-orange-portrait.webp"
 const name = { en: "Emjay Sepahi", fa: "محمدجواد سپاهی" }
 const linkedin = "https://www.linkedin.com/in/emjayi/"
 const github = "https://github.com/Emjayi"
@@ -26,7 +26,7 @@ export default function AboutPage() {
   const locale = getLocale()
   const t = (en: string, fa: string) => locale === "fa" ? fa : en
   const path = (p: string) => localPath(p, locale)
-  const person = {"@context":"https://schema.org","@type":"ProfilePage",mainEntity:{"@type":"Person",name:name[locale],alternateName:name[locale==="en"?"fa":"en"],url:siteOrigin,image:new URL(starPortrait,siteOrigin).href,jobTitle:t("Full-stack developer and product designer","توسعه‌دهندهٔ فول‌استک و طراح محصول"),sameAs:[github,linkedin]}}
+  const person = {"@context":"https://schema.org","@type":"ProfilePage",mainEntity:{"@type":"Person",name:name[locale],alternateName:name[locale==="en"?"fa":"en"],url:siteOrigin,image:new URL(portrait,siteOrigin).href,jobTitle:t("Full-stack developer and product designer","توسعه‌دهندهٔ فول‌استک و طراح محصول"),sameAs:[github,linkedin]}}
   const tracks = [
     { icon: Layers3, label:t("Product design","طراحی محصول"), detail:t("Clear interfaces for the steps people repeat, from finding an item to managing a storefront.","رابط‌هایی روشن برای کارهای روزمره، از پیدا کردن محصول تا مدیریت فروشگاه.") },
     { icon: Braces, label:t("Full-stack development","توسعهٔ فول‌استک"), detail:t("React and Next.js on the web, with Node.js, NestJS and PostgreSQL behind the interface.","رابط وب با React و Next.js و سرویس‌های پشت آن با Node.js، NestJS و PostgreSQL.") },
@@ -58,7 +58,7 @@ export default function AboutPage() {
             </div>
           </div>
           <figure className={styles.portrait}>
-            <AboutStarPortrait src={starPortrait} alt={t("Star-point portrait of Emjay Sepahi","پرترهٔ ستاره‌ای محمدجواد سپاهی")} />
+            <Image className={styles.portraitBase} src={portrait} width={864} height={1080} sizes="(max-width: 760px) 75vw, 36vw" priority alt={t("Portrait of Emjay Sepahi","پرترهٔ محمدجواد سپاهی")} />
           </figure>
         </section>
 

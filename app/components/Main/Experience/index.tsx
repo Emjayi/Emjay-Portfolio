@@ -22,7 +22,7 @@ const exp = [
 	{
 		title: "Kerpino",
 		startDate: "2025-01",
-		endDate: null,
+		endDate: "2026-04",
 		jobTitle: "Full-Stack Developer",
 	},
 	{
@@ -34,7 +34,7 @@ const exp = [
 	{
 		title: "Rayler",
 		startDate: "2026-08",
-		endDate: null,
+		endDate: "2026-10",
 		jobTitle: "Product Development",
 	},
 ];

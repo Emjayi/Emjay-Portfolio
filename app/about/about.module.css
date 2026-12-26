@@ -77,3 +77,6 @@
   .grid{grid-template-columns:1fr;gap:1.65rem}
   .card svg{margin-bottom:.65rem}
 }
+
+/* Keep the original profile portrait uncropped within the About layout. */
+.portraitBase{margin-inline:auto;width:auto;max-width:100%;max-height:min(61svh,35rem);height:auto;object-fit:contain;border-radius:1rem}
