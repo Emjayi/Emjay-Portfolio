@@ -5,13 +5,12 @@ import { getLocale } from "@/lib/locale-server"
 import { localPath } from "@/lib/locale"
 import { generateMetadata as seo } from "@/lib/seo-utils"
 import { siteOrigin } from "@/lib/site"
+import { socialLinks, socialSameAs } from "@/lib/social-links"
 import styles from "./about.module.css"
 import Image from "next/image"
 
 const portrait = "/images/about/emjay-orange-portrait.webp"
 const name = { en: "Emjay Sepahi", fa: "محمدجواد سپاهی" }
-const linkedin = "https://www.linkedin.com/in/emjayi/"
-const github = "https://github.com/Emjayi"
 
 export function generateMetadata() {
   const locale = getLocale()
@@ -26,7 +25,7 @@ export default function AboutPage() {
   const locale = getLocale()
   const t = (en: string, fa: string) => locale === "fa" ? fa : en
   const path = (p: string) => localPath(p, locale)
-  const person = {"@context":"https://schema.org","@type":"ProfilePage",mainEntity:{"@type":"Person",name:name[locale],alternateName:name[locale==="en"?"fa":"en"],url:siteOrigin,image:new URL(portrait,siteOrigin).href,jobTitle:t("Full-stack developer and product designer","توسعه‌دهندهٔ فول‌استک و طراح محصول"),sameAs:[github,linkedin]}}
+  const person = {"@context":"https://schema.org","@type":"ProfilePage",mainEntity:{"@type":"Person",name:name[locale],alternateName:name[locale==="en"?"fa":"en"],url:siteOrigin,image:new URL(portrait,siteOrigin).href,jobTitle:t("Full-stack developer and product designer","توسعه‌دهندهٔ فول‌استک و طراح محصول"),sameAs:socialSameAs}}
   const tracks = [
     { icon: Layers3, label:t("Product design","طراحی محصول"), detail:t("Clear interfaces for the steps people repeat, from finding an item to managing a storefront.","رابط‌هایی روشن برای کارهای روزمره، از پیدا کردن محصول تا مدیریت فروشگاه.") },
     { icon: Braces, label:t("Full-stack development","توسعهٔ فول‌استک"), detail:t("React and Next.js on the web, with Node.js, NestJS and PostgreSQL behind the interface.","رابط وب با React و Next.js و سرویس‌های پشت آن با Node.js، NestJS و PostgreSQL.") },
@@ -89,7 +88,7 @@ export default function AboutPage() {
           </div>
         </section>
         <footer className={styles.footer}>
-          <span>{name[locale]}</span><div><a href={github}>GitHub</a><a href={linkedin}>LinkedIn</a><Link href={path("/")+"#contacts"}><Mail size={16} aria-hidden />{t("Contact","تماس")}</Link></div>
+          <span>{name[locale]}</span><div><a href={socialLinks.github}>GitHub</a><a href={socialLinks.linkedin}>LinkedIn</a><a href={socialLinks.instagram}>{t("Instagram","اینستاگرام")}</a><Link href={path("/")+"#contacts"}><Mail size={16} aria-hidden />{t("Contact","تماس")}</Link></div>
         </footer>
       </main>
     </PortfolioPage>

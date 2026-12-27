@@ -8,6 +8,7 @@ import Hero from "@/app/components/Main/Hero"
 import Tools from "@/app/components/Tools"
 import Experience from "@/app/components/Main/Experience"
 import Script from "next/script"
+import { socialSameAs } from "@/lib/social-links"
 import Skills from "./components/Main/Skills"
 
 // Keep the existing session key so returning visitors do not replay the title.
@@ -114,13 +115,7 @@ export default function Home({ locale }: { locale: Locale }) {
             jobTitle:
               locale === "fa" ? "توسعه‌دهندهٔ فول‌استک و طراح محصول" : "Full-Stack Developer & Product Designer",
             knowsAbout: ["Web Development", "UI/UX Design", "JavaScript", "React", "Next.js"],
-            sameAs: [
-              "https://github.com/Emjayi/",
-              "https://www.linkedin.com/in/emjayi/",
-              "https://x.com/emjayi_/",
-              "https://www.instagram.com/emjayi_/",
-              "https://discordapp.com/users/652215998476320787/",
-            ],
+            sameAs: socialSameAs,
           }),
         }}
       />

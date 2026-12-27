@@ -71,7 +71,7 @@
 .call span {display:grid;gap:4px}
 .call strong {font-size:clamp(.95rem,2.1vw,1.42rem);font-weight:650}
 .call small {color:#c6c0cf;font-size:.76rem}
-.socials {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.socials {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
 .channel {min-height:47px;padding:7px 4px;justify-content:center;font-size:clamp(.68rem,2.45vw,.84rem);font-weight:550}
 .meta {width:min(100%,71rem);margin-inline:auto}
 .back {position:absolute;inset-block-end:0;inset-inline-end:0}
@@ -79,7 +79,7 @@
 @media(min-width:920px){
   .content {grid-template-columns:minmax(0,1.6fr) minmax(250px,1fr);gap:18px}
   .channels,.contactForm {min-block-size:clamp(350px,49svh,430px)}
-  .socials {gap:10px}
+  .socials {grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
   .channel {min-height:58px}
 }
 @media(max-width:800px){

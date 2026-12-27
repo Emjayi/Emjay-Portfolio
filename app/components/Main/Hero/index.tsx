@@ -3,6 +3,7 @@
 import { createContext, useCallback, useContext, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from "react"
 import { ArrowDown, ArrowUpRight, Github, Instagram, Linkedin, Shuffle } from "lucide-react"
 import Link from "next/link"
+import { socialLinks } from "@/lib/social-links"
 import { localPath, type Locale } from "@/lib/locale"
 import Footer from "@/app/components/Footer"
 import { LanguageSwitcher } from "../../language-switcher"
@@ -191,13 +192,13 @@ export default function Hero({ locale, entry }: { locale: Locale; entry: "pendin
 
       <div className={styles.base} data-home-exit-piece="">
         <div className={styles.social}>
-          <a href="https://github.com/Emjayi/" aria-label="GitHub">
+          <a href={socialLinks.github} aria-label="GitHub">
             <Github size={19} />
           </a>
-          <a href="https://www.linkedin.com/in/emjayi/" aria-label="LinkedIn">
+          <a href={socialLinks.linkedin} aria-label="LinkedIn">
             <Linkedin size={19} />
           </a>
-          <a href="https://www.instagram.com/emjayi_/" aria-label="Instagram">
+          <a href={socialLinks.instagram} aria-label="Instagram">
             <Instagram size={19} />
           </a>
         </div>

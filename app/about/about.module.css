@@ -61,6 +61,7 @@
 .downloads small{font-size:.64rem;border:1px solid #ffffff27;border-radius:4px;padding:.1rem .24rem;color:var(--muted);margin-inline-start:.3rem}
 .footer{display:flex;justify-content:space-between;align-items:center;gap:1.2rem;flex-wrap:wrap;padding-top:2.4rem;color:var(--muted);font-size:.8rem}
 .footer div,.footer a{display:flex;align-items:center;gap:1rem}
+.footer div{flex-wrap:wrap}
 .footer a{min-height:44px;gap:.3rem}
 .footer a:hover{color:var(--gold)}
 @media(max-width:900px){.hero{gap:2rem}.cv{grid-template-columns:1fr}}

@@ -1,6 +1,6 @@
 "use client";
 import Link from "next/link";
-import { ArrowLeft, ArrowUpIcon, ArrowUpRight, Github, Linkedin, PhoneCall, Send } from "lucide-react";
+import { ArrowLeft, ArrowUpIcon, ArrowUpRight, Github, Instagram, Linkedin, PhoneCall, Send } from "lucide-react";
 import { usePathname } from "next/navigation";
 import { ContactForm } from "../contact-panel";
 import styles from "./footer.module.css";
@@ -8,25 +8,32 @@ import contact from "../contact-panel.module.css";
 import Script from "next/script";
 import { useLocale } from "@/app/components/locale-provider";
 import { localPath, type Locale } from "@/lib/locale";
+import { socialLinks, socialSameAs } from "@/lib/social-links";
 
 import { useSectionScroll } from "@/app/theme-provider";
 
 const socials = [
 	{
 		icon: <Send size={16} aria-hidden />,
-		href: "https://t.me/Emjayiii",
+		href: socialLinks.telegram,
 		handle: "Telegram",
 		handleFa: "تلگرام",
 	},
 	{
 		icon: <Linkedin size={16} aria-hidden />,
-		href: "https://www.linkedin.com/in/emjayi/",
+		href: socialLinks.linkedin,
 		handle: "LinkedIn",
 		handleFa: "لینکدین",
 	},
 	{
+		icon: <Instagram size={16} aria-hidden />,
+		href: socialLinks.instagram,
+		handle: "Instagram",
+		handleFa: "اینستاگرام",
+	},
+	{
 		icon: <Github size={16} aria-hidden />,
-		href: "https://github.com/Emjayi/",
+		href: socialLinks.github,
 		handle: "GitHub",
 		handleFa: "گیت‌هاب",
 	},
@@ -88,13 +95,7 @@ const Nav = ({ locale }: { locale: Locale }) => {
 						name: "Emjay Sepahi",
 						url: "https://www.emjayi.ir",
 						logo: "https://www.emjayi.ir/logo.png",
-						sameAs: [
-							"https://github.com/Emjayi/",
-							"https://www.linkedin.com/in/emjayi/",
-							"https://x.com/emjayi_/",
-							"https://www.instagram.com/emjayi_/",
-							"https://discordapp.com/users/652215998476320787/",
-						],
+						sameAs: socialSameAs,
 					}),
 				}}
 			/>
